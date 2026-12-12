@@ -12,6 +12,25 @@ let html = src
 // O jogador não vê a legenda de protótipo no topo da página (pedido da Alyson, 12/12).
 html = html.replace(/\s*<p>\s*Protótipo\b[\s\S]*?<\/p>(?=\s*<\/header>)/, '');
 
+// Prévia do link (WhatsApp, Discord, redes): a arte promocional aparece quando o site é compartilhado.
+const SITE = 'https://alysonboasorte2-hub.github.io/Zenith/';
+const og = [
+  '<meta name="description" content="Zenith: escale a Agulha, uma cidade-torre num planeta desconhecido, camada por camada. Plataforma 2D em pixel art da Cachecol Games.">',
+  '<meta property="og:type" content="website">',
+  '<meta property="og:site_name" content="Cachecol Games">',
+  '<meta property="og:title" content="Zenith">',
+  '<meta property="og:description" content="Suba. Custe o que custar. Plataforma 2D de escalada em pixel art. Jogue no navegador ou baixe para Windows.">',
+  `<meta property="og:url" content="${SITE}">`,
+  `<meta property="og:image" content="${SITE}og/previa.png">`,
+  '<meta property="og:image:width" content="1200">',
+  '<meta property="og:image:height" content="630">',
+  '<meta property="og:image:alt" content="Arte de Zenith: Sael, de cachecol turquesa, olha para a Agulha iluminada no alto.">',
+  '<meta name="twitter:card" content="summary_large_image">',
+  '<meta name="twitter:title" content="Zenith">',
+  `<meta name="twitter:image" content="${SITE}og/previa.png">`,
+].join('\n');
+if (!html.includes('og:image')) html = html.replace(/<\/title>/, '</title>\n' + og);
+
 if (/fonts\.googleapis\.com/.test(html)) {
   console.warn('Aviso: ainda há referência a fonts.googleapis.com no jogo (fonte nova?).');
 }
@@ -21,4 +40,5 @@ mkdirSync('dist-web', { recursive: true });
 writeFileSync('dist-web/index.html', html);
 cpSync('web/fonts', 'dist-web/fonts', { recursive: true });
 cpSync('assets/icon.png', 'dist-web/icon.png');
+cpSync('web/og', 'dist-web/og', { recursive: true });
 console.log('dist-web/ pronto.');
