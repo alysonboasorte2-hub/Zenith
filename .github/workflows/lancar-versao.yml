@@ -22,9 +22,9 @@ jobs:
     permissions:
       contents: write   # só este job pode criar o Release
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -35,15 +35,17 @@ jobs:
         id: v
         run: node scripts/sync-version.mjs
 
-      - name: Já existe lançamento dessa versão?
+      - name: Já existe lançamento completo dessa versão?
         id: check
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view "v${{ steps.v.outputs.version }}" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+          V="${{ steps.v.outputs.version }}"
+          ASSETS=$(gh release view "v$V" --repo "${{ github.repository }}" --json assets --jq '.assets[].name' 2>/dev/null || true)
+          if echo "$ASSETS" | grep -qx "latest.yml" && echo "$ASSETS" | grep -qx "Zenith-Instalador-$V.exe"; then
             echo "existe=sim" >> "$GITHUB_OUTPUT"
-            echo "A versão ${{ steps.v.outputs.version }} já foi lançada."
+            echo "A versão $V já foi lançada."
           else
             echo "existe=nao" >> "$GITHUB_OUTPUT"
           fi
@@ -51,20 +53,36 @@ jobs:
       - name: Montar jogo (fontes locais)
         run: node scripts/build-web.mjs
 
-      - name: Publicar instalador nos Releases
+      - name: Montar instalador
+        shell: bash
+        run: |
+          npx electron-builder --win --publish never
+          ls -la dist
+          test -f dist/latest.yml   # arquivo que o jogo instalado lê para achar atualização
+
+      - name: Publicar nos Releases
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.check.outputs.existe == 'nao'
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: npx electron-builder --win --publish always
-
-      - name: Só montar o instalador (teste)
-        if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main' || steps.check.outputs.existe == 'sim'
-        run: npx electron-builder --win --publish never
+        run: |
+          V="${{ steps.v.outputs.version }}"
+          ls -la dist
+          test -f "dist/Zenith-Instalador-$V.exe" && test -f dist/latest.yml
+          if ! gh release view "v$V" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release create "v$V" --repo "${{ github.repository }}" --target "${{ github.sha }}" \
+              --title "Zenith $V" \
+              --notes "Baixe **Zenith-Instalador-$V.exe** e abra para instalar. Quem já tem o jogo instalado recebe esta versão automaticamente."
+          fi
+          gh release upload "v$V" --repo "${{ github.repository }}" --clobber \
+            "dist/Zenith-Instalador-$V.exe" "dist/Zenith-Instalador-$V.exe.blockmap" dist/latest.yml
 
       - name: Guardar instalador de teste
         if: github.event_name == 'pull_request'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Zenith-instalador-teste
-          path: dist/*.exe
+          path: |
+            dist/*.exe
+            dist/latest.yml
           retention-days: 7
