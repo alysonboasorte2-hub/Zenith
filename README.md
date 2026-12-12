@@ -1,0 +1,59 @@
+<p align="center"><img src="assets/icon.png" width="128" alt="Ícone do Zenith"></p>
+
+# Zenith
+
+Um jogo de plataforma em pixel art da **Cachecol Games**. Escale uma cidade vertical e
+distópica num planeta desconhecido, camada por camada, com Sael e o seu cachecol turquesa.
+
+## Como jogar
+
+- **No Windows (recomendado):** baixe o instalador em
+  [Releases → última versão](https://github.com/alysonboasorte2-hub/Zenith/releases/latest)
+  (arquivo `Zenith-Instalador-x.y.z.exe`) e abra.
+  O jogo se atualiza sozinho: quando sair uma versão nova, ele baixa em segundo plano
+  e pergunta se você quer reiniciar.
+- **No navegador:** <https://alysonboasorte2-hub.github.io/Zenith/>
+
+> Ao abrir o instalador, o Windows pode mostrar "O Windows protegeu o computador"
+> (editor desconhecido). Isso acontece porque o instalador ainda não tem certificado de
+> assinatura. Clique em **Mais informações → Executar assim mesmo**.
+
+Controles: teclado. Os comandos aparecem no menu do jogo.
+**F11** liga e desliga a tela cheia no app.
+
+## Como lançar uma versão nova
+
+Tudo é automático a partir do arquivo do jogo:
+
+1. Coloque o HTML novo do jogo em `jogo/index.html`, com a versão nova no código
+   (`const VERSION='0.19'`).
+2. Envie para a branch `main` (direto ou por pull request).
+3. O GitHub Actions faz o resto, em uns 5 minutos:
+   - **Lançar versão (Windows)** monta o instalador e cria o Release `v0.19.0`;
+   - os jogos instalados encontram a atualização na próxima vez que forem abertos;
+   - **Versão web (GitHub Pages)** atualiza o site.
+
+Se a versão não mudou, nenhum Release novo é criado (o site atualiza mesmo assim).
+
+## Estrutura
+
+| Pasta | O que tem |
+| --- | --- |
+| `jogo/` | O jogo inteiro, num único `index.html` (canvas 2D + Web Audio) |
+| `web/fonts/` | Cópias locais das fontes, para o jogo funcionar sem internet |
+| `app/` | O app de desktop (Electron): janela, microfone opcional, atualização automática |
+| `assets/` | Ícone |
+| `scripts/` | Lê a versão do jogo e monta a pasta `dist-web/` |
+| `.github/` | Automação (instalador, site, segurança) |
+
+Para rodar no seu computador (precisa do Node.js): `npm install` e depois `npm start`.
+
+## Privacidade
+
+O microfone é opcional e o jogo sempre pergunta antes. A câmera nunca é usada.
+Os salvamentos ficam só no seu computador.
+
+## Direitos autorais
+
+© 2026 Cachecol Games. **Todos os direitos reservados.** O código está público apenas para
+consulta; não é permitido copiar, modificar ou redistribuir. Veja [LICENSE](LICENSE).
