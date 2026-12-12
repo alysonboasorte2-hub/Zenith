@@ -9,6 +9,9 @@ let html = src
   .replace(/<link[^>]*href="https:\/\/fonts\.googleapis\.com\/css2[^"]*"[^>]*>/g,
            '<link href="fonts/fonts.css" rel="stylesheet">');
 
+// O jogador não vê a legenda de protótipo no topo da página (pedido da Alyson, 12/12).
+html = html.replace(/\s*<p>\s*Protótipo\b[\s\S]*?<\/p>(?=\s*<\/header>)/, '');
+
 if (/fonts\.googleapis\.com/.test(html)) {
   console.warn('Aviso: ainda há referência a fonts.googleapis.com no jogo (fonte nova?).');
 }
