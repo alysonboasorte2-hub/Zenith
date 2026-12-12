@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/icon.png" width="128" alt="Ícone do Zenith"></p>
+<p align="center"><img src="assets/promo/zenith-keyart-1920x1080.png" alt="Arte de Zenith: Sael, de cachecol turquesa, olha para a Agulha iluminada no alto."></p>
 
 # Zenith
 
