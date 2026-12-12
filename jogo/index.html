@@ -189,7 +189,7 @@ select{font:inherit;font-size:16px;background:#1a1520;color:var(--ink);border:1p
 </main>
 <script>
 {
-const VERSION='0.25';
+const VERSION='0.26';
 let OPT={mus:7,sfx:8,hints:true,assist:false,tspd:1};try{Object.assign(OPT,JSON.parse(localStorage.getItem('zenith-opt')||'{}'))}catch(e){}
 const W=320,H=180,T=16,MAXH=3,LW=30;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
@@ -2713,6 +2713,36 @@ hazHint=function(){const h=_hazHint0();if(h)return h;
  if(lv.lights&&upperHalf()){for(const L of lv.lights){if(L.seen>0)return 'O holofote te pegou. Saia da luz antes que olhem!';const bx=lightBox(L);if(Math.abs(P.y+7-(bx.y+bx.h/2))<bx.h&&Math.abs(P.x+5-L.x)<60)return 'Holofote de vigia. Passe quando a luz estiver longe.'}}
  if(lv.bounceAt&&upperHalf()){const cx=Math.floor((P.x+5)/T),cy=Math.floor((P.y+P.h)/T);for(let dx=-2;dx<=2;dx++)for(let dy=0;dy<=2;dy++)if(lv.bounceAt[(cx+dx)+','+(cy+dy)])return 'Folha-trampolim: ela joga você para cima. Segure [↓] para não quicar.'}
  return ''};
+
+/* ---------- pontes do sino (Relicário), feixes de luz (Coroa) e a fuga do último trecho ---------- */
+const RISER={0:['200,140,90','Uma nuvem de pó sobe pelo poço. Se ela me pegar, eu viro parte dela.','A nuvem de pó está subindo. Não pare.'],1:['225,230,255','A caldeira estourou. O vapor tá subindo atrás de mim!','O vapor quente está subindo. Suba!'],3:['8,6,16','Estão apagando as luzes do prédio, andar por andar. Atrás de mim.','O apagão está subindo. Fique na luz: suba!'],4:['30,80,36','Os cipós estão crescendo. Rápido demais.','Os cipós estão subindo. Não deixe que te alcancem.'],5:['235,232,220','O pó branco do Relicário tá vindo. Tem rosto nele.','O pó branco está subindo. Suba sem olhar pra trás.'],6:['255,250,230','A Luz está descendo pelo casco e queimando o caminho de baixo.','A luz queima o caminho de baixo. Suba!']};
+const bellOn=()=>{const k=lv.time%240;return k<150};
+const bellWarn=()=>{const k=lv.time%240;return k>=120&&k<150};
+const beamPhase=b=>{const k=(lv.time+b.off)%260;return k<150?'off':k<190?'warn':'on'};
+const _solidAt0=solidAt,_platAt0=platAt;
+solidAt=function(x,y){const c=tile(x,y);if(c==='b')return bellOn();return _solidAt0(x,y)};
+const _setupHaz1=setupHaz,_updHaz1=updHaz,_drawHaz1=drawHaz,_hazHint1=hazHint;
+const thirdPart=()=>lv.pat2&&P&&P.y<lv.pat2.ky*T;
+setupHaz=function(){_setupHaz1();lv.bells=null;lv.beams=null;lv.riser=null;if(lv.arena||!lv.pat)return;const ky=lv.pat.ky,R=rng((lv.L.seed^0x1f1f)>>>0);
+ if(lvIdx===5){lv.bells=[];for(let y=4;y<ky-1;y++){let x=1;while(x<LW-1){if(lv.map[y][x]==='='&&lv.map[y-1][x]==='.'){let b=x;while(b+1<LW-1&&lv.map[y][b+1]==='=')b++;const foeOn=(lv.foes||[]).some(f=>Math.abs(f.y+8-y*T)<24&&f.x>=x*T-16&&f.x<=(b+1)*T);const npcOn=(lv.npcs||[]).some(n=>Math.abs(n.y+12-y*T)<24&&n.x>=x*T-16&&n.x<=(b+1)*T);if(!foeOn&&!npcOn&&R()<.35){for(let c=x;c<=b;c++)lv.map[y][c]='b';lv.bells.push({y,a:x,b})}x=b+1}else x++}}}
+ if(lvIdx===6){lv.beams=[];for(let y=6;y<ky-6;y+=6+Math.floor(R()*4)){const x=2+Math.floor(R()*(LW-4));let ok=true;for(let k=0;k<6;k++)if(lv.map[y+k]&&lv.map[y+k][x]!=='.')ok=false;if(ok)lv.beams.push({x,y,len:6,off:Math.floor(R()*260)})}}
+ if(RISER[lvIdx]&&lv.pat2)lv.riser={on:false,y:lv.pat2.ly*T+8,said:false}};
+updHaz=function(){_updHaz1();if(busy||state!=='level')return;
+ if(lv.bells&&lv.time%240===0&&upperHalf())beep(660,.5,'sine',.025);
+ if(lv.beams&&upperHalf()&&P.inv<=0){const cx=P.x+5;for(const b of lv.beams){if(beamPhase(b)!=='on')continue;if(Math.abs(cx-(b.x*T+8))<6&&P.y+P.h>b.y*T&&P.y<(b.y+b.len)*T){hurt();break}}}
+ const Rz=lv.riser;if(Rz){const [col,line]=RISER[lvIdx];if(Rz.on&&P.inv>30&&P.y+P.h>Rz.y-T)Rz.y=Math.max(Rz.y,P.y+P.h+5*T);
+  if(!Rz.on&&lv.hatch2&&thirdPart()){Rz.on=true;Rz.y=lv.pat2.ly*T+8;if(!Rz.said&&!bub){Rz.said=true;say(P,charName(),line,'Sael')}}
+  if(Rz.on){const top=lv.exit?lv.exit.y*T+24:0;if(!thirdPart())Rz.y=Math.max(Rz.y,lv.pat2.ly*T+8);else if(Rz.y>top)Rz.y-=OPT.assist?.08:.16;if(P.y+P.h>Rz.y+5&&P.inv<=0)hurt()}}};
+drawHaz=function(){_drawHaz1();const t=lv.time,p=lv.pal;
+ if(lv.bells)for(const B of lv.bells){const on=bellOn(),wn=bellWarn();for(let x=B.a;x<=B.b;x++){const sx=x*T,sy=B.y*T;if(on){if(wn&&(t>>2)%2)continue;ctx.fillStyle=p.metal;ctx.fillRect(sx,sy,T,6);ctx.fillStyle=p.metalHi;ctx.fillRect(sx,sy,T,2);ctx.fillStyle='#ffe3a0';ctx.fillRect(sx+7,sy+2,2,2)}else{ctx.fillStyle='rgba(255,240,190,.25)';ctx.fillRect(sx+1,sy,T-2,1);ctx.fillRect(sx+6,sy+3,4,1)}}
+  const bx=B.a*T-6,by=B.y*T-10;ctx.fillStyle=p.metal;ctx.fillRect(bx+2,by-3,1,3);ctx.fillStyle=on?'#ffcf5a':'#8a7a50';ctx.fillRect(bx,by,5,5);ctx.fillRect(bx-1,by+4,7,1)}
+ if(lv.beams)for(const b of lv.beams){const ph=beamPhase(b),x=b.x*T+8,y0=b.y*T,h=b.len*T;ctx.fillStyle=p.metal;ctx.fillRect(x-4,y0-3,8,3);
+  if(ph==='warn'){ctx.fillStyle=`rgba(230,140,40,${.4+.4*((t>>2)%2)})`;ctx.fillRect(x-.5,y0,1,h)}else if(ph==='on'){ctx.fillStyle='rgba(255,170,60,.55)';ctx.fillRect(x-4,y0,8,h);ctx.fillStyle='rgba(255,210,110,.85)';ctx.fillRect(x-2,y0,4,h);ctx.fillStyle='#fff8e0';ctx.fillRect(x-.5,y0,1,h)}}
+ const Rz=lv.riser;if(Rz&&Rz.on){const [col]=RISER[lvIdx],y=Rz.y,dark=lvIdx===3;ctx.fillStyle=`rgba(${col},${dark?.85:.5})`;ctx.fillRect(0,y,LW*T,lv.h*T-y+40);ctx.fillStyle=`rgba(${col},${dark?.95:.75})`;for(let x=0;x<LW*T;x+=3)ctx.fillRect(x,y-2+Math.round(Math.sin(x*.11+t*.09)*2+Math.sin(x*.03-t*.05)*1.5),3,3)}};
+hazHint=function(){const h=_hazHint1();if(h)return h;
+ if(lv.bells&&upperHalf()){const cx=Math.floor((P.x+5)/T),cy=Math.floor((P.y+P.h)/T);for(const B of lv.bells)if(Math.abs(B.y-cy)<=3&&cx>=B.a-3&&cx<=B.b+3)return bellWarn()?'O sino vai calar. A ponte some!':bellOn()?'As pontes douradas só existem enquanto o sino toca.':'Espere o sino tocar de novo.'}
+ if(lv.beams&&upperHalf()){const cx=P.x+5;for(const b of lv.beams)if(Math.abs(cx-(b.x*T+8))<40&&Math.abs(P.y-(b.y+3)*T)<5*T)return 'Feixe de luz: quando a linha piscar, saia de baixo.'}
+ if(lv.riser&&lv.riser.on&&P.y+P.h>lv.riser.y-4*T)return RISER[lvIdx][2];return ''};
 
 /* ---------- puzzles: a porta de saída de cada camada ---------- */
 const PZNOTE=[392,440,523.25,587.33,659.25];
