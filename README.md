@@ -18,7 +18,7 @@ distópica num planeta desconhecido, camada por camada, com Sael e o seu cacheco
 > (editor desconhecido). Isso acontece porque o instalador ainda não tem certificado de
 > assinatura. Clique em **Mais informações → Executar assim mesmo**.
 
-Controles: teclado. Os comandos aparecem no menu do jogo.
+Controles: teclado ou controle (gamepad). Os comandos aparecem no menu do jogo.
 **F11** liga e desliga a tela cheia no app.
 
 ## Como lançar uma versão nova
