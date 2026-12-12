@@ -1,0 +1,33 @@
+Zenith
+Copyright (c) 2026 Cachecol Games. Todos os direitos reservados.
+All rights reserved.
+
+PORTUGUÊS
+Este repositório e todo o seu conteúdo (código, arte, música, textos, história,
+personagens e nomes) são propriedade da Cachecol Games. O código está visível
+publicamente apenas para consulta. Não é concedida nenhuma licença de uso.
+
+Sem autorização prévia e por escrito da Cachecol Games, é proibido copiar,
+modificar, redistribuir, vender, publicar ou usar este conteúdo, no todo ou em
+parte, em qualquer outro projeto.
+
+É permitido baixar e jogar o Zenith pelos canais oficiais (os Releases e a
+página deste repositório) para uso pessoal e não comercial.
+
+ENGLISH
+This repository and all of its contents (code, art, music, text, story,
+characters and names) are the property of Cachecol Games. The source is
+publicly visible for reference only. No license is granted.
+
+Without prior written permission from Cachecol Games, you may not copy, modify,
+redistribute, sell, publish or use this content, in whole or in part, in any
+other project.
+
+You may download and play Zenith from the official channels (the Releases and
+the page of this repository) for personal, non-commercial use.
+
+EXCEÇÕES / THIRD-PARTY
+- As fontes em web/fonts (Silkscreen e VT323) são de seus autores e seguem a
+  SIL Open Font License 1.1 (arquivos OFL-*.txt na mesma pasta).
+- Electron e as demais bibliotecas usadas para montar o app seguem suas
+  próprias licenças.
