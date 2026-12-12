@@ -189,7 +189,7 @@ select{font:inherit;font-size:16px;background:#1a1520;color:var(--ink);border:1p
 </main>
 <script>
 {
-const VERSION='0.24';
+const VERSION='0.25';
 let OPT={mus:7,sfx:8,hints:true,assist:false,tspd:1};try{Object.assign(OPT,JSON.parse(localStorage.getItem('zenith-opt')||'{}'))}catch(e){}
 const W=320,H=180,T=16,MAXH=3,LW=30;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
@@ -224,7 +224,7 @@ const LEVELS=[
 ];
 function genLevel(num,seed){
  const R=rng(seed),ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[Math.floor(R()*a.length)];
- const LL=LEVELS[num-1],F=LL.f,L2=num===2,target=Math.round(LL.target*1.8),MAXR=target+60;let pat=null;
+ const LL=LEVELS[num-1],F=LL.f,L2=num===2,target=Math.round(LL.target*2.35),MAXR=target+80;let pat=null,pat2=null;
  const g=Array.from({length:MAXR},()=>{const r=Array(LW).fill('.');r[0]=r[LW-1]='#';return r});
  for(let c=0;c<LW;c++)g[0][c]='#';
  const get=(r,c)=>(c<=0||c>=LW-1||r<0||r>=MAXR)?'#':g[r][c];
@@ -265,13 +265,14 @@ function genLevel(num,seed){
   route.push({t:'shaft',side,base,wallTop:Rb+2+k,to:top});
   cps.push(base);cur=top;shafts++;since=0;force=-side;
  }
- function patamar(){const P0=cur.r+3;const land=place(P0,1,LW-2,'-');land.base=true;route.push({t:'step',from:cur,to:land});
-  const hc=ri(6,LW-7);for(let c=1;c<LW-1;c++)set(P0+6,c,'#');for(let r=P0+1;r<=P0+5;r++)set(r,hc,'H');set(P0+6,hc,'K');
-  cps.push(land);lastCp=P0;pat={r:P0,c:hc};route.push({t:'ladder',from:land,c:hc,top:P0+6});
+ function patamar(K){const P0=cur.r+3;const land=place(P0,1,LW-2,'-');land.base=true;route.push({t:'step',from:cur,to:land});
+  const hc=ri(6,LW-7);for(let c=1;c<LW-1;c++)set(P0+6,c,'#');for(let r=P0+1;r<=P0+5;r++)set(r,hc,'H');set(P0+6,hc,K);
+  cps.push(land);lastCp=P0;if(K==='K')pat={r:P0,c:hc};else pat2={r:P0,c:hc};route.push({t:'ladder',from:land,c:hc,top:P0+6});
   cur={r:P0+6,a:1,b:LW-2,ch:'#',floor:true};plats.push(cur);since=0;force=0}
- const midR=Math.floor(target*.5);
+ const midR=Math.floor(target*.36),midR2=Math.floor(target*.7);
  while(cur.r<target){
-  if(!pat&&cur.r>=midR&&!cur.floor){patamar();continue}
+  if(!pat&&cur.r>=midR&&!cur.floor){patamar('K');continue}
+  if(pat&&!pat2&&cur.r>=midR2&&!cur.floor){patamar('J');continue}
   const x=R();since+=3;
   if(!cur.floor&&((shafts===0&&cur.r>=firstShaft)||(since>14&&x<.25&&shafts<3)))shaft();
   else if(!cur.floor&&x<.22)ladder();
@@ -303,8 +304,8 @@ function genLevel(num,seed){
  // fichas
  const cand=[];for(const p of plats){if(p.r<1&&p.floor){for(let c=5;c<=LW-2;c++)if(free(1,c)&&free(2,c))cand.push([1,c]);continue}for(let c=p.a;c<=p.b;c++)if(free(p.r+1,c)&&free(p.r+2,c)&&get(p.r,c)!=='~')cand.push([p.r+1,c])}
  cand.sort((u,v)=>u[0]-v[0]);
- for(let i=0;i<14;i++){const band=cand.filter(q=>q[0]>=Math.floor(i*topR/14)&&q[0]<Math.floor((i+1)*topR/14)+1&&free(q[0],q[1])&&!(pat&&Math.abs(q[0]-pat.r)<=7));if(band.length){const q=pick(band);set(q[0],q[1],'*')}}
- {let n=[...g.slice(0,H2)].flat().filter(c=>c==='*').length,tries=0;while(n<14&&tries++<80){const q=pick(cand);if(q&&free(q[0],q[1])&&Math.abs(q[1]-2)+q[0]>3){set(q[0],q[1],'*');n++}}}
+ for(let i=0;i<16;i++){const band=cand.filter(q=>q[0]>=Math.floor(i*topR/16)&&q[0]<Math.floor((i+1)*topR/16)+1&&free(q[0],q[1])&&!(pat&&Math.abs(q[0]-pat.r)<=7)&&!(pat2&&Math.abs(q[0]-pat2.r)<=7));if(band.length){const q=pick(band);set(q[0],q[1],'*')}}
+ {let n=[...g.slice(0,H2)].flat().filter(c=>c==='*').length,tries=0;while(n<16&&tries++<80){const q=pick(cand);if(q&&free(q[0],q[1])&&Math.abs(q[1]-2)+q[0]>3){set(q[0],q[1],'*');n++}}}
  set(1,2,'P');if(get(1,3)==='^')set(1,3,'.');
  // personagens da história: poucos, em plataformas largas e seguras, em alturas fixas
  const spots=[];for(const p of plats){if(p.floor||p.base||p.r<4)continue;let best=null,run=null;for(let c=p.a;c<=p.b+1;c++){const ok=c<=p.b&&'=-#'.includes(get(p.r,c))&&(free(p.r+1,c)||'*C'.includes(get(p.r+1,c)))&&free(p.r+2,c);if(ok){run=run||[c,c];run[1]=c}else if(run){if(!best||run[1]-run[0]>best[1]-best[0])best=run;run=null}}
@@ -312,9 +313,9 @@ function genLevel(num,seed){
  const npcs=[];const nN=(LORE[num-1]||[]).length,FR=nN===1?[.45]:nN===2?[.38,.8]:nN===3?[.3,.55,.82]:[];for(const fr of FR){let bs=null;const sc=q=>Math.abs(q.r-fr*topR)+(q.b-q.a<3?12:0);for(const q of spots)if(!npcs.some(o=>Math.abs(o.r-q.r)<8)&&(!bs||sc(q)<sc(bs)))bs=q;if(bs)npcs.push(bs)}
  {let bl=null,bs=-1;for(const q of spots){if(npcs.includes(q))continue;const hr=q.r/topR;if(hr<.3||hr>.9)continue;const sc=Math.abs(hr-.62)*-20+(q.b-q.a)*.2+R();if(sc>bs){bs=sc;bl=q}}if(bl){const c=bl.a+Math.floor((bl.b-bl.a)/2);if(free(bl.r+1,c))set(bl.r+1,c,'L')}}
  const rows=g.slice(0,H2).map(r=>r.join('')).reverse();
- return {rows,route,npcs,h:H2,spots,pat};
+ return {rows,route,npcs,h:H2,spots,pat,pat2};
 }
-function newRun(){LEVELS.forEach(L=>{L.seed=(Math.random()*1e9)|0;const o=genLevel(L.num,L.seed);L.rows=o.rows;L.route=o.route;L.npcSpots=o.npcs;L.spots=o.spots;L.pat=o.pat;L.bg=makeBG(L)})}
+function newRun(){LEVELS.forEach(L=>{L.seed=(Math.random()*1e9)|0;const o=genLevel(L.num,L.seed);L.rows=o.rows;L.route=o.route;L.npcSpots=o.npcs;L.spots=o.spots;L.pat=o.pat;L.pat2=o.pat2;L.bg=makeBG(L)})}
 
 /* ---------- sprites ---------- */
 function sprite(rows,pal){const w=rows[0].length,h=rows.length,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(pal[ch]){g.fillStyle=pal[ch];g.fillRect(x,y,1,1)}}));return c}
@@ -823,7 +824,7 @@ function loadLevel(i){
  }));
  lv.spawn=lv.start;
  lv.npcs=(L.npcSpots||[]).filter((sp,j)=>LORE[L.num-1][j]).map((sp,j)=>{const li=L.num-1,v='npc'+j,who=LORE[li][j];VOX[v]={f0:who.f0,form:.9+Math.random()*.3,glide:.97,vari:.1,vol:.12,dur:.1,blip:200,wave:'triangle'};const min=sp.a*T+1,max=(sp.b+1)*T-9;return{x:min+Math.random()*(max-min),y:(lv.h-1-sp.r)*T-12,min,max,dir:Math.random()<.5?1:-1,sp:.2+Math.random()*.1,pause:0,walk:true,t:j*7,pal:who.pal,v,said:-9999,name:who.name,id:who.id,lines:who.lines(),again:who.again?who.again.slice():null,idx:gs.talked[who.id]?99:0}});
- lv.calados=null;lv.look=0;lv.still=0;if(L.num===3)setupCisterna(L);setupEnemies(L);setupPuzzle(L);setupStall();setupPat(L);setupHaz();
+ lv.calados=null;lv.look=0;lv.still=0;if(L.num===3)setupCisterna(L);setupEnemies(L);setupPuzzle(L);setupStall();setupPat(L);setupPat2(L);setupHaz();
  {const c=[];for(let y=4;y<lv.h-4;y++)for(let x=1;x<LW-1;x++)if(lv.map[y][x]==='#'&&lv.map[y][x+1]==='.'&&lv.map[y+1]&&'#='.includes(lv.map[y+1][x+1]||'')&&y<lv.h*.7)c.push({x,y});if(c.length<3)for(let y=4;y<lv.h*.8;y++)for(let x=1;x<LW-3;x++)if(isSolidChar(lv.map[y][x])&&lv.map[y][x+1]==='.'&&lv.map[y][x+2]==='.'&&(y+x)%3===0)c.push({x,y});lv.egg=c.length&&!gs.eggs[L.num]?c[Math.floor(Math.random()*c.length)]:null;setupMurals(L,c)}setupTrace(L);
  P={x:0,y:0,w:10,h:14,vx:0,vy:0,face:1,onGround:false,coyote:0,jbuf:0,climb:false,wall:0,lock:0,inv:0,drop:0,hp:maxH(),anim:0,lastHintBonk:0};
  placeAt(lv.spawn);
@@ -835,11 +836,11 @@ function placeAt(s){P.x=s.x*T+3;P.y=s.y*T+2;P.vx=P.vy=0;P.climb=false;P.lock=0}
 /* ---------- tiles ---------- */
 const tile=(x,y)=>(x<0||x>LW-1||y<0||y>=lv.h)?'#':lv.map[y][x];
 const liftOn=()=>{const k=lv&&lv.L.f.lift;return k==='gate'?gs.gate:k==='pass'?gs.pass:false};
-const isLad=c=>c==='H'||(c==='R'&&gs.rope)||(c==='G'&&liftOn())||(c==='K'&&lv.hatch);
+const isLad=c=>c==='H'||(c==='R'&&gs.rope)||(c==='G'&&liftOn())||(c==='K'&&lv.hatch)||(c==='J'&&lv.hatch2);
 const ladAt=(x,y)=>{const c=tile(x,y);return isLad(c)||(c==='-'&&isLad(tile(x,y+1)))};
-function solidAt(x,y){const c=tile(x,y);if(c==='#'||c==='='||c==='~'||c==='D'||(c==='K'&&!lv.hatch))return true;if(c==='B'){const k=lv.crumb[x+','+y];return !k||k.s==='shake'}return false}
+function solidAt(x,y){const c=tile(x,y);if(c==='#'||c==='='||c==='~'||c==='D'||(c==='K'&&!lv.hatch)||(c==='J'&&!lv.hatch2))return true;if(c==='B'){const k=lv.crumb[x+','+y];return !k||k.s==='shake'}return false}
 function platAt(x,y){const c=tile(x,y);return c==='-'||(isLad(c)&&!ladAt(x,y-1))}
-const isSolidChar=c=>'#=~DGBK'.includes(c);
+const isSolidChar=c=>'#=~DGBKJ'.includes(c);
 
 /* ---------- física ---------- */
 function ladderCol(){const cx=Math.floor((P.x+P.w/2)/T),y0=Math.floor(P.y/T),y1=Math.floor((P.y+P.h-1)/T);for(let y=y0;y<=y1;y++)if(ladAt(cx,y))return cx;return -1}
@@ -979,7 +980,7 @@ function drawTile(c,x,y,sx,sy){
   const k=lv.crumb[x+','+y];
   if(k&&k.s==='gone'){X.fillStyle=p.lo;X.fillRect(sx,sy,2,1);X.fillRect(sx+14,sy,2,1);X.fillRect(sx,sy+15,2,1);X.fillRect(sx+14,sy+15,2,1)}
   else{const o=k?((lv.time>>1)%2?1:-1):0;X.fillStyle=p.hi;X.fillRect(sx+o,sy,T,T);X.fillStyle=p.lo;X.fillRect(sx+o+3,sy+2,1,5);X.fillRect(sx+o+4,sy+6,4,1);X.fillRect(sx+o+8,sy+7,1,6);X.fillRect(sx+o+11,sy+3,1,3);X.fillStyle=p.metalHi;X.fillRect(sx+o,sy,T,1)}
- }else if(c==='K'){drawHatch(x,y,sx,sy,p)
+ }else if(c==='K'||c==='J'){drawHatch(x,y,sx,sy,p,c==='K'?lv.hatch:lv.hatch2)
  }else if(c==='G'){
   X.globalAlpha=.35;X.fillStyle=p.metalHi;X.fillRect(sx+3,sy,1,T);X.fillRect(sx+12,sy,1,T);for(let i=0;i<4;i++)X.fillRect(sx+3,sy+2+i*4,10,1);X.globalAlpha=1;if(tile(x,y+1)!=='G'){X.fillStyle=p.acc;X.fillRect(sx+4,sy+8,8,6);X.fillStyle='#000';X.fillRect(sx+7,sy+10,2,2)}
  }
@@ -1129,7 +1130,7 @@ function drawHUD(){const pt=gs.pet?(gs.pet.dead?'d':Math.round(gs.pet.food*20)+'
  $('tok').innerHTML=pix(COIN,'#ffd23d')+'<span>'+gs.tokens+' <small style="opacity:.65;font-size:.75em">'+lv.got+'/'+lv.tokens.length+' aqui</small></span>'+(gs.logs.includes(lv.L.num)?'<span style="color:#ffd23d;font-size:.75em;margin-left:.8cqw">● diário</span>':'');$('items').innerHTML=ITEMS.filter(t=>has(t.id)).map(t=>pix(t.ic,t.c)).join('')+petHUD();
  $('layer').textContent=''}
 let curHint='',camF=.58;
-function hintNow(){if(lv.arena)return lv.boss&&!lv.boss.won?lv.boss.def.hint(lv.boss):'';if(lv.atDoor&&lv.puz&&!lv.puz.solved)return 'A porta está trancada. [↑] abre o painel.';if(nearHatch())return 'Alçapão trancado. [↑] abre o painel.';{const hh=hazHint();if(hh)return hh}if(nearStall())return 'Provador da Mira: [↑] troca o visual por fichas.';{const fh=foeHint();if(fh)return fh}const cx=Math.floor((P.x+5)/T),cy=Math.floor((P.y+7)/T),pb=lv.h-1-cy;
+function hintNow(){if(lv.arena)return lv.boss&&!lv.boss.won?lv.boss.def.hint(lv.boss):'';if(lv.atDoor&&lv.puz&&!lv.puz.solved)return 'A porta está trancada. [↑] abre o painel.';if(nearHatch()||nearHatch2())return 'Alçapão trancado. [↑] abre o painel.';{const hh=hazHint();if(hh)return hh}if(nearStall())return 'Provador da Mira: [↑] troca o visual por fichas.';{const fh=foeHint();if(fh)return fh}const cx=Math.floor((P.x+5)/T),cy=Math.floor((P.y+7)/T),pb=lv.h-1-cy;
  const near=(f,rad)=>{for(let y=cy-rad;y<=cy+rad;y++)for(let x=cx-rad;x<=cx+rad;x++)if(f(tile(x,y)))return true;return false};
  if(near(c=>c==='G',2))return liftOn()?'O passe abre o elevador de serviço. Suba com [↑].':'Elevador de serviço trancado. Só abre com passe.';
  if(gs.rope&&near(c=>c==='R',1))return 'A corda que Pip deixou. Suba com [↑].';
@@ -2390,7 +2391,7 @@ function cineEnd(on){if(!on)return;ctx.restore();const bh=Math.round(14*ease(SC.
 let curSlot=null;
 const SLOTS=3;
 function slotData(i){try{return JSON.parse(localStorage.getItem('zenith-slot'+i)||'null')}catch(e){return null}}
-function regenLevels(seeds){LEVELS.forEach((L,k)=>{L.seed=seeds[k];const o=genLevel(L.num,L.seed);L.rows=o.rows;L.pat=o.pat;L.route=o.route;L.npcSpots=o.npcs;L.spots=o.spots;L.bg=makeBG(L)})}
+function regenLevels(seeds){LEVELS.forEach((L,k)=>{L.seed=seeds[k];const o=genLevel(L.num,L.seed);L.rows=o.rows;L.pat=o.pat;L.pat2=o.pat2;L.route=o.route;L.npcSpots=o.npcs;L.spots=o.spots;L.bg=makeBG(L)})}
 function saveSlot(){if(curSlot==null||!lv||lv.arena)return;try{const g=JSON.parse(JSON.stringify(gs,(k,v)=>k==='tgt'?null:v));localStorage.setItem('zenith-slot'+curSlot,JSON.stringify({v:1,lvIdx,seeds:LEVELS.map(L=>L.seed),gs:g,t:Date.now(),ch:{...CH}}))}catch(e){}}
 function slotLabel(i){const d=slotData(i);if(!d)return `Espaço ${i+1} · vazio · começar uma partida nova`;const dt=new Date(d.t),hh=String(dt.getHours()).padStart(2,'0'),mm=String(dt.getMinutes()).padStart(2,'0');
  return `Espaço ${i+1} · Camada ${d.lvIdx+1} (${LAYN[d.lvIdx]}) · ${d.gs.tokens||0} fichas · ${(d.gs.logs||[]).length}/7 diários · ${dt.getDate()}/${dt.getMonth()+1} ${hh}:${mm}`}
@@ -2527,7 +2528,7 @@ function setupPat(L){lv.hatch=false;lv.pat=null;lv.pz=null;lv.patSeen=false;if(l
  const [type,title,help]=HATCH_PUZ[lvIdx]||HATCH_PUZ[0];const r=rng((L.seed^0x7e7e)>>>0);lv.hpuz={type,...PUZ[type].make(r),solved:false,hatch:true,title,help};if(gs.assist)lv.hpuz.skippable=true}
 function nearHatch(){const p=lv.pat;if(!p||lv.hatch||lv.arena)return false;return Math.abs(P.x+5-(p.hc*T+8))<14&&P.y>=p.ky*T&&P.y<(p.ky+4)*T}
 function openHatch(){if(!lv.hpuz||lv.hpuz.solved){lv.hatch=true;return}lv.pz=lv.hpuz;state='puzzle';hideBub();$('hint').classList.remove('on');$('banner').classList.remove('on');$('toast').classList.remove('on')}
-function drawHatch(x,y,sx,sy,p){if(lv.hatch){X.fillStyle=p.lo;X.fillRect(sx,sy,T,T);X.fillStyle=p.metal;X.fillRect(sx+3,sy,2,T);X.fillRect(sx+11,sy,2,T);X.fillStyle=p.metalHi;for(let i=0;i<4;i++)X.fillRect(sx+3,sy+2+i*4,10,1);X.fillStyle=p.metal;X.fillRect(sx-2,sy-6,3,8);X.fillStyle=p.metalHi;X.fillRect(sx-2,sy-6,1,8);return}
+function drawHatch(x,y,sx,sy,p,open){if(open){X.fillStyle=p.lo;X.fillRect(sx,sy,T,T);X.fillStyle=p.metal;X.fillRect(sx+3,sy,2,T);X.fillRect(sx+11,sy,2,T);X.fillStyle=p.metalHi;for(let i=0;i<4;i++)X.fillRect(sx+3,sy+2+i*4,10,1);X.fillStyle=p.metal;X.fillRect(sx-2,sy-6,3,8);X.fillStyle=p.metalHi;X.fillRect(sx-2,sy-6,1,8);return}
  X.fillStyle=p.metal;X.fillRect(sx,sy,T,T);X.fillStyle=p.metalHi;X.fillRect(sx,sy,T,2);X.fillRect(sx+1,sy+3,1,1);X.fillRect(sx+14,sy+3,1,1);X.fillRect(sx+1,sy+12,1,1);X.fillRect(sx+14,sy+12,1,1);
  X.fillStyle=p.lo;X.fillRect(sx,sy+15,T,1);X.fillRect(sx+2,sy+7,12,1);const blink=(lv.time>>4)%2;X.fillStyle=blink?p.acc:shade(p.acc,.6);X.fillRect(sx+6,sy+8,4,4);X.fillStyle='#000';X.fillRect(sx+7,sy+10,2,1);X.fillStyle=p.metalHi;X.fillRect(sx+7,sy+6,2,2)}
 function resumeLevel(){SC=null;state='level';view='level';$('dlg').style.display='none';$('hud').style.display='flex';hudKey='';curHint='';busy=false;if(P){P.vx=0}}
@@ -2620,7 +2621,7 @@ function updHaz(){if(busy||state!=='level')return;
  if(lv.convAt&&P.onGround){const fy=Math.floor((P.y+P.h)/T),cx=Math.floor((P.x+5)/T),d=lv.convAt[cx+','+fy];if(d)pushP(d,.7)}
  const Wt=lv.water;if(Wt){if(Wt.reset||(P.inv>30&&P.y+P.h>Wt.y-T)){Wt.y=Math.max(Wt.y,P.y+P.h+5*T);Wt.reset=false}
   if(!Wt.on&&lv.hatch&&upperHalf()){Wt.on=true;Wt.y=lv.pat.ly*T+8;if(!Wt.said&&!bub){Wt.said=true;say(P,charName(),'A água tá subindo atrás de mim. Não olha. Sobe.','Sael')}}
-  if(Wt.on){const top=lv.exit?lv.exit.y*T+24:0;if(!upperHalf())Wt.y=Math.max(Wt.y,lv.pat.ly*T+8);else if(Wt.y>top)Wt.y-=OPT.assist?.1:.19;if(P.y+P.h>Wt.y+5&&P.inv<=0){Wt.reset=true;hurt()}}}}
+  if(Wt.on){const top=lv.exit?lv.exit.y*T+24:0;if(!upperHalf())Wt.y=Math.max(Wt.y,lv.pat.ly*T+8);else if(lv.pat2&&!lv.hatch2&&Wt.y<=lv.pat2.ly*T+8)Wt.y=lv.pat2.ly*T+8;else if(Wt.y>top)Wt.y-=OPT.assist?.1:.19;if(P.y+P.h>Wt.y+5&&P.inv<=0){Wt.reset=true;hurt()}}}}
 function drawHaz(){const p=lv.pal,t=lv.time;
  if(lv.conv)for(const c of lv.conv){const y=c.y*T;for(let x=c.a;x<=c.b;x++){const sx=x*T;ctx.fillStyle='rgba(10,10,30,.55)';ctx.fillRect(sx,y,T,3);ctx.fillStyle=p.acc;for(let k=0;k<2;k++){const ox=((t*.7*c.dir)%8+8)%8,bx=sx+k*8+ox;if(bx>=sx&&bx<=sx+T-3){ctx.fillRect(bx,y+1,1,1);ctx.fillRect(bx+(c.dir>0?1:-1),y,1,1);ctx.fillRect(bx+(c.dir>0?1:-1),y+2,1,1)}}}
   ctx.fillStyle=p.metalHi;ctx.fillRect(c.a*T-1,y-1,2,5);ctx.fillRect((c.b+1)*T-1,y-1,2,5)}
@@ -2629,6 +2630,89 @@ function drawHaz(){const p=lv.pal,t=lv.time;
 function hazHint(){const G=lv.gust;if(G&&upperHalf()&&G.phase!=='calm')return G.phase==='warn'?'Rajada de poeira chegando. Segure numa parede ou escada.':'Rajada de poeira! Escadas e paredes seguram você.';
  if(lv.convAt&&P.onGround){const fy=Math.floor((P.y+P.h)/T),cx=Math.floor((P.x+5)/T);if(lv.convAt[cx+','+fy])return 'Esteira: ela leva você junto. Pule na hora certa.'}
  if(lv.water&&lv.water.on&&P.y+P.h>lv.water.y-3*T)return 'A água está subindo. Suba sem parar.';return ''}
+
+/* ---------- segundo patamar (alçapão J) ---------- */
+const HATCH_PUZ2=[['canos','Os fios da Beira','Leve a luz até a lâmpada. Setas mover · Enter girar'],['valvulas','A pressão da caldeira','Iguale cada caldeira à marca. ←→ válvula · Enter girar'],['aneis','As comportas','Alinhe as três comportas. ↑↓ anel · ←→ girar'],['freq','O rádio do vizinho','Pegue a mesma estação que ele. ↑↓ escolher · ←→ ajustar'],['canos','A irrigação','Leve a água até as raízes. Setas mover · Enter girar'],['sinos','Os sinos do Relicário','Repita o que os sinos tocam. ←→ sino · Enter tocar'],['janelas','Os painéis do casco','Apague todos os painéis. Setas mover · Enter apertar']];
+function setupPat2(L){lv.hatch2=false;lv.pat2=null;lv.pat2Seen=false;if(lv.arena||!L.pat2)return;const y=lv.h-1-L.pat2.r;lv.pat2={ly:y,ky:y-6,hc:L.pat2.c};
+ const [type,title,help]=HATCH_PUZ2[lvIdx]||HATCH_PUZ2[0];const r=rng((L.seed^0x2d2d)>>>0);lv.hpuz2={type,...PUZ[type].make(r),solved:false,hatch:2,title,help};if(gs.assist)lv.hpuz2.skippable=true}
+function nearHatch2(){const p=lv.pat2;if(!p||lv.hatch2||lv.arena)return false;return Math.abs(P.x+5-(p.hc*T+8))<14&&P.y>=p.ky*T&&P.y<(p.ky+4)*T}
+function openHatch2(){if(!lv.hpuz2||lv.hpuz2.solved){lv.hatch2=true;return}lv.pz=lv.hpuz2;state='puzzle';hideBub();$('hint').classList.remove('on');$('banner').classList.remove('on');$('toast').classList.remove('on')}
+function updPat2(){const p=lv.pat2;if(!p||lv.pat2Seen||busy||bub||state!=='level')return;const fy=Math.floor((P.y+P.h)/T);if(!P.onGround||fy!==p.ly)return;lv.pat2Seen=true;const def=PATS2[lvIdx];if(!def)return;
+ setTimeout(()=>{if(state!=='level')return;SFX.cp();runScene(def(),resumeLevel)},500)}
+const PATS2=[
+ ()=>({bg:'patamar',prop:7,actors:[A('Sael',100,{spr:'Sael'})],steps:[
+  {text:'Um mural de recados cobre a parede do patamar. Bilhetes presos com pregos, com cuspe, com o que tiver.'},
+  {who:'Sael',text:'"Mãe, eu fui sorteada. Não chora." "Quem achar meu irmão, ele tem uma pinta no queixo."'},
+  {who:'Sael',text:'Esse aqui é recente. "Tito, o pai tá te procurando. Volta antes do Chamado. O pai não tá bravo."'},
+  {choice:[{t:'Guardar o bilhete do Tito',fx:()=>{gs.ver=(gs.ver||0)+1;gs.heard.tito=1},then:[{who:'Sael',text:'A letra é de alguém que aperta a caneta com força. Alguém acostumado a dar ordem.'}]},
+   {t:'Deixar um recado seu no mural',fx:()=>{gs.mer=(gs.mer||0)+1},then:[{who:'Sael',text:'"Quem ler isso: eu tô subindo. Se eu achar alguém de vocês lá em cima, eu aviso."'},{who:'Sael',text:'Não sei se é verdade. Mas parece a coisa certa de escrever.'}]}]}]}),
+ ()=>({bg:'patamar',prop:8,actors:[A('Sael',90,{spr:'Sael'})],steps:[
+  {text:'Uma célula de energia caiu do trilho. Ela está aberta, vazia, e ainda morna por dentro.'},
+  {who:'Sael',text:'As células sobem vazias e voltam acesas. Essa aqui não chegou lá em cima.'},
+  {text:'Por dentro, no metal, marcas finas. Parecem arranhões de unha.'},
+  {choice:[{t:'Encostar o ouvido na célula',fx:()=>{gs.ver=(gs.ver||0)+1;gs.heard.celula=1},then:[{text:'Um zumbido baixo. Por um segundo, parece uma respiração.'},{who:'Sael',text:'Não. É só o metal esfriando. Tem que ser.'}]},
+   {t:'Fechar a tampa e seguir',then:[{who:'Sael',text:'Tem coisa que é melhor não abrir de novo.'}]}]},
+  {who:'Sael',text:'A caldeira do alçapão chia. Se a pressão errar, a fábrica inteira escuta.'}]}),
+ ()=>({bg:'patamar',prop:9,actors:[A('Sael',90,{spr:'Sael'})],steps:[
+  {text:'Uma sala de registros. Uma roda de ferro do tamanho de uma porta, com uma placa: REGISTRO GERAL · FOSSO.'},
+  {who:'Sael',text:'Então é aqui. É aqui que decidem quando o Fosso bebe.'},
+  {text:'A roda está quase toda fechada. Um fio de água escorre pela borda.'},
+  {choice:[{t:'Abrir um pouco o registro',fx:()=>{gs.mer=(gs.mer||0)+1;gs.heard.registro=1},then:[{text:'A roda range. Lá embaixo, longe, alguma coisa começa a correr.'},{who:'Sael',text:'Às seis, hoje, a água vai chegar na hora.'}]},
+   {t:'Ler o caderno de turnos ao lado',fx:()=>{gs.ver=(gs.ver||0)+1},then:[{who:'Sael',text:'"Fechar o registro em dia de reclamação. Abrir em dia de Chamado. Gente com sede não pergunta."'}]}]}]}),
+ ()=>({bg:'patamar',prop:10,actors:[A('Sael',100,{spr:'Sael'})],steps:[
+  {text:'Uma caixa de metal presa na parede, com uma fenda. Em cima, pintado: SUA DENÚNCIA AJUDA O BAIRRO.'},
+  {who:'Sael',text:'Ela está tão cheia que os cartões saem pela fenda.'},
+  {who:'Sael',text:'"A velha da Beira canta músicas proibidas." "O do 14 guarda água." "A menina do 3 olha muito pra cima."'},
+  {choice:[{t:'Rasgar os cartões que caíram',fx:()=>{gs.mer=(gs.mer||0)+1},then:[{who:'Sael',text:'Pronto. Pelo menos esses não chegam no Síndico.'}]},
+   {t:'Procurar o próprio nome',fx:()=>{gs.ver=(gs.ver||0)+1},then:[{who:'Sael',text:'"Alguém de cachecol subindo pelo poço de serviço. De novo."'},{who:'Sael',text:'De novo?'}]}]}]}),
+ ()=>({bg:'patamar',prop:11,actors:[A('Sael',100,{spr:'Sael'})],steps:[
+  {text:'O chão deste patamar é de vidro. Lá em cima, através dele, o salão do Baile. Pessoas dançando devagar.'},
+  {who:'Sael',text:'Ninguém olha pra baixo. Acho que esqueceram que existe um baixo.'},
+  {text:'A música chega abafada pelo vidro. É uma valsa. Por baixo dela, quase sem ouvir, a canção de ninar.'},
+  {choice:[{t:'Dançar sozinho por um instante',fx:()=>{gs.mer=(gs.mer||0)+1;gs.heard.valsa=1},then:[{text:'Três passos para um lado, três para o outro. Ninguém vê. Pela primeira vez, isso é bom.'}]},
+   {t:'Reparar nos rostos',fx:()=>{gs.ver=(gs.ver||0)+1},then:[{who:'Sael',text:'Todos sorriem do mesmo jeito. Igualzinho. Como se tivessem aprendido no mesmo lugar.'}]}]}]}),
+ ()=>({bg:'patamar',prop:12,actors:[A('Sael',100,{spr:'Sael'})],steps:[
+  {text:'Uma cabine de confissão de metal branco. Uma luz acende quando Sael se aproxima.'},
+  {who:'Sael',text:'(Uma voz calma, sem idade.) "Diga seu nome para o registro."'},
+  {who:'Sael',text:'...Sael.'},
+  {text:'"Nome já registrado. Quarenta ocorrências. Deseja registrar mesmo assim?"'},
+  {choice:[{t:'Registrar mesmo assim',fx:()=>{gs.ver=(gs.ver||0)+1;gs.heard.registro41=1},then:[{text:'"Ocorrência quarenta e um registrada. Boa subida."'},{who:'Sael',text:'Ela disse isso como quem diz bom dia.'}]},
+   {t:'Sair da cabine sem responder',then:[{who:'Sael',text:'Não. Esse nome é meu. Não é número de fila.'}]}]}]}),
+ ()=>({bg:'patamar',prop:13,actors:[A('Sael',100,{spr:'Sael'})],steps:[
+  {text:'Uma sala de uniformes. Seis uniformes brancos pendurados, limpos, passados. Sete ganchos.'},
+  {who:'Sael',text:'O sétimo gancho está vazio. A plaquinha diz: CAPITÃO.'},
+  {text:'Os uniformes têm insígnias de uma nave. A palavra bordada no peito é a mesma em todos: ZENITH.'},
+  {choice:[{t:'Tocar uma insígnia',fx:()=>{gs.ver=(gs.ver||0)+1;gs.heard.insignia=1},then:[{text:'O tecido é frio e não tem poeira nenhuma. Ninguém usa isso há séculos. Alguém limpa todo dia.'}]},
+   {t:'Seguir sem tocar',then:[{who:'Sael',text:'Quem pendurou isso aqui está esperando alguém voltar pra vestir.'}]}]}]})
+];
+const _patPropOld=patProp;patProp=function(k,t,p){if(k<7)return _patPropOld(k,t,p);ctx.save();
+ if(k===7){ctx.fillStyle='#4a3a30';ctx.fillRect(140,70,110,62);for(let i=0;i<18;i++){const x=144+(i%6)*17,y=74+Math.floor(i/6)*19;ctx.fillStyle=['#e8dcc0','#d8c8a0','#f0e8d8'][i%3];ctx.fillRect(x,y,13,14);ctx.fillStyle='#8a7a6a';ctx.fillRect(x+2,y+4,9,1);ctx.fillRect(x+2,y+7,7,1);ctx.fillStyle='#5a4a40';ctx.fillRect(x+6,y,1,2)}}
+ else if(k===8){ctx.fillStyle=p.metal;ctx.fillRect(160,112,40,26);ctx.fillStyle='#0a0a1e';ctx.fillRect(164,116,32,18);ctx.fillStyle=p.metalHi;ctx.fillRect(160,112,40,2);ctx.fillStyle='rgba(255,200,150,.25)';ctx.fillRect(166,120,28,12);ctx.fillStyle='#8a90a8';for(let i=0;i<4;i++)ctx.fillRect(170+i*6,122,1,8)}
+ else if(k===9){ctx.strokeStyle=p.metalHi;ctx.lineWidth=3;ctx.beginPath();ctx.arc(190,104,24,0,Math.PI*2);ctx.stroke();ctx.lineWidth=2;for(let a=0;a<6;a++){const an=a/6*Math.PI*2+t*.002;ctx.beginPath();ctx.moveTo(190,104);ctx.lineTo(190+Math.cos(an)*24,104+Math.sin(an)*24);ctx.stroke()}ctx.fillStyle='#c9b48a';ctx.fillRect(176,132,28,6);ctx.fillStyle='rgba(120,220,200,.7)';ctx.fillRect(214,108,1,30)}
+ else if(k===10){ctx.fillStyle=p.metal;ctx.fillRect(176,84,34,40);ctx.fillStyle='#1a1410';ctx.fillRect(182,92,22,3);ctx.fillStyle=p.metalHi;ctx.fillRect(176,84,34,2);for(let i=0;i<6;i++){ctx.fillStyle='#e8dcc0';ctx.fillRect(180+i*5,128+(i%2)*4,4,3)}}
+ else if(k===11){ctx.fillStyle='rgba(255,240,200,.18)';ctx.fillRect(0,0,W,60);for(let i=0;i<8;i++){const x=(i*41+t*.2)%W,y=20+Math.sin(t*.03+i)*4;ctx.fillStyle='rgba(30,20,30,.55)';ctx.fillRect(x,y,5,14);ctx.fillRect(x+1,y-4,3,4)}ctx.fillStyle='rgba(255,255,255,.4)';ctx.fillRect(0,60,W,1)}
+ else if(k===12){ctx.fillStyle='#e8e4dc';ctx.fillRect(176,66,40,72);ctx.fillStyle='#b8b0a0';ctx.fillRect(182,74,28,40);ctx.fillStyle=(t>>4)%2?'#ffe3a0':'#c9b27a';ctx.fillRect(194,70,4,3);ctx.fillStyle='#8a8070';for(let i=0;i<5;i++)ctx.fillRect(184,78+i*7,24,1)}
+ else if(k===13){for(let i=0;i<7;i++){const x=120+i*24;ctx.fillStyle=p.metal;ctx.fillRect(x+5,60,2,4);if(i<6){ctx.fillStyle='#f4f0e6';ctx.fillRect(x,64,12,30);ctx.fillStyle='#c9b27a';ctx.fillRect(x+2,68,3,2);ctx.fillRect(x,92,12,2)}else{ctx.fillStyle='#c9b27a';ctx.fillRect(x+1,66,10,3)}}}
+ ctx.restore()};
+
+/* ---------- holofotes (Janelas) e folhas-trampolim (Jardins) ---------- */
+const _setupHaz0=setupHaz,_updHaz0=updHaz,_drawHaz0=drawHaz,_hazHint0=hazHint;
+setupHaz=function(){_setupHaz0();lv.lights=null;lv.bounceAt=null;lv.bounce=null;if(lv.arena||!lv.pat)return;const ky=lv.pat.ky,R=rng((lv.L.seed^0x6b6b)>>>0);
+ if(lvIdx===3){lv.lights=[];for(let y=6;y<ky-4;y+=7+Math.floor(R()*4)){const a=2+Math.floor(R()*6),b=LW-3-Math.floor(R()*6);lv.lights.push({y,a:a*T,b:b*T,x:(a+R()*(b-a))*T,dir:R()<.5?-1:1,sp:.5+R()*.35,seen:0})}}
+ if(lvIdx===4){lv.bounce=[];lv.bounceAt={};for(let y=4;y<ky-1;y++)for(let x=1;x<LW-1;x++){if(lv.map[y][x]==='='&&lv.map[y-1][x]==='.'&&lv.map[y-2]&&lv.map[y-2][x]==='.'&&lv.map[y-3]&&lv.map[y-3][x]==='.'&&R()<.09&&!lv.bounceAt[(x-1)+','+y]){lv.bounce.push({x,y,sq:0});lv.bounceAt[x+','+y]=lv.bounce[lv.bounce.length-1]}}}};
+function lightBox(L){return {x:L.x-14,y:L.y*T,w:28,h:4*T}}
+updHaz=function(){_updHaz0();if(busy||state!=='level')return;
+ if(lv.lights){const cx=P.x+5,cy=P.y+7;for(const L of lv.lights){L.x+=L.dir*L.sp;if(L.x<L.a){L.x=L.a;L.dir=1}if(L.x>L.b){L.x=L.b;L.dir=-1}const bx=lightBox(L);const inB=upperHalf()&&cx>bx.x&&cx<bx.x+bx.w&&cy>bx.y&&cy<bx.y+bx.h&&!P.climb;
+   if(inB){L.seen++;if(L.seen===1)SFX.tick('','a');if(L.seen>=(OPT.assist?90:45)){L.seen=0;toast('Uma janela se abre. "Te vi." Você volta ao último poste.');hurt(true)}}else L.seen=Math.max(0,L.seen-2)}}
+ if(lv.bounceAt){for(const b of lv.bounce)if(b.sq>0)b.sq--;if(P.onGround&&P.vy===0&&!keys.down){const fy=Math.floor((P.y+P.h)/T),x0=Math.floor(P.x/T),x1=Math.floor((P.x+P.w-1)/T);const b=lv.bounceAt[x0+','+fy]||lv.bounceAt[x1+','+fy];if(b){P.vy=keys.jump?-7.4:-6.2;P.onGround=false;b.sq=10;SFX.wall();puff(P.x+5,P.y+P.h,5)}}}};
+drawHaz=function(){_drawHaz0();const t=lv.time,p=lv.pal;
+ if(lv.lights)for(const L of lv.lights){const bx=lightBox(L),hot=L.seen>0;ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createLinearGradient(0,bx.y,0,bx.y+bx.h);const col=hot?'255,90,90':'255,236,170';g.addColorStop(0,`rgba(${col},.6)`);g.addColorStop(1,`rgba(${col},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(L.x-3,bx.y);ctx.lineTo(L.x+3,bx.y);ctx.lineTo(bx.x+bx.w,bx.y+bx.h);ctx.lineTo(bx.x,bx.y+bx.h);ctx.fill();ctx.restore();
+  ctx.fillStyle=p.metal;ctx.fillRect(L.x-4,bx.y-3,8,4);ctx.fillStyle=hot?'#ff6060':'#fff1cf';ctx.fillRect(L.x-2,bx.y,4,1);if(hot){ctx.fillStyle='#ff6060';ctx.fillRect(L.x-1,bx.y-9,2,4);ctx.fillRect(L.x-1,bx.y-4,2,1)}}
+ if(lv.bounce)for(const b of lv.bounce){const sx=b.x*T,sy=b.y*T,sq=b.sq>0?2:0;ctx.fillStyle='#2f7a3a';ctx.beginPath();ctx.ellipse(sx+8,sy+1+sq,9,3-sq*.5,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#6ad07a';ctx.beginPath();ctx.ellipse(sx+7,sy+sq,7,2-sq*.4,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#bff5c8';ctx.fillRect(sx+3,sy-1+sq,4,1);ctx.fillStyle='#2a5a2a';ctx.fillRect(sx+8,sy+2,1,4)}};
+hazHint=function(){const h=_hazHint0();if(h)return h;
+ if(lv.lights&&upperHalf()){for(const L of lv.lights){if(L.seen>0)return 'O holofote te pegou. Saia da luz antes que olhem!';const bx=lightBox(L);if(Math.abs(P.y+7-(bx.y+bx.h/2))<bx.h&&Math.abs(P.x+5-L.x)<60)return 'Holofote de vigia. Passe quando a luz estiver longe.'}}
+ if(lv.bounceAt&&upperHalf()){const cx=Math.floor((P.x+5)/T),cy=Math.floor((P.y+P.h)/T);for(let dx=-2;dx<=2;dx++)for(let dy=0;dy<=2;dy++)if(lv.bounceAt[(cx+dx)+','+(cy+dy)])return 'Folha-trampolim: ela joga você para cima. Segure [↓] para não quicar.'}
+ return ''};
 
 /* ---------- puzzles: a porta de saída de cada camada ---------- */
 const PZNOTE=[392,440,523.25,587.33,659.25];
@@ -2694,7 +2778,7 @@ const PUZ_TYPE=['sinos','canos','valvulas','janelas','aneis','bercos','freq'];
 function setupPuzzle(L){const type=PUZ_TYPE[lvIdx];if(!type){lv.puz=null;return}const r=rng((L.seed^0x5a5a)>>>0);lv.puz={type,...PUZ[type].make(r),solved:false};if(gs.assist)lv.puz.skippable=true}
 function openPuzzle(){if(!lv.puz||lv.puz.solved)return;state='puzzle';hideBub();$('hint').classList.remove('on');$('banner').classList.remove('on');$('toast').classList.remove('on');if(!gs.heard['pz'+lvIdx]){gs.heard['pz'+lvIdx]=1}}
 function updPuzzle(){const p=lv.pz||lv.puz,D=PUZ[p.type];lv.time++;if(p.closing){if(--p.closing<=0){state='level';curHint='';lv.pz=null}return}
- if(prs.esc){state='level';curHint='';lv.pz=null;return}if(OPT.assist&&prs.reset&&!p.solved){p.solved=true;p.skipped=true}else{D.step(p);D.input(p,prs)}if(p.solved&&!p.closing){p.closing=50;SFX.cp();if(p.hatch){lv.hatch=true;gs.hatches=(gs.hatches||0)+1}setTimeout(()=>toast(p.hatch?'O alçapão destrancou. Suba pela escada.':'A porta destrancou.'),300);gs.puz=(gs.puz||0)+1;if(lvIdx===0)setTimeout(()=>{if(state==='level'&&!bub)say(P,charName(),'A canção da Odete abriu a porta. Como eu sabia ela?','Sael')},1200)}}
+ if(prs.esc){state='level';curHint='';lv.pz=null;return}if(OPT.assist&&prs.reset&&!p.solved){p.solved=true;p.skipped=true}else{D.step(p);D.input(p,prs)}if(p.solved&&!p.closing){p.closing=50;SFX.cp();if(p.hatch){if(p.hatch===2)lv.hatch2=true;else lv.hatch=true;gs.hatches=(gs.hatches||0)+1}setTimeout(()=>toast(p.hatch?'O alçapão destrancou. Suba pela escada.':'A porta destrancou.'),300);gs.puz=(gs.puz||0)+1;if(lvIdx===0)setTimeout(()=>{if(state==='level'&&!bub)say(P,charName(),'A canção da Odete abriu a porta. Como eu sabia ela?','Sael')},1200)}}
 function drawPuzzle(){const p=lv.pz||lv.puz,D=PUZ[p.type],X=40,Y=20,Wd=240,Hd=132;ctx.fillStyle='rgba(6,5,12,.72)';ctx.fillRect(0,0,W,H);ctx.fillStyle='rgba(16,12,24,.94)';ctx.fillRect(X,Y,Wd,Hd);ctx.strokeStyle=p.solved?'#3df2d0':'rgba(255,255,255,.18)';ctx.strokeRect(X+.5,Y+.5,Wd-1,Hd-1);
  ctx.fillStyle='#ffd23d';ctx.font='8px Silkscreen';ctx.fillText((p.title||D.title).toUpperCase(),X+10,Y+12);D.draw(p,X,Y+4,lv.time);
  ctx.fillStyle='#a49aa8';ctx.font='8px VT323';ctx.fillText(p.solved?(p.skipped?'Pulado.':'Resolvido.'):(p.help||D.help)+(OPT.assist?' · R pular':'')+' · Esc sair',X+10,Y+Hd-6)}
@@ -2863,7 +2947,7 @@ let verShown=null;function update(){
   if(prs.esc&&!busy){pauseMenu();return}
   if(!busy){if(prs.reset){gs.st.resets++;hurt(true)}updPlayer();checks()}
   if(lv.arena){updWorld();updPet();updFoes();updBoss();if(state!=='level'){updParts();return}if(prs.book&&!busy){openBook('level');return}updParts();updBub();camY=lv.maxC;camX=0;if(shake>0)shake*=.85,shake<.5&&(shake=0);drawHUD();updHint();return}
-  lookWater();updWorld();updNpcs();updPet();updJanelas();updFoes();updTrace();updMurals();if(prs.book&&!busy){openBook('level');return}if(lv.atDoor&&prs.up&&!busy){openPuzzle();return}if(prs.up&&!busy&&nearHatch()){openHatch();return}updPat();updHaz();if(prs.up&&!busy&&nearStall()){SFX.pick();openTailor(null);return}updCalados();updParts();updBub();updMusicTalk();updCreep();
+  lookWater();updWorld();updNpcs();updPet();updJanelas();updFoes();updTrace();updMurals();if(prs.book&&!busy){openBook('level');return}if(lv.atDoor&&prs.up&&!busy){openPuzzle();return}if(prs.up&&!busy&&nearHatch()){openHatch();return}if(prs.up&&!busy&&nearHatch2()){openHatch2();return}updPat();updPat2();updHaz();if(prs.up&&!busy&&nearStall()){SFX.pick();openTailor(null);return}updCalados();updParts();updBub();updMusicTalk();updCreep();
   {const goal=P.vy>3.2?.42:(P.climb||P.wall||P.vy<-1)?.62:.58;camF+=(goal-camF)*.04}camY+=(clamp(P.y-H*camF,0,lv.maxC)+(lv.look||0)*40-camY)*(P.vy>3.2?.2:.12);camX+=(clamp(P.x+5+P.face*24-W/2,0,lv.maxX)-camX)*.06;if(shake>0)shake*=.85,shake<.5&&(shake=0);
   drawHUD();updHint();
  }
