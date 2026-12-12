@@ -1,0 +1,96 @@
+// Zenith — app de desktop (Electron)
+// Abre o jogo numa janela própria e procura atualizações nos Releases do GitHub.
+const { app, BrowserWindow, dialog, shell, session } = require('electron');
+const path = require('node:path');
+
+let win = null;
+
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (win) { if (win.isMinimized()) win.restore(); win.focus(); }
+  });
+}
+
+function createWindow() {
+  win = new BrowserWindow({
+    width: 1280,
+    height: 800,
+    minWidth: 800,
+    minHeight: 500,
+    backgroundColor: '#0b0910',
+    title: 'Zenith',
+    icon: path.join(__dirname, '..', 'assets', 'icon.png'),
+    autoHideMenuBar: true,
+    show: false,
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+    },
+  });
+  win.removeMenu();
+  win.once('ready-to-show', () => win.show());
+
+  // F11 alterna a tela cheia.
+  win.webContents.on('before-input-event', (event, input) => {
+    if (input.type === 'keyDown' && input.key === 'F11') {
+      win.setFullScreen(!win.isFullScreen());
+      event.preventDefault();
+    }
+  });
+
+  // Links externos abrem no navegador, nunca dentro do jogo.
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:/.test(url)) shell.openExternal(url);
+    return { action: 'deny' };
+  });
+  win.webContents.on('will-navigate', (event, url) => {
+    if (!url.startsWith('file:')) { event.preventDefault(); shell.openExternal(url); }
+  });
+
+  win.loadFile(path.join(__dirname, '..', 'dist-web', 'index.html'));
+}
+
+function setupPermissions() {
+  // O jogo só pede o microfone (opcional, e ele mesmo avisa antes). Nada mais é liberado.
+  const allowed = new Set(['media', 'fullscreen']);
+  session.defaultSession.setPermissionRequestHandler((_wc, permission, callback, details) => {
+    if (permission === 'media') {
+      const types = (details && details.mediaTypes) || [];
+      return callback(!types.includes('video'));
+    }
+    callback(allowed.has(permission));
+  });
+}
+
+function setupAutoUpdate() {
+  if (!app.isPackaged) return; // só no jogo instalado
+  let autoUpdater;
+  try { ({ autoUpdater } = require('electron-updater')); } catch { return; }
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.on('error', (err) => console.warn('Atualização:', err && err.message));
+  autoUpdater.on('update-downloaded', async (info) => {
+    const { response } = await dialog.showMessageBox(win, {
+      type: 'info',
+      title: 'Zenith',
+      message: `A versão ${info.version} do Zenith já foi baixada.`,
+      detail: 'Reiniciar agora para atualizar? Se preferir, ela será instalada quando você fechar o jogo.',
+      buttons: ['Reiniciar agora', 'Depois'],
+      defaultId: 0,
+      cancelId: 1,
+    });
+    if (response === 0) setImmediate(() => autoUpdater.quitAndInstall());
+  });
+  autoUpdater.checkForUpdates().catch(() => {}); // sem internet: segue o jogo normalmente
+}
+
+app.whenReady().then(() => {
+  setupPermissions();
+  createWindow();
+  setupAutoUpdate();
+});
+
+app.on('window-all-closed', () => app.quit());

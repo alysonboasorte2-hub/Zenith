@@ -1,0 +1,70 @@
+# Gera o instalador do Windows e publica nos Releases.
+# Sai um lançamento novo sempre que a versão do jogo (const VERSION em jogo/index.html)
+# muda e chega na branch main. Em pull requests ele só testa se o instalador monta.
+name: Lançar versão (Windows)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lancar-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    permissions:
+      contents: write   # só este job pode criar o Release
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Ler versão do jogo
+        id: v
+        run: node scripts/sync-version.mjs
+
+      - name: Já existe lançamento dessa versão?
+        id: check
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v${{ steps.v.outputs.version }}" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            echo "existe=sim" >> "$GITHUB_OUTPUT"
+            echo "A versão ${{ steps.v.outputs.version }} já foi lançada."
+          else
+            echo "existe=nao" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Montar jogo (fontes locais)
+        run: node scripts/build-web.mjs
+
+      - name: Publicar instalador nos Releases
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.check.outputs.existe == 'nao'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: npx electron-builder --win --publish always
+
+      - name: Só montar o instalador (teste)
+        if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main' || steps.check.outputs.existe == 'sim'
+        run: npx electron-builder --win --publish never
+
+      - name: Guardar instalador de teste
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zenith-instalador-teste
+          path: dist/*.exe
+          retention-days: 7

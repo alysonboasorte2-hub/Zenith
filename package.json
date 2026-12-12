@@ -1,0 +1,66 @@
+{
+  "name": "zenith",
+  "productName": "Zenith",
+  "version": "0.19.0",
+  "description": "Zenith — jogo de plataforma em pixel art da Cachecol Games",
+  "author": "Cachecol Games",
+  "license": "UNLICENSED",
+  "private": true,
+  "homepage": "https://github.com/alysonboasorte2-hub/Zenith",
+  "main": "app/main.js",
+  "scripts": {
+    "versao": "node scripts/sync-version.mjs",
+    "web": "node scripts/build-web.mjs",
+    "start": "npm run web && electron .",
+    "dist": "npm run versao && npm run web && electron-builder --win --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.cachecolgames.zenith",
+    "productName": "Zenith",
+    "copyright": "© 2026 Cachecol Games. Todos os direitos reservados.",
+    "directories": {
+      "buildResources": "assets",
+      "output": "dist"
+    },
+    "files": [
+      "app/**",
+      "dist-web/**",
+      "assets/icon.png",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "assets/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Zenith",
+      "artifactName": "Zenith-Instalador-${version}.${ext}",
+      "installerLanguages": [
+        "pt_BR"
+      ],
+      "language": "1046",
+      "license": "LICENSE"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "alysonboasorte2-hub",
+        "repo": "Zenith",
+        "releaseType": "release"
+      }
+    ]
+  }
+}
