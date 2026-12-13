@@ -1,0 +1,4 @@
+- Corrigido o travamento depois de resolver um painel de puzzle.
+- Introdução mais lenta e falas do começo do jogo mais claras.
+- O treino ensina WASD e o mouse, e o resto do jogo não mostra mais dicas de teclas.
+- Acentos corrigidos no texto da licença do instalador.

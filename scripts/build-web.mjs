@@ -43,4 +43,6 @@ cpSync('web/fonts', 'dist-web/fonts', { recursive: true });
 cpSync('assets/icon.png', 'dist-web/icon.png');
 cpSync('web/og', 'dist-web/og', { recursive: true });
 cpSync('web/baixar', 'dist-web/baixar', { recursive: true }); // página de download com prévia (link para WhatsApp etc.)
+// Licença do instalador: o NSIS só lê acentos certo com UTF-8 com BOM (sem BOM vira "conteÃºdo").
+writeFileSync('assets/licenca.txt', '\uFEFF' + readFileSync('LICENSE', 'utf8').replace(/\r?\n/g, '\r\n'));
 console.log('dist-web/ pronto.');
