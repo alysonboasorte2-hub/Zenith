@@ -20,7 +20,7 @@ distópica num planeta desconhecido, camada por camada, com Sael e o seu cacheco
 > assinatura. Clique em **Mais informações → Executar assim mesmo**.
 
 Controles: teclado ou controle (gamepad). Os comandos aparecem no menu do jogo.
-**F11** liga e desliga a tela cheia no app.
+O app abre em tela cheia no monitor principal. **F11** ou **Alt+Enter** alternam com a janela, e a escolha fica salva.
 
 ## Como lançar uma versão nova
 

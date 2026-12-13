@@ -1,7 +1,13 @@
 // Zenith — app de desktop (Electron)
 // Abre o jogo numa janela própria e procura atualizações nos Releases do GitHub.
-const { app, BrowserWindow, dialog, shell, session } = require('electron');
+const { app, BrowserWindow, dialog, shell, session, screen } = require('electron');
 const path = require('node:path');
+const fs = require('node:fs');
+
+// Preferência de tela cheia (lembrada entre aberturas). Começa em tela cheia.
+const PREFS = () => path.join(app.getPath('userData'), 'janela.json');
+function readPrefs() { try { return JSON.parse(fs.readFileSync(PREFS(), 'utf8')); } catch { return {}; } }
+function savePrefs(p) { try { fs.writeFileSync(PREFS(), JSON.stringify(p)); } catch {} }
 
 let win = null;
 
@@ -14,9 +20,15 @@ if (!app.requestSingleInstanceLock()) {
 }
 
 function createWindow() {
+  const prefs = readPrefs();
+  const fullscreen = prefs.fullscreen !== false;
+  const { workArea } = screen.getPrimaryDisplay();
   win = new BrowserWindow({
-    width: 1280,
-    height: 800,
+    x: workArea.x,
+    y: workArea.y,
+    width: workArea.width,
+    height: workArea.height,
+    fullscreen,
     minWidth: 800,
     minHeight: 500,
     backgroundColor: '#0b0910',
@@ -31,15 +43,19 @@ function createWindow() {
     },
   });
   win.removeMenu();
-  win.once('ready-to-show', () => win.show());
+  win.once('ready-to-show', () => { if (!fullscreen) win.maximize(); win.show(); });
 
-  // F11 alterna a tela cheia.
+  // F11 ou Alt+Enter alternam a tela cheia; a escolha fica salva.
   win.webContents.on('before-input-event', (event, input) => {
-    if (input.type === 'keyDown' && input.key === 'F11') {
+    if (input.type !== 'keyDown') return;
+    if (input.key === 'F11' || (input.alt && input.key === 'Enter')) {
       win.setFullScreen(!win.isFullScreen());
       event.preventDefault();
     }
   });
+  const remember = () => savePrefs({ ...readPrefs(), fullscreen: win.isFullScreen() });
+  win.on('enter-full-screen', remember);
+  win.on('leave-full-screen', () => { remember(); if (!win.isMaximized()) win.maximize(); });
 
   // Links externos abrem no navegador, nunca dentro do jogo.
   win.webContents.setWindowOpenHandler(({ url }) => {
