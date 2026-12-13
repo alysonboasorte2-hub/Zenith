@@ -45,17 +45,30 @@ function createWindow() {
   win.removeMenu();
   win.once('ready-to-show', () => { if (!fullscreen) win.maximize(); win.show(); });
 
-  // F11 ou Alt+Enter alternam a tela cheia; a escolha fica salva.
+  // A tela cheia é a do próprio jogo (o palco do jogo ocupa o monitor todo).
+  // F11 ou Alt+Enter alternam; a escolha fica salva.
+  let htmlFull = false;
+  const enterGameFull = () => win.webContents.executeJavaScript(
+    "(()=>{const s=document.getElementById('stage');" +
+    "if(s&&document.fullscreenElement!==s)return s.requestFullscreen({navigationUI:'hide'}).catch(()=>{})})()",
+    true).catch(() => {});
+  const exitGameFull = () => win.webContents.executeJavaScript(
+    'document.fullscreenElement&&document.exitFullscreen().catch(()=>{})').catch(() => {});
   win.webContents.on('before-input-event', (event, input) => {
-    if (input.type !== 'keyDown') return;
+    if (input.type !== 'keyDown' || input.isAutoRepeat) return;
     if (input.key === 'F11' || (input.alt && input.key === 'Enter')) {
-      win.setFullScreen(!win.isFullScreen());
       event.preventDefault();
+      if (htmlFull) exitGameFull(); else enterGameFull();
     }
   });
-  const remember = () => savePrefs({ ...readPrefs(), fullscreen: win.isFullScreen() });
-  win.on('enter-full-screen', remember);
-  win.on('leave-full-screen', () => { remember(); if (!win.isMaximized()) win.maximize(); });
+  const remember = (on) => savePrefs({ ...readPrefs(), fullscreen: on });
+  win.webContents.on('did-finish-load', () => { if (fullscreen) enterGameFull(); });
+  win.on('enter-html-full-screen', () => { htmlFull = true; remember(true); });
+  win.on('leave-html-full-screen', () => {
+    htmlFull = false; remember(false);
+    if (win.isFullScreen()) win.setFullScreen(false);
+    if (!win.isMaximized()) win.maximize();
+  });
 
   // Links externos abrem no navegador, nunca dentro do jogo.
   win.webContents.setWindowOpenHandler(({ url }) => {
