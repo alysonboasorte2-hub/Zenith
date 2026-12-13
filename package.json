@@ -53,7 +53,7 @@
         "pt_BR"
       ],
       "language": "1046",
-      "license": "LICENSE",
+      "license": "assets/licenca.txt",
       "installerIcon": "assets/icon.ico",
       "uninstallerIcon": "assets/icon.ico",
       "installerHeaderIcon": "assets/icon.ico",
