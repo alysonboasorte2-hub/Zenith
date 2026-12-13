@@ -1,0 +1,1 @@
+- Corrigidos os acentos no texto da licença do instalador.

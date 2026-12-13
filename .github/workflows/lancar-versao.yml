@@ -78,10 +78,14 @@ jobs:
           V="${{ steps.v.outputs.version }}"
           ls -la dist
           test -f "dist/Zenith-Instalador-$V.exe" && test -f dist/latest.yml
+          # Notas curtas, sem spoiler: o que está em novidades.md (só as mudanças principais).
+          {
+            if [ -s novidades.md ]; then cat novidades.md; echo; fi
+            echo "Baixe **Zenith-Instalador-$V.exe** e abra para instalar. Quem já tem o jogo instalado recebe esta versão automaticamente."
+          } > notas.md
           if ! gh release view "v$V" --repo "${{ github.repository }}" >/dev/null 2>&1; then
             gh release create "v$V" --repo "${{ github.repository }}" --target "${{ github.sha }}" \
-              --title "Zenith $V" \
-              --notes "Baixe **Zenith-Instalador-$V.exe** e abra para instalar. Quem já tem o jogo instalado recebe esta versão automaticamente."
+              --title "Zenith $V" --notes-file notas.md
           fi
           gh release upload "v$V" --repo "${{ github.repository }}" --clobber \
             "dist/Zenith-Instalador-$V.exe" "dist/Zenith-Instalador-$V.exe.blockmap" dist/latest.yml

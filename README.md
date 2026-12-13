@@ -30,8 +30,10 @@ Tudo é automático a partir do arquivo do jogo:
 
 1. Coloque o HTML novo do jogo em `jogo/index.html`, com a versão nova no código
    (`const VERSION='0.19'`).
-2. Envie para a branch `main` (direto ou por pull request).
-3. O GitHub Actions faz o resto, em uns 5 minutos:
+2. Em `novidades.md`, escreva só as mudanças principais da versão, em 1 a 3 linhas curtas e
+   sem spoiler da história. Elas viram as notas do Release.
+3. Envie para a branch `main` (direto ou por pull request).
+4. O GitHub Actions faz o resto, em uns 5 minutos:
    - **Lançar versão (Windows)** monta o instalador e cria o Release `v0.19.0`;
    - os jogos instalados encontram a atualização na próxima vez que forem abertos;
    - **Versão web (GitHub Pages)** atualiza o site.
