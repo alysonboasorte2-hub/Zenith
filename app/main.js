@@ -10,25 +10,32 @@ function readPrefs() { try { return JSON.parse(fs.readFileSync(PREFS(), 'utf8'))
 function savePrefs(p) { try { fs.writeFileSync(PREFS(), JSON.stringify(p)); } catch {} }
 
 let win = null;
-let htmlFull = false;
-let pageLoaded = false;
-let pendingFull = null;
-let gameChoseFull = false; // o jogo já disse o modo de tela nesta carga
-let wantFull = true; // o que o jogador escolheu (F11, Alt+Enter, opção do jogo)
+// Tela cheia: é a da própria janela (nativa), não a do navegador. Assim o Esc
+// não tira da tela cheia (vai direto para o jogo, que pausa) e nada pisca.
+// O app pinta o palco do jogo ocupando a janela inteira (classe zapp-full).
+const FULL_CSS = `
+html.zapp-full, html.zapp-full body { overflow: hidden !important; background: #000 !important; }
+html.zapp-full #stage { position: fixed !important; inset: 0 !important; z-index: 2147483000;
+  width: 100vw !important; height: 100vh !important; background: #000 !important;
+  display: flex !important; align-items: center !important; justify-content: center !important; overflow: hidden !important; }
+html.zapp-full #stage #game { width: min(100vw, calc(100vh * 16 / 9)) !important; max-width: none !important;
+  margin: 0 !important; border: 0 !important; border-radius: 0 !important; }
+`;
 const rememberFull = (on) => savePrefs({ ...readPrefs(), fullscreen: on });
+function paintFull() {
+  if (!win || win.isDestroyed()) return;
+  const on = win.isFullScreen();
+  win.webContents.executeJavaScript(
+    `document.documentElement.classList.toggle('zapp-full',${on});dispatchEvent(new Event('resize'))`
+  ).catch(() => {});
+}
 function setGameFull(on) {
   if (!win || win.isDestroyed()) return;
-  wantFull = !!on;
-  const js = on
-    ? "(()=>{const s=document.getElementById('stage');" +
-      "if(s&&document.fullscreenElement!==s)return s.requestFullscreen({navigationUI:'hide'}).catch(()=>{})})()"
-    : 'document.fullscreenElement&&document.exitFullscreen().catch(()=>{})';
-  win.webContents.executeJavaScript(js, true).catch(() => {});
-  if (!on) { // a janela pode ter aberto em tela cheia antes de o jogo escolher
-    rememberFull(false);
-    if (win.isFullScreen()) win.setFullScreen(false);
-    if (!win.isMaximized()) win.maximize();
-  }
+  on = !!on;
+  rememberFull(on);
+  if (win.isFullScreen() !== on) win.setFullScreen(on);
+  if (!on && !win.isMaximized()) win.maximize();
+  paintFull();
 }
 
 if (!app.requestSingleInstanceLock()) {
@@ -66,45 +73,18 @@ function createWindow() {
   win.removeMenu();
   win.once('ready-to-show', () => { if (!fullscreen) win.maximize(); win.show(); });
 
-  // A tela cheia é a do próprio jogo (o palco do jogo ocupa o monitor todo).
-  // Começa em tela cheia. F11 ou Alt+Enter alternam; o jogo também pede pela
-  // opção "Modo de tela" (zenithApp.setFullscreen). A escolha fica salva.
-  // Esc não tira da tela cheia: vai para o jogo, que pausa (veja leave-html-full-screen).
+  // F11 ou Alt+Enter alternam; o jogo pede pela opção "Modo de tela"
+  // (zenithApp.setFullscreen). A escolha fica salva.
   win.webContents.on('before-input-event', (event, input) => {
     if (input.type !== 'keyDown') return;
     if (input.key === 'F11' || (input.alt && input.key === 'Enter')) {
       event.preventDefault();
-      if (!input.isAutoRepeat) setGameFull(!(htmlFull || win.isFullScreen()));
+      if (!input.isAutoRepeat) setGameFull(!win.isFullScreen());
     }
   });
-  win.webContents.on('did-start-loading', () => { gameChoseFull = false; pageLoaded = false; pendingFull = null; });
-  // Vale a opção "Modo de tela" do jogo; se ele não disser, a última escolha salva.
-  win.webContents.on('did-finish-load', () => {
-    pageLoaded = true;
-    if (pendingFull !== null) setGameFull(pendingFull);
-    else if (fullscreen && !gameChoseFull) setGameFull(true);
-    pendingFull = null;
-  });
-  win.on('enter-html-full-screen', () => { htmlFull = true; wantFull = true; rememberFull(true); });
-  win.on('leave-html-full-screen', () => {
-    htmlFull = false;
-    // O Chromium sai da tela cheia com Esc antes de o app ver a tecla. Se o jogador
-    // não pediu para sair, volta para a tela cheia e entrega o Esc ao jogo (pausa).
-    setTimeout(() => {
-      if (!win || win.isDestroyed() || htmlFull) return;
-      if (wantFull) {
-        setGameFull(true);
-        win.webContents.executeJavaScript(
-          "(()=>{const el=document.activeElement||document.body;for(const t of ['keydown','keyup'])" +
-          "el.dispatchEvent(new KeyboardEvent(t,{key:'Escape',code:'Escape',keyCode:27,which:27,bubbles:true}))})()"
-        ).catch(() => {});
-        return;
-      }
-      rememberFull(false);
-      if (win.isFullScreen()) win.setFullScreen(false);
-      if (!win.isMaximized()) win.maximize();
-    }, 150);
-  });
+  win.webContents.on('dom-ready', () => { win.webContents.insertCSS(FULL_CSS).catch(() => {}); paintFull(); });
+  win.on('enter-full-screen', paintFull);
+  win.on('leave-full-screen', () => { paintFull(); if (!win.isMaximized()) win.maximize(); });
 
   // Links externos abrem no navegador, nunca dentro do jogo.
   win.webContents.setWindowOpenHandler(({ url }) => {
@@ -120,7 +100,7 @@ function createWindow() {
 
 function setupPermissions() {
   // O jogo só pede o microfone (opcional, e ele mesmo avisa antes). Nada mais é liberado.
-  const allowed = new Set(['media', 'fullscreen']);
+  const allowed = new Set(['media']); // tela cheia é a da janela, não a do navegador
   session.defaultSession.setPermissionRequestHandler((_wc, permission, callback, details) => {
     if (permission === 'media') {
       const types = (details && details.mediaTypes) || [];
@@ -163,11 +143,7 @@ function setupIpc() {
     if (updater && upd.state === 'downloaded') setImmediate(() => updater.quitAndInstall());
     return upd.state === 'downloaded';
   });
-  ipcMain.on('zenith:telacheia', (_e, on) => {
-    gameChoseFull = true;
-    if (!pageLoaded) { pendingFull = !!on; if (!on) setGameFull(false); return; } // entra ao terminar de carregar
-    setGameFull(!!on);
-  });
+  ipcMain.on('zenith:telacheia', (_e, on) => setGameFull(!!on));
   ipcMain.on('zenith:ouvindo', () => { gameListens = true; if (upd.state !== 'idle') sendState({}); });
 }
 
