@@ -6,7 +6,10 @@ const html = readFileSync('jogo/index.html', 'utf8');
 const m = html.match(/const\s+VERSION\s*=\s*['"]([0-9]+(?:\.[0-9]+){1,2})['"]/);
 if (!m) { console.error('Não achei const VERSION no jogo/index.html'); process.exit(1); }
 const parts = m[1].split('.');
-while (parts.length < 3) parts.push('0');
+const pkg0 = JSON.parse(readFileSync('package.json', 'utf8'));
+// Mudança só do app (ícone, instalador) sem versão nova do jogo: package.json "zenithPatch": {"0.29": 1} gera 0.29.1.
+const patch = (pkg0.zenithPatch || {})[m[1]];
+while (parts.length < 3) parts.push(parts.length === 2 && patch ? String(patch) : '0');
 const version = parts.join('.');
 
 const pkg = JSON.parse(readFileSync('package.json', 'utf8'));

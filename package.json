@@ -1,7 +1,7 @@
 {
   "name": "zenith",
   "productName": "Zenith",
-  "version": "0.29.0",
+  "version": "0.29.1",
   "description": "Zenith — jogo de plataforma em pixel art da Cachecol Games",
   "author": "Cachecol Games",
   "license": "UNLICENSED",
@@ -33,13 +33,14 @@
       "app/**",
       "dist-web/**",
       "assets/icon.png",
-      "package.json"
+      "package.json",
+      "assets/icon.ico"
     ],
     "win": {
       "target": [
         "nsis"
       ],
-      "icon": "assets/icon.png"
+      "icon": "assets/icon.ico"
     },
     "nsis": {
       "oneClick": true,
@@ -52,7 +53,10 @@
         "pt_BR"
       ],
       "language": "1046",
-      "license": "LICENSE"
+      "license": "LICENSE",
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "installerHeaderIcon": "assets/icon.ico"
     },
     "publish": [
       {
@@ -62,5 +66,8 @@
         "releaseType": "release"
       }
     ]
+  },
+  "zenithPatch": {
+    "0.29": 1
   }
 }
