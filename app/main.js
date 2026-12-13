@@ -11,6 +11,9 @@ function savePrefs(p) { try { fs.writeFileSync(PREFS(), JSON.stringify(p)); } ca
 
 let win = null;
 let htmlFull = false;
+let pageLoaded = false;
+let pendingFull = null;
+let gameChoseFull = false; // o jogo já disse o modo de tela nesta carga
 let wantFull = true; // o que o jogador escolheu (F11, Alt+Enter, opção do jogo)
 const rememberFull = (on) => savePrefs({ ...readPrefs(), fullscreen: on });
 function setGameFull(on) {
@@ -21,6 +24,11 @@ function setGameFull(on) {
       "if(s&&document.fullscreenElement!==s)return s.requestFullscreen({navigationUI:'hide'}).catch(()=>{})})()"
     : 'document.fullscreenElement&&document.exitFullscreen().catch(()=>{})';
   win.webContents.executeJavaScript(js, true).catch(() => {});
+  if (!on) { // a janela pode ter aberto em tela cheia antes de o jogo escolher
+    rememberFull(false);
+    if (win.isFullScreen()) win.setFullScreen(false);
+    if (!win.isMaximized()) win.maximize();
+  }
 }
 
 if (!app.requestSingleInstanceLock()) {
@@ -69,7 +77,14 @@ function createWindow() {
       if (!input.isAutoRepeat) setGameFull(!(htmlFull || win.isFullScreen()));
     }
   });
-  win.webContents.on('did-finish-load', () => { if (fullscreen) setGameFull(true); });
+  win.webContents.on('did-start-loading', () => { gameChoseFull = false; pageLoaded = false; pendingFull = null; });
+  // Vale a opção "Modo de tela" do jogo; se ele não disser, a última escolha salva.
+  win.webContents.on('did-finish-load', () => {
+    pageLoaded = true;
+    if (pendingFull !== null) setGameFull(pendingFull);
+    else if (fullscreen && !gameChoseFull) setGameFull(true);
+    pendingFull = null;
+  });
   win.on('enter-html-full-screen', () => { htmlFull = true; wantFull = true; rememberFull(true); });
   win.on('leave-html-full-screen', () => {
     htmlFull = false;
@@ -148,7 +163,11 @@ function setupIpc() {
     if (updater && upd.state === 'downloaded') setImmediate(() => updater.quitAndInstall());
     return upd.state === 'downloaded';
   });
-  ipcMain.on('zenith:telacheia', (_e, on) => setGameFull(!!on));
+  ipcMain.on('zenith:telacheia', (_e, on) => {
+    gameChoseFull = true;
+    if (!pageLoaded) { pendingFull = !!on; if (!on) setGameFull(false); return; } // entra ao terminar de carregar
+    setGameFull(!!on);
+  });
   ipcMain.on('zenith:ouvindo', () => { gameListens = true; if (upd.state !== 'idle') sendState({}); });
 }
 
