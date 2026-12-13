@@ -1,6 +1,6 @@
 // Zenith — app de desktop (Electron)
 // Abre o jogo numa janela própria e procura atualizações nos Releases do GitHub.
-const { app, BrowserWindow, dialog, shell, session, screen } = require('electron');
+const { app, BrowserWindow, dialog, shell, session, screen, ipcMain } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 
@@ -40,6 +40,7 @@ function createWindow() {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
+      preload: path.join(__dirname, 'preload.js'),
     },
   });
   win.removeMenu();
@@ -94,14 +95,56 @@ function setupPermissions() {
   });
 }
 
+// Atualizações: procura sozinho ao abrir, e o jogo também pode pedir (clicar na versão).
+// Estado: 'current' | 'downloading' | 'downloaded' | 'error' | 'dev'.
+let updater = null;
+let upd = { state: 'idle' };
+let gameListens = false; // se o jogo mostra o estado, o app não abre a caixa própria
+
+function sendState(extra) {
+  upd = { ...upd, ...extra, current: app.getVersion() };
+  if (win && !win.isDestroyed()) win.webContents.send('zenith:estado', upd);
+}
+
+async function checkUpdates() {
+  const current = app.getVersion();
+  if (!updater) return { state: 'dev', current };
+  if (upd.state === 'downloading' || upd.state === 'downloaded') return { ...upd, current };
+  try {
+    const r = await updater.checkForUpdates();
+    const latest = r && r.updateInfo && r.updateInfo.version;
+    if (r && r.isUpdateAvailable === false) return { state: 'current', current, latest };
+    if (latest && latest !== current) { sendState({ state: 'downloading', latest, percent: 0 }); return { ...upd }; }
+    return { state: 'current', current, latest };
+  } catch (err) {
+    return { state: 'error', current, message: (err && err.message) || 'sem conexão' };
+  }
+}
+
+function setupIpc() {
+  ipcMain.handle('zenith:versao', () => app.getVersion());
+  ipcMain.handle('zenith:procurar', () => checkUpdates());
+  ipcMain.handle('zenith:instalar', () => {
+    if (updater && upd.state === 'downloaded') setImmediate(() => updater.quitAndInstall());
+    return upd.state === 'downloaded';
+  });
+  ipcMain.on('zenith:ouvindo', () => { gameListens = true; if (upd.state !== 'idle') sendState({}); });
+}
+
 function setupAutoUpdate() {
   if (!app.isPackaged) return; // só no jogo instalado
-  let autoUpdater;
-  try { ({ autoUpdater } = require('electron-updater')); } catch { return; }
-  autoUpdater.autoDownload = true;
-  autoUpdater.autoInstallOnAppQuit = true;
-  autoUpdater.on('error', (err) => console.warn('Atualização:', err && err.message));
-  autoUpdater.on('update-downloaded', async (info) => {
+  try { ({ autoUpdater: updater } = require('electron-updater')); } catch { updater = null; return; }
+  updater.autoDownload = true;
+  updater.autoInstallOnAppQuit = true;
+  updater.on('error', (err) => {
+    console.warn('Atualização:', err && err.message);
+    if (upd.state === 'downloading') sendState({ state: 'error', message: (err && err.message) || 'falhou' });
+  });
+  updater.on('update-available', (info) => sendState({ state: 'downloading', latest: info.version, percent: 0 }));
+  updater.on('download-progress', (p) => sendState({ state: 'downloading', percent: Math.round(p.percent || 0) }));
+  updater.on('update-downloaded', async (info) => {
+    sendState({ state: 'downloaded', latest: info.version, percent: 100 });
+    if (gameListens) return; // o jogo mostra o botão "Reiniciar e atualizar"
     const { response } = await dialog.showMessageBox(win, {
       type: 'info',
       title: 'Zenith',
@@ -111,9 +154,9 @@ function setupAutoUpdate() {
       defaultId: 0,
       cancelId: 1,
     });
-    if (response === 0) setImmediate(() => autoUpdater.quitAndInstall());
+    if (response === 0) setImmediate(() => updater.quitAndInstall());
   });
-  autoUpdater.checkForUpdates().catch(() => {}); // sem internet: segue o jogo normalmente
+  updater.checkForUpdates().catch(() => {}); // sem internet: segue o jogo normalmente
 }
 
 // Mesmo ID do instalador: a barra de tarefas agrupa e mostra o ícone do Zenith.
@@ -121,6 +164,7 @@ if (process.platform === 'win32') app.setAppUserModelId('com.cachecolgames.zenit
 
 app.whenReady().then(() => {
   setupPermissions();
+  setupIpc();
   createWindow();
   setupAutoUpdate();
 });

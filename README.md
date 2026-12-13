@@ -22,6 +22,8 @@ distópica num planeta desconhecido, camada por camada, com Sael e o seu cacheco
 Controles: teclado ou controle (gamepad). Os comandos aparecem no menu do jogo.
 O app abre em tela cheia no monitor principal. **F11** ou **Alt+Enter** alternam com a janela, e a escolha fica salva.
 
+No app, clicar na versão do jogo (no menu) procura atualização na hora e mostra o que mudou. Quando a versão nova termina de baixar, o próprio jogo oferece "Reiniciar e atualizar". A ponte entre o jogo e o app fica em `app/preload.js` (`window.zenithApp`).
+
 ## Como lançar uma versão nova
 
 Tudo é automático a partir do arquivo do jogo:
