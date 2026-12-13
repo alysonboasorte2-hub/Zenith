@@ -1,0 +1,8 @@
+# Configuração do CodeQL do Zenith.
+# "Insecure randomness" fica desligado (decisão da Alyson, 13/12/2026): o jogo usa
+# Math.random só para jogabilidade e efeitos, e o three.js embutido para dar ids
+# a objetos 3D. Nada de segurança (senha, conta, token) é gerado com isso.
+name: Zenith CodeQL
+query-filters:
+  - exclude:
+      id: js/insecure-randomness
