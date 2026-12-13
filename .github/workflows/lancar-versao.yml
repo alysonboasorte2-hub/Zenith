@@ -29,6 +29,15 @@ jobs:
           node-version: 22
           cache: npm
 
+      - name: Cache do Electron e do electron-builder
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~\AppData\Local\electron\Cache
+            ~\AppData\Local\electron-builder\Cache
+          key: electron-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: electron-${{ runner.os }}-
+
       - run: npm ci
 
       - name: Ler versão do jogo
