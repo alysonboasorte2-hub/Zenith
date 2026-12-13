@@ -42,4 +42,5 @@ writeFileSync('dist-web/index.html', html);
 cpSync('web/fonts', 'dist-web/fonts', { recursive: true });
 cpSync('assets/icon.png', 'dist-web/icon.png');
 cpSync('web/og', 'dist-web/og', { recursive: true });
+cpSync('web/baixar', 'dist-web/baixar', { recursive: true }); // página de download com prévia (link para WhatsApp etc.)
 console.log('dist-web/ pronto.');

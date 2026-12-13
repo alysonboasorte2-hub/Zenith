@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baixar Zenith para Windows</title>
+<meta name="description" content="Baixe o instalador de Zenith para Windows. Plataforma 2D de escalada em pixel art da Cachecol Games.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cachecol Games">
+<meta property="og:title" content="Baixar Zenith para Windows">
+<meta property="og:description" content="Suba. Custe o que custar. Instalador grátis para Windows, com atualização automática.">
+<meta property="og:url" content="https://alysonboasorte2-hub.github.io/Zenith/baixar/">
+<meta property="og:image" content="https://alysonboasorte2-hub.github.io/Zenith/og/previa.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Arte de Zenith: Sael, de cachecol turquesa, olha para a Agulha iluminada no alto.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Baixar Zenith para Windows">
+<meta name="twitter:image" content="https://alysonboasorte2-hub.github.io/Zenith/og/previa.png">
+<link rel="icon" type="image/png" href="../icon.png">
+<style>
+  :root{color-scheme:dark}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0910;color:#ece4d8;font:18px/1.45 system-ui,sans-serif;text-align:center}
+  main{max-width:560px;padding:28px 20px}
+  img.arte{width:100%;border-radius:10px;image-rendering:pixelated;display:block;margin:0 auto 18px}
+  h1{font-size:28px;margin:0 0 6px;letter-spacing:.06em}
+  p{margin:8px 0;color:#c9bfcf}
+  a.btn{display:inline-block;margin:14px 0 6px;padding:14px 28px;border-radius:8px;background:#3df2d0;color:#0b0910;font-weight:700;text-decoration:none;font-size:20px}
+  a.btn:focus-visible{outline:3px solid #ffd23d;outline-offset:3px}
+  small{display:block;color:#8f8597;margin-top:14px}
+  a{color:#3df2d0}
+</style>
+</head>
+<body>
+<main>
+  <img class="arte" src="../og/previa.png" alt="Arte de Zenith: Sael, de cachecol turquesa, olha para a Agulha iluminada no alto." width="1200" height="630">
+  <h1>ZENITH</h1>
+  <p id="status">Preparando o download do instalador para Windows…</p>
+  <a class="btn" id="baixar" href="https://github.com/alysonboasorte2-hub/Zenith/releases/latest">Baixar para Windows</a>
+  <p>Prefere jogar no navegador? <a href="../">Jogar agora</a></p>
+  <small>Se o Windows mostrar "O Windows protegeu o computador", clique em <b>Mais informações</b> e depois em <b>Executar assim mesmo</b>. O jogo se atualiza sozinho depois de instalado.<br>© 2026 Cachecol Games. Todos os direitos reservados.</small>
+</main>
+<script>
+(async () => {
+  const status = document.getElementById('status'), btn = document.getElementById('baixar');
+  try {
+    const r = await fetch('https://api.github.com/repos/alysonboasorte2-hub/Zenith/releases/latest', { headers: { Accept: 'application/vnd.github+json' } });
+    if (!r.ok) throw new Error(r.status);
+    const rel = await r.json();
+    const exe = (rel.assets || []).find(a => /\.exe$/i.test(a.name));
+    if (!exe) throw new Error('sem instalador');
+    btn.href = exe.browser_download_url;
+    btn.textContent = 'Baixar Zenith ' + rel.tag_name.replace(/^v/, '') + ' para Windows';
+    status.textContent = 'O download vai começar sozinho. Se não começar, clique no botão.';
+    setTimeout(() => { location.href = exe.browser_download_url; }, 1200);
+  } catch (e) {
+    status.textContent = 'Clique no botão para baixar o instalador mais recente.';
+  }
+})();
+</script>
+</body>
+</html>

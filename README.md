@@ -12,6 +12,7 @@ distópica num planeta desconhecido, camada por camada, com Sael e o seu cacheco
   (arquivo `Zenith-Instalador-x.y.z.exe`) e abra.
   O jogo se atualiza sozinho: quando sair uma versão nova, ele baixa em segundo plano
   e pergunta se você quer reiniciar.
+- **Link para compartilhar (com prévia da arte no WhatsApp/Discord):** <https://alysonboasorte2-hub.github.io/Zenith/baixar/>, que já começa o download do instalador mais recente.
 - **No navegador:** <https://alysonboasorte2-hub.github.io/Zenith/>
 
 > Ao abrir o instalador, o Windows pode mostrar "O Windows protegeu o computador"
