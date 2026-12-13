@@ -29,6 +29,7 @@ const og = [
   '<meta name="twitter:title" content="Zenith">',
   `<meta name="twitter:image" content="${SITE}og/previa.png">`,
 ].join('\n');
+if (!/rel="icon"/.test(html)) html = html.replace(/<\/title>/, '</title>\n<link rel="icon" type="image/png" href="icon.png">\n<link rel="apple-touch-icon" href="icon.png">');
 if (!html.includes('og:image')) html = html.replace(/<\/title>/, '</title>\n' + og);
 
 if (/fonts\.googleapis\.com/.test(html)) {

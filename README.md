@@ -35,6 +35,13 @@ Tudo é automático a partir do arquivo do jogo:
 
 Se a versão não mudou, nenhum Release novo é criado (o site atualiza mesmo assim).
 
+Mudou só o app (ícone, instalador) e o jogo continua na mesma versão? Em `package.json`, coloque
+`"zenithPatch": {"0.29": 1}` (versão do jogo → número extra). Isso gera o Release `v0.29.1`, e os jogos
+instalados recebem a mudança.
+
+O ícone é desenhado por código em `scripts/make-icon.py` (`python3 scripts/make-icon.py assets`),
+que gera `assets/icon.png` e `assets/icon.ico` (16 a 256 px).
+
 ## Estrutura
 
 | Pasta | O que tem |

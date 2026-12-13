@@ -21,7 +21,7 @@ function createWindow() {
     minHeight: 500,
     backgroundColor: '#0b0910',
     title: 'Zenith',
-    icon: path.join(__dirname, '..', 'assets', 'icon.png'),
+    icon: path.join(__dirname, '..', 'assets', process.platform === 'win32' ? 'icon.ico' : 'icon.png'),
     autoHideMenuBar: true,
     show: false,
     webPreferences: {
@@ -86,6 +86,9 @@ function setupAutoUpdate() {
   });
   autoUpdater.checkForUpdates().catch(() => {}); // sem internet: segue o jogo normalmente
 }
+
+// Mesmo ID do instalador: a barra de tarefas agrupa e mostra o ícone do Zenith.
+if (process.platform === 'win32') app.setAppUserModelId('com.cachecolgames.zenith');
 
 app.whenReady().then(() => {
   setupPermissions();
