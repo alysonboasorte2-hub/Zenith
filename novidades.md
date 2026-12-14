@@ -1,5 +1,5 @@
-- Os objetos dos patamares voltaram e ficam embaixo do F.
-- Fios elétricos e fumaça das grades machucam, sempre com aviso antes.
-- A cada novo ato, Sael volta ao mercado para comprar.
-- A Muda, chefão da Cisterna, ficou mais bonita e mais difícil.
-- Cenas narradas com cenário novo.
+- Passagens escondidas nas paredes, com fichas dentro.
+- Deixar o Pip fugir agora rende ajuda em todas as camadas.
+- Inimigos poupados desistem e sentam, em vez de sumir.
+- Nenhuma armadilha perto das áreas de F.
+- Sala de descanso, canal dos barquinhos, elevador e cantos de quem conta história redesenhados.
