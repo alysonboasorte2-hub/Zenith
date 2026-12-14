@@ -1,5 +1,3 @@
-- Passagens escondidas nas paredes, com fichas dentro.
-- Deixar o Pip fugir agora rende ajuda em todas as camadas.
-- Inimigos poupados desistem e sentam, em vez de sumir.
-- Nenhuma armadilha perto das áreas de F.
-- Sala de descanso, canal dos barquinhos, elevador e cantos de quem conta história redesenhados.
+- Fios elétricos agora ficam presos em paredes, escadas ou postes, nunca soltos no ar.
+- Espinhos só aparecem no chão, longe das escadas.
+- Vapor, fios e espinhos ficam longe de quem conta história.
