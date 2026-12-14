@@ -1,2 +1,5 @@
-- Os objetos dos patamares voltaram, e os puzzles mostram a tecla em cima de cada peça.
-- Fios elétricos com arco amarelo e aviso antes de ligar. Eles dão choque.
+- Os objetos dos patamares voltaram e ficam embaixo do F.
+- Fios elétricos e fumaça das grades machucam, sempre com aviso antes.
+- A cada novo ato, Sael volta ao mercado para comprar.
+- A Muda, chefão da Cisterna, ficou mais bonita e mais difícil.
+- Cenas narradas com cenário novo.
