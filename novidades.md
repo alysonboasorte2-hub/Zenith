@@ -1,4 +1,3 @@
-- Corrigido o travamento depois de resolver um painel de puzzle.
-- Introdução mais lenta e falas do começo do jogo mais claras.
-- O treino ensina WASD e o mouse, e o resto do jogo não mostra mais dicas de teclas.
-- Acentos corrigidos no texto da licença do instalador.
+- Sael começa sem cachecol e só usa o que a Odete entrega.
+- Recomeçar a fase pelo menu de pausa.
+- Textos revistos e cenários mais caprichados.
