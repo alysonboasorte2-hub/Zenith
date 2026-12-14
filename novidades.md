@@ -1,3 +1,5 @@
-- Sael começa sem cachecol e só usa o que a Odete entrega.
-- Recomeçar a fase pelo menu de pausa.
-- Textos revistos e cenários mais caprichados.
+- Os objetos dos patamares voltaram e ficam embaixo do F.
+- Fios elétricos e fumaça das grades machucam, sempre com aviso antes.
+- A cada novo ato, Sael volta ao mercado para comprar.
+- A Muda, chefão da Cisterna, ficou mais bonita e mais difícil.
+- Cenas narradas com cenário novo.
