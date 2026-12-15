@@ -1,3 +1,2 @@
-- Fios elétricos agora ficam presos em paredes, escadas ou postes, nunca soltos no ar.
-- Espinhos só aparecem no chão, longe das escadas.
-- Vapor, fios e espinhos ficam longe de quem conta história.
+- Sael corre um pouco mais devagar.
+- O pulo ficou mais calmo no ar e chega à mesma altura.
