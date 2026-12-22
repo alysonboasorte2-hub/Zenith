@@ -1,4 +1,4 @@
-- Subida mais gostosa: pulo que perdoa, lanternas que marcam o caminho, embalo e rastro de Sael.
-- Elevadores refeitos, com a vista de cada camada, e HUD mais limpo.
-- Patamares e escolhas revistos, personagens com novas proporções e cachecol redesenhado.
-- Muitas correções visuais e uma ajuda discreta para quem trava na mesma camada.
+- Introdução refeita: Agulha nova, cena da luz animada, metade do tempo e nenhuma travada entre as cenas.
+- Personagens com expressões no rosto, que reagem ao que acontece, e cenas com proporções novas.
+- Cair de muito alto agora machuca, e os combates ganharam golpe final e um escudo com animação nova.
+- Chefões e o Leas redesenhados.
