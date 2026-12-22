@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/promo/zenith-keyart-1920x1080.png" alt="Arte de Zenith: Sael, de cachecol turquesa, olha para a Agulha iluminada no alto."></p>
+<p align="center"><img src="assets/promo/zenith-keyart-1920x1080.png" alt="Arte de Zenith: Sael, de capuz e cachecol turquesa, no deserto diante da Agulha ao pôr do sol."></p>
 
 # Zenith
 
