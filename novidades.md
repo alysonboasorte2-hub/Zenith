@@ -1,2 +1,4 @@
-- Poço da corda refeito em todas as camadas: um vão escuro, com roldana e corda trançada. Sael não parece mais entrar na parede.
-- [Trailer de 1 minuto](https://github.com/alysonboasorte2-hub/Zenith/blob/main/assets/promo/zenith-trailer.mp4).
+- Agora dá para jogar no celular e no tablet, pelo site: botões na tela para andar, pular, golpear, defender e interagir, com tamanho ajustável nas Opções. No computador, nada muda.
+- Pausa também durante cenas e conversas.
+- Sinos e espelhos dos puzzles não cobrem mais o cenário.
+- Revisão geral: sair no meio da camada não duplica mais fichas, o elevador do fim fica sempre em chão firme e vários textos e avisos foram arrumados.
