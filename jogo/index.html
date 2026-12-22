@@ -226,7 +226,7 @@ select{font:inherit;font-size:16px;background:#1a1520;color:var(--ink);border:1p
 <script>
 {
 let KID16=false;
-const VERSION='0.49';
+const VERSION='0.50';
 let OPT={mus:7,sfx:8,hints:true,assist:false,tspd:1};try{Object.assign(OPT,JSON.parse(localStorage.getItem('zenith-opt')||'{}'))}catch(e){}
 const W=320,H=180,T=16,MAXH=3,LW=30;
 const cv=document.getElementById('c');let ctx=cv.getContext('2d');
@@ -1081,7 +1081,7 @@ function calAt(q){return{x:(q.a+Math.random()*(q.b-q.a+.6))*T+3,y:(lv.h-1-q.r)*T
 const calVis=c=>c.x>camX-26&&c.x<camX+W+18&&c.y>camY-30&&c.y<camY+H+12;
 const EGGS=['Tem um S riscado aqui. E uma data: ano 581.','Um S e trinta e nove tracinhos. Alguém estava contando.','Um S. Embaixo: "não dá água pra ele". Riscado. Reescrito: "dá".','Um S escrito com batom. Que estranho, aqui em cima.','Um S. Com uma folha prensada dentro do risco.','Um S em ouro. Arranhado até a unha quebrar.','Quarenta S. Um em cima do outro.'];
 function updEggs(){if(lv.egg&&prs.act&&!bub&&symNear(lv.egg)){if(!gs.eggs[lv.L.num])gs.ver++;gs.eggs[lv.L.num]=1;say(P,charName(),EGGS[lv.L.num-1],'Sael');const n=Object.keys(gs.eggs).length;if(n===7)setTimeout(()=>toast('Você achou todas as marcas de S. Elas sempre estiveram no caminho.'),4000);lv.egg.seen=1}
- if(lv.calados){if(P.onGround&&Math.abs(P.vx)<.05&&!bub)lv.still++;else lv.still=0;if(lv.still===600){for(const c of lv.calados)c.tilt=false;say(P,charName(),'...estão todos olhando pra mim agora. Não pra cima. Pra mim.','Sael');gs.po++}if(lv.still>600)for(const c of lv.calados)c.face=P.x<c.x?-1:1}}
+ if(lv.calados){if(P.onGround&&Math.abs(P.vx)<.05&&!bub)lv.still++;else lv.still=0;if(lv.still===600){for(const c of lv.calados)c.tilt=false;if(!lv.calDito){lv.calDito=1;say(P,charName(),'...estão todos olhando pra mim agora. Não pra cima. Pra mim.','Sael');gs.po++}}if(lv.still>600)for(const c of lv.calados)c.face=P.x<c.x?-1:1}}
 function updCalados(){updEggs();if(!lv.calados)return;
  for(const c of lv.calados){if(calVis(c)){c.cool=Math.max(c.cool,90);continue}if(--c.cool>0)continue;c.cool=200+Math.random()*360;
   const pr=lv.h-1-Math.floor((P.y+7)/T),cand=lv.calSpots.filter(q=>q.r>pr+1&&q.r<pr+12);if(!cand.length)continue;const nc=calAt(cand[Math.floor(Math.random()*cand.length)]);if(!calVis(nc)){c.x=nc.x;c.y=nc.y;c.q=nc.q;lv.calMoved++}}
@@ -1244,7 +1244,7 @@ function advance(){if(choosing)return;const l=dq[di];if(typed<l.text.length){typ
 function choiceList(prompt,opts,done){choosing=true;chSel=0;chT=0;chOpts=opts.map(o=>({...o,done}));scene.speaker='';if(SC)SC.speaker='';$('dlg').style.display='block';$('who').textContent=nm(prompt||'O que {nome} faz?');$('who').style.color='#3df2d0';$('txt').textContent='';$('txt').style.minHeight='0';$('next').style.display='none';
  $('choices').innerHTML=chOpts.map((o,i)=>`<button data-i="${i}" ${o.ok&&!o.ok()?'disabled':''}>${i+1}. ${nm(o.t)}${o.s?`<small>${nm(typeof o.s==='function'?o.s():o.s)}</small>`:''}</button>`).join('');
  $('choices').querySelectorAll('button').forEach(b=>{b.addEventListener('click',()=>pickChoice(+b.dataset.i));b.addEventListener('mouseenter',()=>{if(b.disabled)return;chSel=+b.dataset.i;$('choices').querySelectorAll('button').forEach((x,j)=>x.classList.toggle('sel',j===chSel))})})}
-function pickChoice(i){if(!choosing)return;const o=chOpts[i];if(!o||(o.ok&&!o.ok()))return;choosing=false;SFX.pick();$('choices').innerHTML='';$('txt').style.minHeight='';o.fx&&o.fx();const d=o.done;
+function pickChoice(i){if(!choosing)return;const o=chOpts[i];if(!o||(o.ok&&!o.ok()))return;choosing=false;SFX.pick();$('choices').innerHTML='';$('txt').style.minHeight='';if(!(o.then&&o.then.length))$('dlg').style.display='none';o.fx&&o.fx();const d=o.done;
  if(o.then&&o.then.length)startDialogue(o.then,d);else d&&d()}
 
 /* ---------- cenas ---------- */
@@ -2034,7 +2034,7 @@ function updFoes(){if(!lv.foes)return;const hb={x:P.x+2,y:P.y+2,w:P.w-4,h:P.h-3}
   const near=Math.abs(P.x-e.x)<22&&Math.abs(P.y-e.y)<16;
   if(e.st>0){e.st--;
    if(near&&keys.hit&&!busy){e.hold++;if(e.hold>=60){if(e.type.ghost){e.hold=0;e.st=Math.max(e.st,240);toast('O pó se refaz. Não dá pra acabar com o que já está morto.')}else{e.dead=1;gs.kills=(gs.kills||0)+1;gs.mer--;if(gs.kills%2===0)gs.trust=(gs.trust||0)-1;SFX.thud();hudKey='';for(let i=0;i<16;i++)parts.push({x:e.x+5,y:e.y+7,vx:(Math.random()-.5)*1.6,vy:-Math.random()*1.2,l:40,c:`rgba(${lv.pal.dust},.7)`});setTimeout(()=>{if(state==='level')say(P,charName(),KILLC[Math.min(gs.kills-1,KILLC.length-1)],'Sael','#ff6a7a')},700)}}}else e.hold=Math.max(0,e.hold-2);
-   if(e.st===0&&!e.dead){e.spared++;e.hold=0;if(e.spared>=2){e.leave=1;e.dir=P.x<e.x?1:-1;gs.spared=(gs.spared||0)+1;if(gs.spared<=2)gs.mer++;if(!bub)say(P,charName(),SPAREC[(gs.spared-1)%SPAREC.length],'Sael')}}
+   if(e.st===0&&!e.dead){const so=e.sozinho;e.sozinho=0;e.hold=0;if(!so)e.spared++;if(!so&&e.spared>=2){e.leave=1;e.dir=P.x<e.x?1:-1;gs.spared=(gs.spared||0)+1;if(gs.spared<=2)gs.mer++;if(!bub)say(P,charName(),SPAREC[(gs.spared-1)%SPAREC.length],'Sael')}}
    continue}
   const aggro=Math.abs(P.y-e.y)<18&&Math.abs(P.x-e.x)<(has('sapatos')?48:72)&&!busy;
   if(e.wind>0){e.wind--;if(e.wind===0){e.lunge=16;SFX.wall()}}
@@ -2044,9 +2044,9 @@ function updFoes(){if(!lv.foes)return;const hb={x:P.x+2,y:P.y+2,w:P.w-4,h:P.h-3}
    if(aggro&&Math.abs(P.x-e.x)<30&&!(P.inv>0)){e.wind=OPT.assist?50:30;e.dir=Math.sign(P.x-e.x)||e.dir}
    else e.x+=e.dir*e.type.sp*(aggro?1.5:1)}if(e.x<e.min){e.x=e.min;e.dir=1}if(e.x>e.max){e.x=e.max;e.dir=-1}
   const eb={x:e.x+1,y:e.y+1,w:8,h:13};
-  for(const v of lv.vents)if(ventOn(v)&&ov(eb,{x:v.x*T+3,y:(v.y-3)*T,w:10,h:3*T})){e.st=e.stun0=200;break}
-  if(wireOn()){const tx=Math.floor((e.x+5)/T),ty=Math.floor((e.y+8)/T);if(tile(tx,ty)==='x'||tile(tx,ty+1)==='x'){e.st=e.stun0=200}}
-  for(const r of lv.rocks)if(ov(eb,{x:r.x,y:r.y,w:6,h:6})){e.st=e.stun0=220}
+  for(const v of lv.vents)if(ventOn(v)&&ov(eb,{x:v.x*T+3,y:(v.y-3)*T,w:10,h:3*T})){e.st=e.stun0=200;e.sozinho=1;break}
+  if(wireOn()){const tx=Math.floor((e.x+5)/T),ty=Math.floor((e.y+8)/T);if(tile(tx,ty)==='x'||tile(tx,ty+1)==='x'){e.st=e.stun0=200;e.sozinho=1}}
+  for(const r of lv.rocks)if(ov(eb,{x:r.x,y:r.y,w:6,h:6})){e.st=e.stun0=220;e.sozinho=1}
   if(e.st>0){e.wind=e.lunge=e.rec=0;SFX.thud();continue}
   if(ov(hb,eb)&&!(e.rec>0))enemyHit(e)}}
 function drawFoeSpr(e,x,y,f,step){const ty=e.type,c=ty.col,dk=shade(c,.62),lt=shade(c,1.25),O='#0a0810',w=e.wind>0,lu=e.lunge>0;
@@ -2287,7 +2287,7 @@ function startBoss(i){const D=BOSSES[i],L=LEVELS[i];hideBub();lvIdx=i;
  state='level';view='level';SC=null;hideScreen();$('dlg').style.display='none';$('hud').style.display='flex';hudKey='';curHint='';$('hint').classList.remove('on');busy=false;if(typeof petSpawn==='function')petSpawn();
  bossIntroStart(i,B)}
 function updBoss(){const B=lv.boss;if(!B||B.won)return;B.def.update(B);if(B.won)bossWon(B)}
-function bossWon(B){{busy=true;state='wait';hideBub();$('hint').classList.remove('on');gs.bosses=(gs.bosses||0)+1;gs.tokens+=4;hudKey='';SFX.coin();toast(B.def.name+' · vencido · +4 fichas');const bi=lvIdx;setTimeout(()=>{if(lv.boss===B)fadeTo(()=>bossOutro(bi),600)},1600)}}
+function bossWon(B){{busy=true;state='wait';hideBub();$('hint').classList.remove('on');gs.bosses=(gs.bosses||0)+1;gs.tokens+=4;hudKey='';SFX.coin();toast(B.def.name+(/^(A |Duquesa)/.test(B.def.name)?' · vencida':' · vencido')+' · +4 fichas');const bi=lvIdx;setTimeout(()=>{if(lv.boss===B)fadeTo(()=>bossOutro(bi),600)},1600)}}
 function drawBossBar(){const B=lv.boss;if(!B)return;const w=100,x=14,y=H-8;ctx.font='8px Silkscreen';ctx.fillStyle='#150d2b';ctx.fillRect(x-3,y-4,w+13+ctx.measureText(B.def.name.toUpperCase()).width,11);ctx.fillStyle='#5b4a86';ctx.fillRect(x-3,y-4,w+13+ctx.measureText(B.def.name.toUpperCase()).width,.5);ctx.fillStyle='rgba(255,255,255,.15)';ctx.fillRect(x,y,w,3);ctx.fillStyle=B.flash>0?'#fff':'#ff6a7a';const seg=w/B.max;for(let k=0;k<B.hp;k++)ctx.fillRect(x+k*seg+1,y,seg-2,3);ctx.fillStyle='#e4dcec';ctx.font='8px Silkscreen';ctx.fillText(B.def.name.toUpperCase(),x+w+6,y+4)}
 BG.arena=t=>{backOf(lvIdx,.5,t);stageFloor(LEVELS[lvIdx].pal)};
 function bossActor(i){const D=BOSSES[i],o=D.outro;const base=A('boss',190,{who:o.who,flip:true});
@@ -2897,7 +2897,7 @@ function updPuzzle(){const p=lv.pz||lv.puz,D=PUZ[p.type];lv.time++;if(p.closing)
  if(prs.esc){state='level';curHint='';lv.pz=null;return}if(OPT.assist&&prs.reset&&!p.solved){p.solved=true;p.skipped=true}else{D.step(p);D.input(p,prs)}if(p.solved&&!p.closing){p.closing=50;SFX.cp();if(p.hatch){if(p.hatch===3)lv.hatch3=true;else if(p.hatch===2)lv.hatch2=true;else lv.hatch=true;gs.hatches=(gs.hatches||0)+1}setTimeout(()=>toast(p.hatch?'O alçapão destrancou. Suba pela escada.':'A porta destrancou.'),300);gs.puz=(gs.puz||0)+1;if(lvIdx===0&&p.type==='sinos'&&!p.hatch)setTimeout(()=>{if(state==='level'&&!bub)say(P,charName(),'Os sinos tocam parecido com a canção da Odete. Só que embaralhada.','Sael')},1200)}}
 function drawPuzzle(){const p=lv.pz||lv.puz,D=PUZ[p.type],X=40,Y=20,Wd=240,Hd=132;ctx.fillStyle='rgba(6,5,12,.72)';ctx.fillRect(0,0,W,H);frame16(X,Y,Wd,Hd,p.solved?'#3df2d0':'#5b4a86');
  ctx.fillStyle='#ffd23d';ctx.font='8px Silkscreen';ctx.fillText((p.title||D.title).toUpperCase(),X+10,Y+12,Wd-20);D.draw(p,X,Y+4,lv.time);
- ctx.fillStyle='#a49aa8';ctx.font='8px VT323';wrapFill(p.solved?(p.skipped?'Pulado.':'Resolvido.'):pzHelp(p.help||D.help)+(OPT.assist?' · R pular':''),X+10,Y+Hd-5,Wd-20,8)}
+ ctx.fillStyle='#a49aa8';ctx.font='8px VT323';wrapFill(p.solved?(p.skipped?'Pulado.':'Resolvido.'):pzHelp(p.help||D.help)+(OPT.assist&&INDEV!=='touch'?' · R pular':''),X+10,Y+Hd-5,Wd-20,8)}
 
 /* ---------- memória da partida anterior (Sael 42) ---------- */
 function loadPrev(){try{return JSON.parse(localStorage.getItem('zenith-last')||'null')}catch(e){return null}}
@@ -3730,7 +3730,7 @@ function rebuildKeys(){for(const c in KEYMAP)delete KEYMAP[c];Object.assign(KEYM
 rebuildKeys();
 const KNAMES={Space:'Espaço',ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',ShiftLeft:'Shift',ShiftRight:'Shift dir.',ControlLeft:'Ctrl',ControlRight:'Ctrl dir.',AltLeft:'Alt',AltRight:'AltGr',Tab:'Tab',Backspace:'Apagar',CapsLock:'Caps',Semicolon:'Ç',Quote:'~',BracketLeft:'´',BracketRight:'[',Backslash:']',Comma:',',Period:'.',Slash:';',IntlRo:'/',Minus:'-',Equal:'=',Backquote:"'"};
 function keyName(c){if(!c)return '—';if(KNAMES[c])return KNAMES[c];if(c.startsWith('Key'))return c.slice(3);if(c.startsWith('Digit'))return c.slice(5);if(c.startsWith('Numpad'))return 'Num '+c.slice(6);return c}
-const kn=a=>keyName(BIND[a]&&BIND[a][0]);
+let kn=a=>keyName(BIND[a]&&BIND[a][0]);
 const PADN=['A','B','X','Y','LB','RB','LT','RT','Select','Start','L3','R3','↑','↓','←','→','Guia'];
 const padName=i=>PADN[i]||('botão '+i);
 const KTOK={X:'hit',F:'act',C:'book',R:'reset','↑':'up','↓':'down',Z:'jump','Espaço':'jump',P:'esc'};
@@ -4303,6 +4303,7 @@ function drawFg(){if(!lv||lv.arena||lv.tut||!lv.map)return;const [col,kind]=FGK[
 drawPlayer=(f=>function(){f();try{drawFg()}catch(e){}})(drawPlayer);
 /* ---------- 0.33: clicar na versão procura atualização e mostra o que mudou ---------- */
 const CHANGELOG=[
+ ["0.50",["Agora dá para jogar no celular e no tablet: botões na tela para andar, pular, golpear, defender e interagir, com tamanho ajustável nas Opções. No computador, nada muda.", "Pausa também durante cenas e conversas.", "Sinos e espelhos dos puzzles não cobrem mais o cenário.", "Revisão geral: sair no meio da camada não duplica mais fichas, o elevador do fim fica sempre em chão firme e vários textos e avisos foram arrumados."]],
  ["0.49",["Poço da corda refeito: um vão escuro no material de cada camada, com roldana e corda trançada. Sael não parece mais entrar na parede."]],
  ["0.48",["Introdução refeita e com metade do tempo: a Agulha nova, pessoas escolhidas pela Luz e nenhuma travada entre as cenas.", "Personagens com expressão no rosto, que reagem ao que acontece. Na fala, só a boca se mexe.", "Cenas com proporção nova: personagens menores, chão mais baixo e movimentos mais suaves.", "Cair de muito alto machuca: quanto maior a queda, maior o dano, e o corpo de Sael cai solto. De alto demais, não sobra osso inteiro. Parede, escada e dash seguram a queda.", "Acabar com um inimigo agora é uma cena: Sael ergue a arma e golpeia, e o corpo fica para trás. Atordoar continua sem sangue.", "Chefões redesenhados e Leas com desenho e movimentos novos.", "Escudo de Sael com animação nova: ergue, segura o impacto e baixa.", "Uma escolha do Mercado ficou muito mais pesada.", "Imagem mais firme em monitores de 60 Hz."]],
  ["0.47",["A subida ficou mais gostosa: o pulo perdoa erros de poucos pixels, lanternas acendem o caminho e subir sem cair rende notas e fichas.", "Sael deixa um rastro cinza ao se mover, e a silhueta acompanha a roupa.", "Elevadores novos no fim de cada camada, com vista para a cidade e menos espera.", "Tela mais limpa durante a fase: corações, fichas e altura ocupam menos espaço.", "Algumas escolhas dos andares de história voltam a aparecer mais adiante.", "Os andares de história não têm mais nenhuma armadilha.", "Lenço, orelhas, botas e cabelos raspados redesenhados em todo o elenco.", "Quem recomeça a mesma camada ganha um coração extra. No Difícil, não.", "Plataformas, salas e enfeites corrigidos em todas as camadas."]],
@@ -4919,7 +4920,7 @@ hintNow=(f=>function(){const s=f();return s?stripKeys(s):s})(hintNow);
 say=(f=>function(t,n,text,...a){return f(t,n,lv&&!inTut()&&/level|puzzle/.test(state)?stripKeys(text):text,...a)})(say);
 toast=(f=>function(s,...a){return f(lv&&!inTut()&&/level|puzzle/.test(state)?stripKeys(s):s,...a)})(toast);
 /* treino: andar com WASD, golpear e defender com o mouse (ou o controle) */
-const mouseKn=a=>{if(INDEV==='pad')return padKn(a);const m=(BIND[a]||[]).find(c=>/^Mouse/.test(c||''));return m?keyName(m):kn(a)};
+const mouseKn=a=>{if(INDEV==='pad')return padKn(a);const m=INDEV==='touch'?null:(BIND[a]||[]).find(c=>/^Mouse/.test(c||''));return m?keyName(m):kn(a)};
 TUTCMD.splice(0,TUTCMD.length,['mov','Andar',()=>INDEV==='pad'?'Analógico':['up','left','down','right'].map(kn).join(' ')],['jump','Pular',()=>INDEV==='pad'?padKn('jump'):kn('jump')],['wall','Pular de parede em parede',()=>INDEV==='pad'?padKn('jump'):kn('jump')],['hit','Golpear',()=>mouseKn('hit')],['alt','Defender',()=>mouseKn('alt')],['dash','Dash',()=>INDEV==='pad'?padKn('dash'):kn('dash')],['act','Interagir',()=>INDEV==='pad'?padKn('act'):kn('act')],['book','Abrir o diário',()=>INDEV==='pad'?padKn('book'):kn('book')]);
 updWorld=(f=>function(){if(lv&&lv.tut&&state==='level'&&prs.alt){const D=lv.tutCmd||(lv.tutCmd={});D.alt=1}return f()})(updWorld);
 /* ---------- 0.41: arma nas costas pequena, em pé, em pixel inteiro (sem girar, sem serrilhado) ---------- */
@@ -9330,6 +9331,237 @@ drawHaz=(f=>function(){drawPocos();f()})(drawHaz);
 
 /* novidade da 0.49 em inglês */
 Object.assign(I18N,{"Poço da corda refeito: um vão escuro no material de cada camada, com roldana e corda trançada. Sael não parece mais entrar na parede.": "Rope shaft remade: a dark gap in each layer's own material, with a pulley and a braided rope. Sael no longer looks stuck inside the wall."});
+/* ---------- revisão geral: defeitos achados jogando a 0.49 ---------- */
+Object.assign(I18N,{"Duquesa":"Duchess","Alto-falante":"Loudspeaker","· vencida · +4 fichas":"· defeated · +4 tokens","vencida":"defeated",
+"Opcional. Microfone por 15 s; a fala passa pelo serviço de voz do navegador. Sem câmera, nada gravado.":"Optional. Microphone for 15 s; speech goes through the browser's voice service. No camera, nothing recorded.",
+"Atira flechas que atordoam de longe. Vem com 10 flechas; flechas acabam.":"Shoots arrows that stun from afar. Comes with 10 arrows; arrows run out.",
+"golpe de cano (atordoa; segure em quem caiu para acabar)":"pipe swing (stuns; hold on someone who is down to finish them)"});
+for(const k of ['Duquesa','Alto-falante'])I18NU[k.toUpperCase()]=I18N[k].toUpperCase();
+/* salvar no meio da camada guardava fichas e escolhas, e carregar refazia a camada: dava para ganhar tudo de novo.
+   Agora vale o que o jogo sempre disse: uma gravação por camada, no começo dela. */
+saveSlot=(f=>function(){if(lv&&lv.salvo===curSlot&&curSlot!=null)return;const r=f.apply(this,arguments);if(lv&&!lv.arena)lv.salvo=curSlot;return r})(saveSlot);
+/* o elevador do fim não fica em cima de bloco que desmorona; o poste de luz não fica em pé dentro da escada */
+function firmaSaida(){if(!lv||lv.arena||!lv.exit)return 0;const y=lv.exit.y+1,L=lv.map[y];let n=0;if(!L)return 0;
+ for(const d of [-1,1])for(let x=lv.exit.x+(d>0?0:-1);L[x]==='B';x+=d){L[x]='=';n++}
+ if(n){lv.spk=null;lv.tcache=null}return n}
+const ESCADAS='HRGKJQ';
+function tiraPosteDaEscada(){if(!lv||lv.arena)return 0;let n=0;const M=(x,y)=>(lv.map[y]||[])[x]||'#',ruim=(x,y)=>ESCADAS.includes(M(x,y))||ESCADAS.includes(M(x,y+1));
+ for(const c of lv.cps){if(!ruim(c.x,c.y))continue;for(const d of [1,-1,2,-2,3,-3,4,-4,5,-5,6,-6]){const x=c.x+d;if(x<1||x>LW-2||M(x,c.y)!=='.'||!'#=-~DB'.includes(M(x,c.y+1))||ruim(x,c.y))continue;
+   if(lv.cps.some(o=>o!==c&&o.x===x&&o.y===c.y)||(lv.exit&&lv.exit.x===x&&lv.exit.y===c.y))continue;c.x=x;n++;break}}return n}
+startLevel=(f=>function(){const r=f.apply(this,arguments);try{firmaSaida();tiraPosteDaEscada()}catch(e){if(window.__ZDEV)throw e}return r})(startLevel);
+/* na arena, a conquista aparece embaixo dos corações: no canto de baixo ela cobria Sael e a fala dele */
+achShow=(f=>function(){const r=f.apply(this,arguments),el=$('achpop');if(el)el.classList.toggle('arena',!!(lv&&lv.arena));return r})(achShow);
+{const st=document.createElement('style');st.textContent=`#achpop.arena{bottom:auto!important;top:8cqw!important}
+#screen.fim .kick{background:rgba(10,7,18,.9);padding:.4cqw 1.4cqw}`;document.head.appendChild(st)}
+
+/* ---------- pausa durante cenas e conversas ----------
+   As cenas andam por timers. O que uma cena agenda fica guardado aqui; a pausa para tudo e, ao continuar, cada espera segue de onde parou. */
+const CENAT=new Map();let PAUSAC=null,OUVINDO=false;
+{const W=window,sT=W.setTimeout,cT=W.clearTimeout,sI=W.setInterval,cI=W.clearInterval,agora=()=>performance.now();
+ const guarda=(f,ms,a,rep)=>{ms=Math.max(0,+ms||0);const q={f,a,cada:rep?Math.max(4,ms):null};let id=null;q.fim=agora()+ms;
+  const solta=()=>{if(q.cada!=null){q.fim=agora()+q.cada;q.real=sT.call(W,solta,q.cada)}else CENAT.delete(id);q.f(...q.a)};q.solta=solta;id=q.real=sT.call(W,solta,ms);CENAT.set(id,q);return id};
+ const daCena=f=>typeof f==='function'&&state==='dialogue'&&!PAUSAC&&f!==achShow;
+ W.setTimeout=function(f,ms,...a){return daCena(f)?guarda(f,ms,a,false):sT.call(W,f,ms,...a)};
+ W.setInterval=function(f,ms,...a){return daCena(f)?guarda(f,ms,a,true):sI.call(W,f,ms,...a)};
+ const limpa=orig=>function(id){const q=CENAT.get(id);if(q){CENAT.delete(id);cT.call(W,q.real);return}return orig.call(W,id)};
+ W.clearTimeout=limpa(cT);W.clearInterval=limpa(cI);
+ CENAT.para=()=>{for(const q of CENAT.values()){cT.call(W,q.real);q.resta=Math.max(0,q.fim-agora())}};
+ CENAT.segue=()=>{for(const q of CENAT.values()){q.fim=agora()+q.resta;q.real=sT.call(W,q.solta,q.resta)}};}
+listen=(f=>function(sec,on){OUVINDO=true;return f(sec,e=>{if(e&&e.type==='end')OUVINDO=false;return on(e)})})(listen);
+// nem no meio de um escurecer, nem com o microfone aberto
+const podePausarCena=()=>state==='dialogue'&&!PAUSAC&&!OUVINDO&&!$('fade').classList.contains('on');
+function pausaCena(){CENAT.para();PAUSAC={dlg:$('dlg').style.display,de:menuFrom};$('dlg').style.display='none';pauseRet='dialogue';pauseMenu()}
+resume=(f=>function(){const q=PAUSAC;f.apply(this,arguments);if(!q)return;PAUSAC=null;state='dialogue';menuFrom=q.de;$('dlg').style.display=q.dlg;CENAT.segue()})(resume);
+// sair para o menu abandona a cena: nada dela pode acordar depois
+mainMenu=(f=>function(){if(PAUSAC){PAUSAC=null;pauseRet='level';CENAT.clear();dDone=null;dq=[];choosing=false;$('choices').innerHTML='';for(const k of ['toast','banner','hint'])$(k).classList.remove('on')}return f.apply(this,arguments)})(mainMenu);
+pauseMenu=(f=>function(){f.apply(this,arguments);if(!PAUSAC||!menu||menu.type!=='list')return;const some=/^(Recomeçar a fase|Pular o treino|Arma: )/;
+ if(menu.items.some(i=>some.test(i[0]))){menu.items=menu.items.filter(i=>!some.test(i[0]));showMenu('<h3>Pausa</h3>',menu.items,menu.back)}})(pauseMenu);
+update=(f=>function(){if(prs.esc&&podePausarCena()){prs={};pausaCena();return}return f.apply(this,arguments)})(update);
+
+/* ---------- sinos e espelhos fora da frente do cenário ----------
+   Mede o que está desenhado em cada coluna do andar de história e leva cada peça para a coluna mais vazia por perto.
+   A ordem dos sinos, o lado e as voltas do feixe continuam iguais: a solução é a mesma. O espelho da escada não sai do lugar. */
+function colunasCheias(k){const pt=[lv.pat,lv.pat2,lv.pat3][k],o=new Array(LW).fill(0);let d=null;try{d=patScene(k)}catch(e){}
+ const soma=(a,b,v)=>{for(let c=Math.max(0,Math.floor(a/T));c<=Math.min(LW-1,Math.floor(b/T));c++)o[c]+=v};
+ if(d&&d.prop!=null&&d.prop!==11){const c=document.createElement('canvas');c.width=320;c.height=180;const g=c.getContext('2d',{willReadFrequently:true}),m=ctx;ctx=g;try{patProp(d.prop,0,lv.pal)}catch(e){}finally{ctx=m}
+  const D=g.getImageData(0,0,320,138).data;for(let x=0;x<320;x++){let n=0;for(let y=58;y<138;y++)if(D[(y*320+x)*4+3]>120)n++;const q=Math.floor((d.ox+x)/T);if(q<LW)o[q]+=n}}
+ if(d)for(const a of d.npcs||[])soma(d.ox+a.x-2,d.ox+a.x+16,500);
+ for(const c of lv.cps)if(c.y>pt.ky&&c.y<pt.ly)o[c.x]+=700;
+ for(const q of [lv.chest])if(q&&q.y>pt.ky*T&&q.y<pt.ly*T)soma(q.x,q.x+12,700);
+ if(lv.stall&&lv.stall.y>pt.ky&&lv.stall.y<=pt.ly)soma(lv.stall.x*T-8,lv.stall.x*T+24,700);
+ for(let c=0;c<LW;c++)for(let y=pt.ky+1;y<pt.ly;y++)if('HRGKJQ'.includes(tile(c,y))){o[c]+=900;break}
+ return o}
+function afastaPecas(){if(!lv||lv.arena||lv.tut||!lv.wps)return;for(const w of lv.wps){if(w.type!=='sinos'&&w.type!=='espelhos')continue;const hc=w.pt.hc,o=colunasCheias(w.k-1),custo=(c,de)=>o[c]+Math.abs(c-de)*6;
+ if(w.type==='sinos'){const B=w.bells,bc=Math.floor(w.box.x/T),ok=c=>Math.abs(c-hc)>2&&Math.abs(c-bc)>1,de=B.map(b=>Math.floor(b.x/T));
+  let best=[Infinity,null];const vai=(i,min,s,l)=>{if(s>=best[0])return;if(i===B.length){best=[s,l];return}for(let c=min;c<=27-2*(B.length-1-i);c++)if(ok(c))vai(i+1,c+2,s+custo(c,de[i]),[...l,c])};
+  vai(0,2,0,[]);if(best[1])B.forEach((b,i)=>{b.x=best[1][i]*T+2})}
+ else{const [a,b]=w.ms,de=a.c,lado=Math.sign(de-hc);if(!lado||a.c!==b.c)continue;let m=de,v=custo(de,de);for(let c=3;c<=26;c++){if(Math.sign(c-hc)!==lado||Math.abs(c-hc)<3)continue;const q=custo(c,de);if(q<v){v=q;m=c}}a.c=b.c=m}}}
+startLevel=(f=>function(){const r=f.apply(this,arguments);try{afastaPecas()}catch(e){if(window.__ZDEV)throw e}return r})(startLevel);
+
+/* ---------- menus compridos em janela pequena: o texto tem um tamanho mínimo, então a lista passava da tela. Encolhe até caber; se ainda passar, rola ---------- */
+function cabeMenu(){const s=$('screen'),m=s.querySelector('.menu');if(!m||s.style.display==='none')return;m.style.zoom='';m.style.maxHeight='';m.style.overflowY='';
+ const S=s.getBoundingClientRect(),cs=getComputedStyle(s),alto=S.height-(parseFloat(cs.paddingTop)||0)-(parseFloat(cs.paddingBottom)||0)-8,M=m.getBoundingClientRect();let topo=M.top,fim=M.bottom;
+ for(const e of s.children){if(getComputedStyle(e).position==='absolute')continue;const r=e.getBoundingClientRect(),c=getComputedStyle(e);if(!r.height)continue;topo=Math.min(topo,r.top-(parseFloat(c.marginTop)||0));fim=Math.max(fim,r.bottom+(parseFloat(c.marginBottom)||0))}
+ const resto=fim-topo-M.height,cabe=alto-resto;if(M.height<=cabe)return;const z=Math.max(.7,cabe/M.height);m.style.zoom=z;
+ if(M.height*z>cabe+1){m.style.maxHeight=Math.floor(cabe/z)+'px';m.style.overflowY='auto'}}
+showMenu=(f=>function(){const r=f.apply(this,arguments);try{cabeMenu();markSel()}catch(e){if(window.__ZDEV)throw e}return r})(showMenu);
+addEventListener('resize',()=>{if(state==='menu'&&menu&&menu.type==='list')try{cabeMenu()}catch(e){}});
+
+/* novidades da 0.50 em inglês */
+Object.assign(I18N,{"Agora dá para jogar no celular e no tablet: botões na tela para andar, pular, golpear, defender e interagir, com tamanho ajustável nas Opções. No computador, nada muda.": "You can now play on phones and tablets: on-screen buttons to move, jump, hit, guard and interact, with adjustable size in Options. Nothing changes on the computer.", "Pausa também durante cenas e conversas.": "You can now pause during scenes and conversations too.", "Sinos e espelhos dos puzzles não cobrem mais o cenário.": "Puzzle bells and mirrors no longer cover the scenery.", "Revisão geral: sair no meio da camada não duplica mais fichas, o elevador do fim fica sempre em chão firme e vários textos e avisos foram arrumados.": "General review: quitting mid-layer no longer duplicates tokens, the final elevator always stands on solid ground, and several texts and notices were fixed."});
+/* ---------- botões de toque, só no celular e no tablet ----------
+   Valem quando o apontador principal do aparelho é o dedo. No computador (e em notebook com tela de toque) nada disto liga.
+   Os botões entram pelo mesmo caminho do teclado (keys/prs). Somem ao usar teclado ou controle e voltam no próximo toque. */
+Object.assign(I18N,{'Golpe':'Hit','Defesa':'Guard','Flecha':'Arrow','Sair':'Leave','Pausa':'Pause','Diário':'Diary','Direcional':'D-pad','Toque ▸':'Tap ▸','Toque ▸ pular':'Tap ▸ skip','toque para começar':'tap to start','Toque para começar':'Tap to start','Toque de novo para pular':'Tap again to skip','Toque duas vezes para pular':'Tap twice to skip','▼ tem mais · arraste para ver':"▼ there's more · drag to see",
+'Setas mover':'Arrows move','OK girar':'OK to turn','OK apertar':'OK to press','OK tocar':'OK to play','✕ sair':'✕ leave','← → andar':'← → walk',
+'Voltar ao último ponto salvo':'Back to the last save point','Botões na tela':'On-screen buttons','Pequenos':'Small','Normais':'Normal','Grandes':'Large','impulso curto, também no ar':'short burst, also in the air','pausa':'pause'});
+OPT.toque??=1;
+const TQTAM=[.85,1,1.18],TQTAMN=['Pequenos','Normais','Grandes'];
+const TQMQ=q=>{try{return matchMedia(q).matches}catch(e){return false}};
+// Windows e ChromeOS ficam de fora sempre: lá o dedo é só um extra do notebook
+function ehCelular(){if(isApp||inApp()||/Windows|CrOS/.test(navigator.userAgent)||!(navigator.maxTouchPoints>0)||!TQMQ('(pointer:coarse)'))return false;return TQMQ('(hover:none)')||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)}
+const TQNOME={left:'←',right:'→',up:'↑',down:'↓',jump:'Pular',hit:'Golpe',dash:'Dash',act:'Usar',alt:'Defesa',book:'Diário',esc:'Pausa',ok:'OK',reset:'Pular'};
+const tqNome=a=>tr(TQNOME[a]||a);
+kn=(f=>a=>INDEV==='touch'&&TQNOME[a]?tqNome(a):f(a))(kn);
+
+/* textos que falam de teclado */
+const TQTXT=[['Enter de novo para pular · Esc pula','Toque de novo para pular'],['Enter ou Esc: pular','Toque duas vezes para pular'],['Enter ▸ pular','Toque ▸ pular'],['Enter ▸','Toque ▸'],['aperte qualquer tecla ou clique','toque para começar'],['Clique aqui ou aperte Enter para começar','Toque para começar'],['▼ tem mais · ↑↓ ou a roda do mouse','▼ tem mais · arraste para ver'],[' · Esc balcão',''],['Esc sair','✕ sair'],['Enter','OK']];
+const TQVISTO=new Map();
+function tqTxt(s){if(INDEV!=='touch'||typeof s!=='string')return s;let r=TQVISTO.get(s);if(r===undefined){r=s;if(/Enter|Esc |tecla|mouse/.test(s))for(const [a,b] of TQTXT)r=r.split(a).join(b);if(TQVISTO.size>4000)TQVISTO.clear();TQVISTO.set(s,r)}return r}
+{const C=CanvasRenderingContext2D.prototype,f=C.fillText,m=C.measureText;C.fillText=function(s,...a){return f.call(this,tqTxt(s),...a)};C.measureText=function(s){return m.call(this,tqTxt(s))}}
+pzHelp=(f=>function(h){return tqTxt(f(h))})(pzHelp);
+showScreen=(f=>function(h,...a){return f.call(this,tqTxt(h),...a)})(showScreen);
+
+/* desenho: mesma densidade e cores da interface */
+const TQI={jump:['...ww...','..wwww..','.wwwwww.','wwwwwwww','..wwww..','..wwww..','..wwww..'],dash:['ww..ww...','.ww..ww..','..ww..ww.','...ww..ww','..ww..ww.','.ww..ww..','ww..ww...'],
+ act:['...ww....','...ww....','...wwww..','ww.wwwww.','wwwwwwwww','.wwwwwwww','..wwwwww.','...wwww..'],alt:['wwwwwwww','wttttttw','wttttttw','wttttttw','.wttttw.','..wttw..','...ww...'],
+ book:['.wwwwww','mwwwwww','mwoooow','mwwwwww','mwoooww','mwwwwww','.mmmmmm'],esc:['ww.ww','ww.ww','ww.ww','ww.ww','ww.ww','ww.ww'],sair:['ww...ww','.ww.ww.','..www..','.ww.ww.','ww...ww'],ok:['......ww','.....ww.','ww..ww..','.wwww...','..ww....'],reset:['w..w..w','ww.ww.w','wwwwwww','ww.ww.w','w..w..w']};
+const TQIC={};for(const k in TQI)TQIC[k]=hudCan(TQI[k]);
+const tqBola=(a,b,c)=>{const p=new Pix16(32,32);p.ell(16,16,14.5,14.5,a);p.ell(16,17,13,13,b);p.ell(16,15.5,12.5,12.5,c);return p.outline(INK16).canvas().toDataURL()};
+const tqCruz=()=>{const p=new Pix16(50,50),R=(x,y,w,h,c)=>p.r(x,y,w,h,c);
+ for(const [d,c] of [[0,'#8d72b4'],[1,'#3b2f60'],[2,'#54447e']]){R(17+d,1+d,16-2*d,48-2*d,c);R(1+d,17+d,48-2*d,16-2*d,c)}
+ p.ell(25,25,5,5,'#3b2f60');
+ for(let i=0;i<5;i++){R(24-i,5+i,2+2*i,1,'#fff6e4');R(24-i,44-i,2+2*i,1,'#fff6e4');R(5+i,24-i,1,2+2*i,'#fff6e4');R(44-i,24-i,1,2+2*i,'#fff6e4')}
+ return p.outline(INK16).canvas().toDataURL()};
+
+/* que botões cada momento pede */
+const TQMODO={jogo:['dir','jump','hit','dash','act','alt','esc','book'],passeio:['dir','esc'],loja:['dir','act'],painel:['dir','ok','sair'],cena:['esc']};
+function tqModo(){if(INDEV!=='touch'||!TQ.cel||TQ.pe)return '';
+ if(state==='level')return lv&&lv.bint?'cena':'jogo';if(state==='walk')return 'passeio';if(state==='shopwalk')return 'loja';if(state==='puzzle')return 'painel';
+ return state==='dialogue'&&podePausarCena()?'cena':''}
+const TQ={cel:false,pe:false,modo:'',ult:-1e9,dedos:new Map(),conta:{},bot:{},arma:'',n:0};
+{const st=document.createElement('style');st.textContent=`
+#stage.cel{position:fixed;inset:0;z-index:50;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:manipulation;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#stage.cel.alto{align-items:flex-start}
+#stage.cel #game{margin:0;border:0;border-radius:0;flex:none;cursor:default}
+#stage.cel #screen .rows button{min-height:36px;min-width:46px}
+#stage.cel #screen .btns button{min-height:40px}
+#stage.cel #screen .rows,#stage.cel #screen .menu,#stage.cel #bookScroll{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#toque,#gire{display:none}
+#stage.cel #toque{display:block;position:absolute;inset:0;z-index:60;pointer-events:none;--s:calc(clamp(50px,16.5vmin,84px)*var(--tq,1));--e:max(8px,env(safe-area-inset-left));--d:max(8px,env(safe-area-inset-right));--b:max(8px,env(safe-area-inset-bottom))}
+#toque>*{position:absolute;display:none;pointer-events:auto;touch-action:none;opacity:.78;box-sizing:border-box;padding:0;margin:0;border:0;background:none}
+#toque>.on{display:flex}
+#toque>.perto{opacity:.3}
+#toque>.ap{opacity:1}
+#toque .b{width:var(--k);height:var(--k);flex-direction:column;align-items:center;justify-content:center;gap:3%;background:var(--n) center/100% 100% no-repeat;image-rendering:pixelated;color:#fff6e4;font:400 max(8px,calc(var(--k)*.145))/1 'Silkscreen',monospace;text-transform:uppercase;text-shadow:0 1px 0 #150d2b,1px 0 0 #150d2b,-1px 0 0 #150d2b,0 -1px 0 #150d2b}
+#toque .b.ap{background-image:var(--a);transform:translateY(3%)}
+#toque .b.luz{background-image:var(--l);opacity:1}
+#toque .b canvas{width:46%;height:38%;object-fit:contain;image-rendering:pixelated;pointer-events:none}
+#toque .m{--k:calc(var(--s)*.72)}#toque .m canvas{width:44%;height:44%}#toque .m span{display:none}
+#toque #tq-dir{left:var(--e);bottom:var(--b);width:calc(var(--s)*2.3);height:calc(var(--s)*2.3);background:var(--c) center/100% 100% no-repeat;image-rendering:pixelated}
+#tq-dir i{position:absolute;width:30%;height:30%;background:#3df2d0;opacity:0;mix-blend-mode:overlay}
+#tq-dir i.ap{opacity:.95}
+#tq-dir .up{left:35%;top:3%}#tq-dir .down{left:35%;bottom:3%}#tq-dir .left{left:3%;top:35%}#tq-dir .right{right:3%;top:35%}
+#tq-jump,#tq-ok{--k:calc(var(--s)*1.2);right:var(--d);bottom:var(--b)}
+#tq-hit{--k:var(--s);right:calc(var(--d) + var(--s)*1.24);bottom:var(--b)}
+#tq-dash{--k:var(--s);right:calc(var(--d) + var(--s)*.04);bottom:calc(var(--b) + var(--s)*1.24)}
+#tq-act{--k:var(--s);right:calc(var(--d) + var(--s)*1.08);bottom:calc(var(--b) + var(--s)*1.02)}
+#tq-alt{--k:calc(var(--s)*.86);right:calc(var(--d) + var(--s)*.1);bottom:calc(var(--b) + var(--s)*2.27)}
+#tq-reset{--k:calc(var(--s)*.86);right:calc(var(--d) + var(--s)*.17);bottom:calc(var(--b) + var(--s)*1.28)}
+#toque .loja#tq-act{right:var(--d);bottom:var(--b)}
+#tq-esc,#tq-sair{top:max(6px,env(safe-area-inset-top));right:calc(var(--d) + var(--folga,0px))}
+#tq-book{top:max(6px,env(safe-area-inset-top));right:calc(var(--d) + var(--folga,0px) + var(--s)*.8)}
+#stage.cel.tqj #toast{top:9cqw!important;bottom:auto!important;right:5.4cqw}
+#stage.cel.tqj #achpop{top:18cqw!important;bottom:auto!important}
+#stage.cel.tqj #saved{right:auto;left:50%;transform:translateX(-50%)}
+#stage.cel.tqj #game #hint{max-width:min(44%,calc(100% - var(--u)*240))}
+#stage.cel.pe #gire{display:flex;position:absolute;inset:0;z-index:70;background:#0b0910;color:#fff6e4;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;font:26px/1.2 'VT323',monospace}
+#gire i{width:44px;height:78px;border:4px solid #3df2d0;border-radius:9px;margin-bottom:22px;animation:gire 2.4s ease-in-out infinite}
+#gire small{color:#a49aa8;font-size:20px}
+@keyframes gire{0%,25%{transform:none}60%,100%{transform:rotate(90deg)}}
+@media (prefers-reduced-motion:reduce){#gire i{animation:none;transform:rotate(90deg)}}`;document.head.appendChild(st)}
+
+const TQEL=(()=>{const o=document.createElement('div');o.id='toque';const mk=(k,cls)=>{const b=document.createElement('div');b.id='tq-'+k;b.className=cls;b.dataset.k=k;b.setAttribute('role','button');o.appendChild(b);TQ.bot[k]=b;return b};
+ mk('dir','').innerHTML='<i class="up"></i><i class="down"></i><i class="left"></i><i class="right"></i>';
+ for(const k of ['jump','hit','dash','act','alt','ok','reset','esc','book','sair'])mk(k,/esc|book|sair/.test(k)?'b m':'b').append(TQIC[k]?hudPut(TQIC[k]):document.createElement('canvas'),document.createElement('span'));
+ o.style.setProperty('--n',`url(${tqBola('#8d72b4','#3b2f60','#54447e')})`);o.style.setProperty('--a',`url(${tqBola('#3b2f60','#2a8f86','#2fbfa6')})`);o.style.setProperty('--l',`url(${tqBola('#fff3b0','#8a5630','#c9822a')})`);o.style.setProperty('--c',`url(${tqCruz()})`);
+ STAGE.appendChild(o);const g=document.createElement('div');g.id='gire';g.innerHTML='<i></i><span>Gire o celular para jogar</span><small>Turn your phone sideways to play</small>';STAGE.appendChild(g);return o})();
+
+/* apertar e soltar: dois dedos no mesmo comando contam uma vez só */
+function tqAperta(k){if(k==='sair')k='esc';if((TQ.conta[k]=(TQ.conta[k]||0)+1)>1)return;prs[k]=true;keys[k]=true;if(k==='jump'&&state==='level')prs.ok=true}
+function tqLarga(k){if(k==='sair')k='esc';if(!TQ.conta[k]||--TQ.conta[k]>0)return;keys[k]=false}
+function tqSolta(){for(const k in TQ.conta){if(TQ.conta[k])keys[k]=false;TQ.conta[k]=0}TQ.dedos.clear();for(const e of TQEL.querySelectorAll('.ap'))e.classList.remove('ap')}
+/* na diagonal andar e subir valem juntos; no painel, uma seta por vez */
+function tqDirs(x,y){const r=TQ.bot.dir.getBoundingClientRect(),dx=x-r.left-r.width/2,dy=y-r.top-r.height/2,ax=Math.abs(dx),ay=Math.abs(dy),o=[];if(Math.hypot(dx,dy)<r.width*.09)return o;
+ const um=state==='puzzle';if(um?ax>=ay:ax>ay*.6)o.push(dx<0?'left':'right');if(um?ay>ax:ay>ax*.9)o.push(dy<0?'up':'down');return o}
+function tqPoe(d,novo){for(const k of d.ks)if(!novo.includes(k))tqLarga(k);for(const k of novo)if(!d.ks.includes(k))tqAperta(k);d.ks=novo;tqMarca()}
+function tqMarca(){const on=new Set();for(const d of TQ.dedos.values())for(const k of d.ks)on.add(k);
+ for(const k in TQ.bot)TQ.bot[k].classList.toggle('ap',k==='dir'?['up','down','left','right'].some(q=>on.has(q)):on.has(k));for(const i of TQ.bot.dir.children)i.classList.toggle('ap',on.has(i.className.split(' ')[0]))}
+/* deslizar o polegar para outro botão troca de comando; sair para o vazio continua segurando */
+function tqBotao(x,y){for(const k in TQ.bot){if(k==='dir'||/esc|sair|book|reset/.test(k)||!TQ.bot[k].classList.contains('on'))continue;const r=TQ.bot[k].getBoundingClientRect();if(Math.hypot(x-r.left-r.width/2,y-r.top-r.height/2)<r.width*.46)return k}return null}
+TQEL.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-k]');if(!b)return;e.preventDefault();const k=b.dataset.k,d={dir:k==='dir',ks:[]};TQ.dedos.set(e.pointerId,d);try{b.setPointerCapture(e.pointerId)}catch(q){}tqPoe(d,d.dir?tqDirs(e.clientX,e.clientY):[k])});
+TQEL.addEventListener('pointermove',e=>{const d=TQ.dedos.get(e.pointerId);if(!d)return;if(d.dir)return tqPoe(d,tqDirs(e.clientX,e.clientY));if(/esc|sair|book|reset/.test(d.ks[0]))return;const k=tqBotao(e.clientX,e.clientY);if(k&&k!==d.ks[0])tqPoe(d,[k])});
+const tqFim=e=>{const d=TQ.dedos.get(e.pointerId);if(!d)return;tqPoe(d,[]);TQ.dedos.delete(e.pointerId);initAudio()};
+TQEL.addEventListener('pointerup',tqFim);TQEL.addEventListener('pointercancel',tqFim);
+TQEL.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+addEventListener('blur',tqSolta);document.addEventListener('visibilitychange',()=>{if(document.hidden)tqSolta()});
+
+/* o toque na tela vale como clique, nunca como golpe do mouse */
+const tqAgora=()=>performance.now()-TQ.ult<900;
+setDev=(f=>function(d){if(d==='kb'&&TQ.cel&&tqAgora())return;const era=INDEV;f(d);if(era!==INDEV){hudKey='';$('next').textContent=INDEV==='touch'?'Toque ▸':'Enter ▸'}})(setDev);
+for(const t of ['pointerdown','pointerup'])addEventListener(t,e=>{if(e.pointerType!=='touch'||!TQ.cel)return;TQ.ult=performance.now();setDev('touch')},true);
+STAGE.addEventListener('mousedown',e=>{if(TQ.cel&&tqAgora())e.stopPropagation()},true);
+STAGE.addEventListener('click',e=>{if(!TQ.cel||e.target.closest('button,input,a,#toque,#gire'))return;initAudio();prs.click=true;if(state==='ending'&&creditsSkip)prs.ok=true});
+/* no celular o navegador só aceita tela cheia quando o dedo levanta; com ela, dá para travar a tela deitada */
+addEventListener('pointerup',e=>{if(!TQ.cel||e.pointerType!=='touch'||OPT.fsAuto===false||isFS()||window.__ZSKIPBOOT||!STAGE.requestFullscreen)return;toggleFS.auto=true;toggleFS(true)},true);
+document.addEventListener('fullscreenchange',()=>{if(TQ.cel&&isFS())try{const p=screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape');if(p&&p.catch)p.catch(()=>{})}catch(e){}});
+
+/* o jogo ocupa a tela do celular inteira, sem o topo da página */
+snapGame=(f=>function(dpr){if(!TQ.cel)return f(dpr);const g=$('game'),sw=STAGE.clientWidth,sh=STAGE.clientHeight,av=Math.min(sw,sh*16/9),n=Math.floor(av*dpr/640+1e-6),w=n*640/dpr,L=n>0&&w>=av*.93?w:av;
+ g.style.width=L+'px';g.style.maxWidth='none';STAGE.classList.toggle('alto',sh-L*9/16>80);TQEL.style.setProperty('--folga',Math.max(0,L*.05-(sw-L)/2)+'px')})(snapGame);
+// tela de celular tem pixels demais para o que a arte precisa: 1920x1080 já cobre e poupa bateria
+applyRes=(f=>function(){const r=f.apply(this,arguments);if(TQ.cel&&RESK>6){RESK=6;$('c').style.imageRendering='auto';cv.width=1920;cv.height=1080}return r})(applyRes);
+function tqAparelho(){const c=ehCelular();if(c!==TQ.cel){TQ.cel=c;STAGE.classList.toggle('cel',c);document.documentElement.style.overflow=c?'hidden':'';
+  const m=document.querySelector('meta[name=viewport]');if(m)m.content=c?'width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover':'width=device-width, initial-scale=1';
+  if(c)setDev('touch');else{$('game').style.width='';if(INDEV==='touch')setDev('kb')}applyRes()}
+ const pe=TQ.cel&&TQMQ('(orientation:portrait)');if(pe!==TQ.pe){TQ.pe=pe;STAGE.classList.toggle('pe',pe);if(pe&&(state==='level'||state==='dialogue'))prs.esc=TQ.virou=true;applyRes()}}
+addEventListener('resize',tqAparelho);for(const q of ['(pointer:coarse)','(hover:none)','(orientation:portrait)'])try{matchMedia(q).addEventListener('change',tqAparelho)}catch(e){}
+document.addEventListener('gesturestart',e=>{if(TQ.cel)e.preventDefault()});
+
+function tqSync(){const m=tqModo(),alt=m==='jogo'&&(()=>{const g=gsw();return g.weapons.includes('arco')&&gs.arrows>0&&g.weapon!=='arco'})(),k=[m,OPT.assist,OPT.toque,LANG,alt].join();
+ if(k!==TQ.chave){TQ.chave=k;if(m!==TQ.modo)tqSolta();TQ.modo=m;const L=TQMODO[m]||[];TQEL.style.setProperty('--tq',TQTAM[OPT.toque]||1);STAGE.classList.toggle('tqj',m==='jogo');
+  for(const b in TQ.bot){const e=TQ.bot[b],n=b==='sair'?tr('Sair'):b==='dir'?tr('Direcional'):alt&&b==='alt'?tr('Flecha'):tqNome(b);e.classList.toggle('on',L.includes(b)||b==='reset'&&m==='painel'&&!!OPT.assist);e.classList.toggle('loja',m==='loja');e.setAttribute('aria-label',n);const s=e.querySelector('span');if(s)s.textContent=n}
+  TQ.bot.alt.querySelector('canvas').replaceWith(hudPut(alt?HUDK.arrow:TQIC.alt))}
+ if(m!=='jogo'){TQ.bot.act.classList.remove('luz');for(const b in TQ.bot)TQ.bot[b].classList.remove('perto');return}
+ const w=gsw().weapon;if(w!==TQ.arma){TQ.arma=w;TQ.bot.hit.querySelector('canvas').replaceWith(hudPut(hudWeapon(w)))}
+ if(TQ.n++%8)return;let usa=false;try{usa=!!(actKind()||elvNear())}catch(e){}TQ.bot.act.classList.toggle('luz',usa);
+ // o botão clareia quando Sael passa atrás dele
+ const G=$('c').getBoundingClientRect(),x=G.left+(P.x+5-camX)/W*G.width,y=G.top+(P.y+7-camY)/H*G.height,q=G.width/W*11;
+ for(const b in TQ.bot){const e=TQ.bot[b];if(!e.classList.contains('on'))continue;const r=e.getBoundingClientRect();e.classList.toggle('perto',x>r.left-q&&x<r.right+q&&y>r.top-q&&y<r.bottom+q)}}
+update=(f=>function(){if(TQ.cel){if(TQ.pe&&!TQ.virou)return;TQ.virou=false}const r=f.apply(this,arguments);if(TQ.cel)tqSync();return r})(update);
+// para cima no direcional só sobe escada: quem pula é o botão de pular
+updPlayer=(f=>function(){const u=prs.up;if(u&&INDEV==='touch'&&P&&!P.climb&&ladderCol()<0)prs.up=false;const r=f.apply(this,arguments);prs.up=u;return r})(updPlayer);
+
+/* menus */
+options=(f=>function(){f.apply(this,arguments);if(!TQ.cel||!menu||menu.type!=='panel')return;menu.btns=menu.btns.filter(b=>b[0]!=='Teclas'&&(b[0]!=='Tela cheia'||STAGE.requestFullscreen));
+ if(!STAGE.requestFullscreen)menu.rows=menu.rows.filter(r=>r[0]!=='Modo de tela');
+ menu.rows.splice(1,0,['Botões na tela',()=>TQTAMN[OPT.toque]||TQTAMN[1],d=>{OPT.toque=clamp(OPT.toque+d,0,2);saveOpt()}]);renderPanel('<h3>Opções</h3>')})(options);
+pauseMenu=(f=>function(){f.apply(this,arguments);if(INDEV!=='touch'||PAUSAC||pauseRet!=='level'||!menu||menu.type!=='list')return;
+ menu.items.splice(1,0,['Voltar ao último ponto salvo',()=>{resume();prs={reset:true}}]);showMenu('<h3>Pausa</h3>',menu.items,menu.back);pauseInfo()})(pauseMenu);
+controls=(f=>function(){if(INDEV!=='touch')return f.apply(this,arguments);menu={type:'panel',rows:[],btns:[['Voltar',backTo]],sel:0,back:backTo};
+ const L=[['← →','andar'],['jump','pular (segure para ir mais alto)'],['↑ ↓','subir e descer escadas e cordas'],['jump','escalar pulando de parede em parede'],['hit','golpear com o cano'],['act','interagir: conversar, cenas, painéis, provador, Leas'],['dash','impulso curto, também no ar'],['alt','defender (derruba quem encosta) ou atirar com o arco'],['book','caderno de pistas'],['esc','pausa']];
+ showScreen('<h3>Controles</h3><div class="keys" style="grid-template-columns:auto 1fr auto 1fr;font-size:max(13px,1.7cqw);gap:1.1cqw 1.4cqw;max-width:88cqw">'+L.map(([a,b])=>`<span><kbd>${TQNOME[a]||a}</kbd></span><span>${b}</span>`).join('')+'</div><div class="btns"><button>Voltar</button></div>',.72);bindPanel()})(controls);
+tqAparelho();
 window.__z={get view(){return view},get SC(){return SC},levelDone,prologue,anuncioScene,marketScene,get A(){return {ac,musBus,initAudio,playMusic,setE:v=>{musGoal=null;musE=v},reset:()=>{mus=null}}},get gsItems(){return gs.items},genLevel,LEVELS,makeBG,press:k=>{prs[k]=true},step:n=>{for(let i=0;i<n;i++){update();prs={}}},touchWall,gs,get P(){return P},get lv(){return lv},get state(){return state},startLevel,keys,credits,PUZ,render,BOSSES,startBoss,set skipBoss(v){SKIPBOSS=v},creep:()=>creep,CREEP,startIntro,boot,richSpr,SPR:{VELLO,PIP,WS,PS},get introT(){return introT},set introT(v){introT=v},slotMenu,slotLoad,get curSlot(){return curSlot},set curSlot(v){curSlot=v},winBoss:()=>{const B=lv&&lv.boss;if(B&&!B.won&&state==='level'){B.hp=0;B.won=true;bossWon(B)}else if(B&&B.won&&state==='level'&&lv.elv&&lv.elv.ph==='ready'){P.x=ELV.x+ELV.w/2-5;P.y=FLOORY-P.h;P.onGround=true;lv.elv.ph='ride';lv.elv.t=0;busy=true}},get camY(){return camY},get CH(){return CH},openTailor,nearStall,tailorCost,get EDLIM(){return EDLIM},editor,shop,ev:c=>window.__ZDEV?eval(c):null,startTutorial,get hitStop(){return hitStop}};
 }
 </script>
