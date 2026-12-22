@@ -1,4 +1,4 @@
-- O jogo inteiro agora é em pixel art de 16 bits, dos cenários aos menus.
-- Personagens redesenhados, com rostos sérios e roupas de cada camada.
-- Cenas com profundidade e trilha nova em synthwave 16-bit.
-- Dezenas de correções em cenas, textos e objetos.
+- Subida mais gostosa: pulo que perdoa, lanternas que marcam o caminho, embalo e rastro de Sael.
+- Elevadores refeitos, com a vista de cada camada, e HUD mais limpo.
+- Patamares e escolhas revistos, personagens com novas proporções e cachecol redesenhado.
+- Muitas correções visuais e uma ajuda discreta para quem trava na mesma camada.
