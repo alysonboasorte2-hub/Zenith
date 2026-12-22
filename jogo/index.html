@@ -226,7 +226,7 @@ select{font:inherit;font-size:16px;background:#1a1520;color:var(--ink);border:1p
 <script>
 {
 let KID16=false;
-const VERSION='0.48';
+const VERSION='0.49';
 let OPT={mus:7,sfx:8,hints:true,assist:false,tspd:1};try{Object.assign(OPT,JSON.parse(localStorage.getItem('zenith-opt')||'{}'))}catch(e){}
 const W=320,H=180,T=16,MAXH=3,LW=30;
 const cv=document.getElementById('c');let ctx=cv.getContext('2d');
@@ -4303,6 +4303,7 @@ function drawFg(){if(!lv||lv.arena||lv.tut||!lv.map)return;const [col,kind]=FGK[
 drawPlayer=(f=>function(){f();try{drawFg()}catch(e){}})(drawPlayer);
 /* ---------- 0.33: clicar na versão procura atualização e mostra o que mudou ---------- */
 const CHANGELOG=[
+ ["0.49",["Poço da corda refeito: um vão escuro no material de cada camada, com roldana e corda trançada. Sael não parece mais entrar na parede."]],
  ["0.48",["Introdução refeita e com metade do tempo: a Agulha nova, pessoas escolhidas pela Luz e nenhuma travada entre as cenas.", "Personagens com expressão no rosto, que reagem ao que acontece. Na fala, só a boca se mexe.", "Cenas com proporção nova: personagens menores, chão mais baixo e movimentos mais suaves.", "Cair de muito alto machuca: quanto maior a queda, maior o dano, e o corpo de Sael cai solto. De alto demais, não sobra osso inteiro. Parede, escada e dash seguram a queda.", "Acabar com um inimigo agora é uma cena: Sael ergue a arma e golpeia, e o corpo fica para trás. Atordoar continua sem sangue.", "Chefões redesenhados e Leas com desenho e movimentos novos.", "Escudo de Sael com animação nova: ergue, segura o impacto e baixa.", "Uma escolha do Mercado ficou muito mais pesada.", "Imagem mais firme em monitores de 60 Hz."]],
  ["0.47",["A subida ficou mais gostosa: o pulo perdoa erros de poucos pixels, lanternas acendem o caminho e subir sem cair rende notas e fichas.", "Sael deixa um rastro cinza ao se mover, e a silhueta acompanha a roupa.", "Elevadores novos no fim de cada camada, com vista para a cidade e menos espera.", "Tela mais limpa durante a fase: corações, fichas e altura ocupam menos espaço.", "Algumas escolhas dos andares de história voltam a aparecer mais adiante.", "Os andares de história não têm mais nenhuma armadilha.", "Lenço, orelhas, botas e cabelos raspados redesenhados em todo o elenco.", "Quem recomeça a mesma camada ganha um coração extra. No Difícil, não.", "Plataformas, salas e enfeites corrigidos em todas as camadas."]],
  ["0.46",["O jogo inteiro agora é em pixel art de 16 bits: cenários em camadas, pisos, inimigos, chefões, cenas, loja e menus.", "Personagens redesenhados com o dobro de resolução. O rosto é sério e a roupa mostra de que camada cada um vem.", "Cenas com profundidade: chão em 2.5D, luz do cenário e sombra de cada pessoa.", "Trilha nova em synthwave 16-bit, uma música para cada camada, chefão e cena, e efeitos sonoros refeitos.", "Sael muda de visual conforme sobe.", "Todas as roupas e acessórios da customização e os bichos das fases foram redesenhados.", "Cachecol novo, mais justo e com uma ponta curta que balança ao vento.", "O mercado sobe a escadaria junto com Sael.", "Dezenas de correções em cenas, textos e objetos."]],
@@ -5094,16 +5095,6 @@ function clearNearDoor(){if(!lv||lv.arena||!lv.exit)return;const ex=lv.exit.x,ey
  for(let y=ey-3;y<=ey+3;y++)for(let x=ex-4;x<=ex+4;x++)if(lv.map[y]&&(lv.map[y][x]==='^'||lv.map[y][x]==='x')){lv.map[y][x]='.';n++}
  if(n){lv.spk=null;lv.tcache=null}if(lv.fZones)lv.fZones.push([ex,ey]);return n}
 startLevel=(f=>function(i){const r=f.apply(this,arguments);try{clearNearDoor()}catch(e){}return r})(startLevel);
-// Poço da corda sem a corda: vira um poço de serviço de verdade (parede funda, rebites, luz que vem de cima e um gancho vazio).
-function drawRopeShaft(){if(!lv||lv.arena)return;let rope=false;try{rope=!!gs.rope}catch(e){}if(rope)return;const p=lv.pal,y0=Math.max(0,Math.floor(camY/T)-1),y1=Math.min(lv.h-1,Math.floor((camY+H)/T)+1);
- for(const x of [2,LW-3])for(let y=y0;y<=y1;y++){if(tile(x,y)!=='R')continue;const sx=x*T,sy=y*T,top=tile(x,y-1)!=='R',bot=tile(x,y+1)!=='R';
-  ctx.fillStyle='#0c0a10';ctx.fillRect(sx+1,sy,14,16);ctx.fillStyle=p.dark||'#1a1826';ctx.fillRect(sx+3,sy,10,16);
-  ctx.fillStyle='rgba(255,255,255,.06)';ctx.fillRect(sx+3,sy,1,16);ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(sx+12,sy,1,16);
-  if(y%3===0){ctx.fillStyle='#0c0a10';ctx.fillRect(sx+3,sy+8,10,1);ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(sx+4,sy+5,1,1);ctx.fillRect(sx+11,sy+5,1,1)}
-  if(top){ctx.fillStyle=p.metal||'#5a5a66';ctx.fillRect(sx+2,sy,12,2);ctx.fillStyle='#0c0a10';ctx.fillRect(sx+7,sy+2,2,4);ctx.fillRect(sx+6,sy+5,4,1);
-   ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createLinearGradient(0,sy,0,sy+48);g.addColorStop(0,`rgba(${p.light||'200,210,255'},.14)`);g.addColorStop(1,`rgba(${p.light||'200,210,255'},0)`);ctx.fillStyle=g;ctx.fillRect(sx+3,sy,10,48);ctx.restore()}
-  if(bot){ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(sx+3,sy+12,10,4)}}}
-drawHaz=(f=>function(){try{drawRopeShaft()}catch(e){}f()})(drawHaz);
 /* pés sempre no piso da cabine: depois da física do jogador, prende de novo a posição na cabine */
 updPlayer=(f=>function(){const r=f.apply(this,arguments);try{const e=lv&&lv.arena&&lv.elv;if(e&&e.ph==='ride'&&e.t>=60){P.y=elvFloor()-P.h+(e.dy||0)-3;P.vy=0;P.vx=0;P.onGround=true;if(e.t>=60)P.x=ELV.x+ELV.w/2-P.w/2}}catch(x){}return r})(updPlayer);
 
@@ -8134,10 +8125,6 @@ buildTileCache=(f=>function(){useTheme16();const t=tile16;tile16=function(g,c,x,
 function grade47(g,sx,sy,fina){const M=C16.steel,h=fina?8:12;px16(g,sx+3,sy-1,26,h,C16.ink);px16(g,sx+4,sy,24,h-2,'#3a0f28');px16(g,sx+4,sy+h-4,24,2,'#8a2a2a');for(let i=0;i<6;i++){px16(g,sx+5+i*4,sy,2,h-2,M[3]);px16(g,sx+5+i*4,sy,1,h-2,M[4])}px16(g,sx+3,sy-1,26,1,M[4])}
 /* bloco que racha: pedra solta de quinas gastas */
 drawTile=(f=>function(c,x,y,sx,sy){if(c!=='B'||(lv.crumb[x+','+y]||{}).s==='gone')return f(c,x,y,sx,sy);const k=lv.crumb[x+','+y],o=k?((lv.time>>1)%2?.5:-.5):0,key='racha47_'+C16.n+'_'+(hash(x,y)%3);let q=PR16[key];if(!q){const [cv,g]=mk16(32,32),sv=lv;corpo47(g,0,0,0,{O:{cw:13,ch:11,ed:.1},cor:C16.rock,top:8,min:27,amp:3,pt:14,cur:10,h:32});const v=hash(x,y)%3;for(const [a,b,dx] of [[9+v*4,2,1],[21-v*3,8,-1]])for(let j=0;j<16;j++){px16(g,a+dx*((j*3+(j>>1)%3)>>2),b+j,2,1,C16.ink)}for(let i=5;i<27;i++)px16(g,i,1,1,2,C16.rock[4]);q=PR16[key]=cv}ctx.drawImage(q,sx+o,sy,16,16)})(drawTile);
-/* poço da corda: era um cano preto; agora é um rasgo na pedra da própria parede, com um toco de corda no alto */
-buildTileCache=(f=>function(){f();const g=lv.tcache.getContext('2d'),O=ORG16[C16.n]||ORG16[0],R=C16.rock.map(c=>hx16(shade(c,.62)));for(const x of [2,LW-3])for(let y=0;y<lv.h;y++){if(lv.map[y][x]!=='R')continue;const im=g.createImageData(32,32),d=new Uint32Array(im.data.buffer);for(let j=0;j<32;j++)for(let i=0;i<32;i++){const X=x*32+i,Y=y*32+j,q=Math.min(i,31-i);let v=pedra47(X,Y,O,x)*.8+.3;if(q<4)v-=1.4-q*.3;d[j*32+i]=R[tom47(Math.max(.6,v),X,Y)]}const [c,cg]=mk16(32,32);cg.putImageData(im,0,0);g.drawImage(c,x*32,y*32);
- for(const e of [0,31])if(!isSolidChar(tile(x+(e?1:-1),y)))px16(g,x*32+e,y*32,1,32,C16.ink);if(lv.map[y+1]&&lv.map[y+1][x]!=='R')px16(g,x*32,y*32+31,32,1,C16.ink)}})(buildTileCache);
-drawRopeShaft=function(){if(!lv||lv.arena)return;if(gs.rope)return;for(const x of [2,LW-3])for(let y=Math.max(1,Math.floor(camY/T)-1);y<=Math.min(lv.h-1,Math.floor((camY+H)/T)+1);y++)if(tile(x,y)==='R'&&tile(x,y-1)!=='R'){const X=x*T+7;cx47(X-3,y*T+2,8,2,C16.steel[3],C16.steel[4]);for(let i=0;i<14;i++)Q47(X+(i>11?(i%2):0),y*T+4.5+i,2,1,i%3?'#b08a50':'#7a5a34')}};
 /* luz só em volta do que dá para ler, sem o tapete escuro e o cone soltos na plataforma */
 drawFSpots=function(){if(!lv||lv.arena||lv.tut)return;const t=lv.time;for(const m of [lv.egg,...(lv.murals||[])]){if(!m||m.seen||m.read||m.y*T<camY-30||m.y*T>camY+H+50)continue;lum47(m.x*T+8,m.y*T-8,20,'150,250,235',.2+.05*Math.sin(t*.05+m.x))}};
 /* cenas: com a caixa de diálogo aberta, o quadro sobe um pouco e os pés não ficam atrás dela */
@@ -9278,6 +9265,71 @@ function tiraFiosSoltos(){if(!lv||lv.arena||lv.tut||!lv.map)return;const m=lv.ma
  for(let y=1;y<m.length-1;y++)for(let x=1;x<LW-1;x++){if(at(x,y)!=='x'||at(x-1,y)==='x')continue;let r=x;while(at(r+1,y)==='x')r++;if(!(preso(x,x-1,y)&&preso(r,r+1,y))){for(let c=x;c<=r;c++)m[y][c]='.';if(lv.posts)lv.posts=lv.posts.filter(q=>q.y!==y||q.x<x||q.x>r);ch++}x=r}
  if(ch){lv.spk=null;lv.tcache=null}}
 startLevel=(f=>function(){const r=f.apply(this,arguments);try{tiraFiosSoltos()}catch(e){}return r})(startLevel);
+/* ---------- poço da corda ----------
+   O vão entre a coluna e a parede de fora é um poço de carga: fundo escuro do mesmo material da camada,
+   um braço preso na parede com uma roldana e a corda amarrada num gancho da parede.
+   Com a corda do Pip: ela passa pela roldana e desce até o chão, com nós para subir e a fita vermelha dele.
+   Sem a corda: roldana vazia e um toco rompido. Só desenho: blocos, colisão e regras da subida não mudam. */
+const POCO_CORDA=['#5e4022','#8f6a38','#bd9250','#e2bd7a'];
+// cada poço: d=1 na direita, -1 na esquerda; rx coluna da corda, wx coluna livre junto da parede de fora, y0..y1 linhas
+function pocosDaFase(){if(lv.pocos&&lv.pocosKey===lv.map)return lv.pocos;const o=[];if(!lv.arena)for(const [rx,wx,d] of [[2,1,-1],[LW-3,LW-2,1]])for(let y=1;y<lv.h;y++){if(lv.map[y][rx]!=='R'||lv.map[y-1][rx]==='R')continue;let e=y;while(lv.map[e+1]&&lv.map[e+1][rx]==='R')e++;o.push({rx,wx,d,y0:y,y1:e});y=e}
+ lv.pocosKey=lv.map;return lv.pocos=o}
+function pocoFundo(g,q){const {wx,rx,d,y0,y1}=q,x0=Math.min(wx,rx),n=y1-y0+1,h=n*32,[c,cg]=mk16(64,h),K=C16.ink,m=lv.map,old=[];
+ // o fundo usa o próprio bloco da parede: as células viram parede só enquanto são pintadas
+ for(let y=y0;y<=y1;y++){old.push([m[y][x0],m[y][x0+1]]);m[y][x0]=m[y][x0+1]='#'}
+ cg.save();cg.translate(-x0*32,-y0*32);try{for(let y=y0;y<=y1;y++)for(let x=x0;x<x0+2;x++)tile16(cg,'#',x,y)}finally{cg.restore();for(let y=y0;y<=y1;y++)[m[y][x0],m[y][x0+1]]=old[y-y0]}
+ cg.globalAlpha=.56;px16(cg,0,0,64,h,K);
+ // sombra em degraus nas laterais e luz que entra por cima
+ cg.globalAlpha=.24;for(const w of [4,9,16]){px16(cg,0,0,w,h,K);px16(cg,64-w,0,w,h,K)}
+ cg.globalAlpha=.12;for(const j of [60,100,150])px16(cg,0,j,64,h-j,K);
+ cg.globalAlpha=1;
+ // beirada do fundo em cima e batente na boca do poço embaixo
+ px16(cg,0,0,64,7,K);px16(cg,0,1,64,4,shade(C16.rock[2],.8));px16(cg,0,1,64,1,C16.rock[3]);
+ const bx=d>0?0:63;let b=y1;while(b>=y0&&!isSolidChar(tile(rx-d,b)))b--;px16(cg,bx,(b-y0+1)*32,1,(y1-b)*32,K);
+ g.save();g.globalCompositeOperation='destination-over';g.drawImage(c,x0*32,y0*32);g.restore()}
+function pocoBraco(g,q){const {wx,rx,d,y0}=q,K=C16.ink,M=[0,3,4].includes(C16.n)?C16.wood:C16.steel,S=C16.steel;
+ // espelha pelo lado: u conta da parede de fora para dentro do vão
+ const face=d>0?(wx+1)*32:wx*32,top=y0*32-54,R=(u,y,w,h,c)=>px16(g,d>0?face-u-w:face+u,y,w,h,c),ru=40;
+ // chapa na parede, viga e mão-francesa
+ R(-7,top-5,9,46,K);R(-6,top-4,7,44,S[2]);R(-6,top-4,7,1,S[4]);for(const j of [0,33])R(-4,top+j,3,3,S[4]);
+ for(let i=0;i<30;i++)R(1+i,top+36-i,2,8,K);for(let i=0;i<30;i++){R(1+i,top+37-i,2,6,M[1]);R(1+i,top+37-i,2,2,M[2])}
+ R(0,top-1,63,11,K);R(0,top,62,9,M[2]);R(0,top,62,2,M[4]);R(0,top+7,62,2,M[1]);R(56,top,1,9,M[0]);R(59,top+3,2,2,S[4]);
+ // garfo e roldana, com o sulco por onde a corda passa
+ R(ru-3,top+9,6,8,K);R(ru-2,top+9,4,8,S[3]);
+ const cy=top+22;for(let j=-9;j<=9;j++){const w=Math.round(Math.sqrt(90-j*j));R(ru-w,cy+j,w*2,1,K)}
+ for(let j=-7;j<=7;j++){const w=Math.round(Math.sqrt(56-j*j));R(ru-w,cy+j,w*2,1,j<-3?S[4]:j<3?S[3]:S[2])}
+ R(ru-3,cy-3,6,6,K);R(ru-1,cy-1,2,2,S[4]);
+ // gancho da parede, onde a corda é amarrada
+ const gy=y0*32+22;R(-3,gy-3,9,8,K);R(-2,gy-2,7,6,S[3]);R(-2,gy-2,7,1,S[4]);R(5,gy-7,4,16,K);R(6,gy-6,2,14,S[4]);
+ q.pol=[(d>0?face-ru:face+ru)/2,cy/2];q.gan=[(d>0?face-4:face+4)/2,gy/2]}
+buildTileCache=(f=>function(){f();if(lv.arena)return;const g=lv.tcache.getContext('2d');for(const q of pocosDaFase()){pocoFundo(g,q);pocoBraco(g,q)}})(buildTileCache);
+// trança da corda: um trecho que se repete
+let TRANCA=null;const TRANCAH=128;function tranca(){if(TRANCA)return TRANCA;const [c,g]=mk16(8,TRANCAH),C=POCO_CORDA;px16(g,0,0,8,TRANCAH,INK16);for(let j=0;j<TRANCAH;j++)for(let i=0;i<6;i++){const k=(j+i)%8;px16(g,1+i,j,1,1,k===0?C[0]:i===5||k===7?C[1]:i<2&&k>2&&k<6?C[3]:C[2])}return TRANCA=c}
+function cordaReta(ax,ay,bx,by){const n=Math.ceil(Math.max(Math.abs(bx-ax),Math.abs(by-ay))*2);for(let p=0;p<2;p++)for(let i=0;i<=n;i++){const x=Math.round((ax+(bx-ax)*i/n)*2)/2,y=Math.round((ay+(by-ay)*i/n)*2)/2;p?Q47(x-1,y-1,2,2,POCO_CORDA[i%6<2?1:i%6<4?2:3]):Q47(x-1.5,y-1.5,3,3,INK16)}}
+function noCorda(x,y){Q47(x-3.5,y-2.5,7,5,INK16);Q47(x-3,y-2,6,4,POCO_CORDA[2]);Q47(x-3,y-2,6,1,POCO_CORDA[3]);Q47(x-1,y-1,1.5,2.5,POCO_CORDA[0]);Q47(x-3,y+1.5,6,.5,POCO_CORDA[1])}
+function pocoCorda(q){const [px,py]=q.pol,[gx,gy]=q.gan,X=(q.rx+.5)*T,t=lv.time,top=py,fim=(q.y1+1)*T-7,H1=fim-top;
+ // volta amarrada no gancho e trecho que sobe até a roldana
+ cordaReta(gx,gy,px+q.d*4,py-1);for(const o of [-1.5,1])cx47(gx-2.5,gy+o-.5,5,1.5,POCO_CORDA[2],POCO_CORDA[3]);
+ // a corda abraça a metade de cima da roldana
+ for(let p=0;p<2;p++)for(let i=0;i<=16;i++){const a=Math.PI*i/16,x=Math.round((px-Math.cos(a)*4)*2)/2,y=Math.round((py-Math.sin(a)*4)*2)/2;p?Q47(x-1,y-1,2,2,POCO_CORDA[i%6<2?1:i%6<4?2:3]):Q47(x-1.5,y-1.5,3,3,INK16)}
+ // presa em cima, solta embaixo: balança mais perto da ponta, e mais com alguém pendurado
+ const sobe=P.climb&&Math.abs(P.x+P.w/2-X)<T&&P.y<fim&&P.y>top-20,yp=P.y+P.h,off=y=>{const k=clamp((y-top)/H1,0,1),a=sobe&&y>yp?2:.9;return Math.round(Math.sin(t*.035-k*3)*a*k*2)/2};
+ const y0=Math.max(top,camY-8),y1=Math.min(fim,camY+H+8),im=tranca();
+ for(let y=top+Math.max(0,Math.floor((y0-top)/4)*4);y<y1;y+=4){const h=Math.min(4,fim-y),s=(Math.round((y-top)*2)%TRANCAH+TRANCAH)%TRANCAH;ctx.drawImage(im,0,s,8,h*2,X-2+off(y),y,4,h)}
+ for(let y=q.y0*T+18;y<fim-12;y+=28)if(y>camY-8&&y<camY+H+8)noCorda(X+off(y),y);
+ // ponta: nó, fita do Pip e fios soltos
+ const e=X+off(fim);for(const [a,h] of [[-2,4],[-.5,5.5],[1,4.5]]){Q47(e+a-.5,fim,2,h+.5,INK16);Q47(e+a,fim,1,h,POCO_CORDA[2])}
+ noCorda(e,fim-1);const w=Math.sin(t*.06)>0?.5:0;Q47(e-3.5,fim-6.5,7,3,INK16);Q47(e-3,fim-6,6,2,'#dd2244');Q47(e-3,fim-6,6,.5,'#ff6a80');Q47(e+2.5,fim-5.5+w,5,3,INK16);Q47(e+2.5,fim-5+w,4.5,2,'#dd2244');Q47(e+5.5,fim-4.5+w,1.5,1,INK16)}
+function pocoToco(q){const [px,py]=q.pol,[gx,gy]=q.gan;
+ // sem a corda: sobrou a volta no gancho e a ponta rompida, longe do alcance
+ for(const o of [-1.5,1])cx47(gx-2.5,gy+o-.5,5,1.5,POCO_CORDA[1],POCO_CORDA[2]);
+ const x=gx-q.d*1;ctx.drawImage(tranca(),0,0,8,18,x-2,gy+2.5,4,9);for(const [a,h] of [[-1.5,3],[0,4],[1,2]])Q47(x+a,gy+11.5,.5,h,POCO_CORDA[2])}
+function drawPocos(){if(!lv||lv.arena||!lv.map)return;for(const q of pocosDaFase()){if(!q.pol||(q.y1+2)*T<camY||q.y0*T-40>camY+H)continue;(gs.rope?pocoCorda:pocoToco)(q)}}
+drawTile=(f=>function(c,x,y,sx,sy){if(c==='R')return;return f(c,x,y,sx,sy)})(drawTile);
+drawHaz=(f=>function(){drawPocos();f()})(drawHaz);
+
+/* novidade da 0.49 em inglês */
+Object.assign(I18N,{"Poço da corda refeito: um vão escuro no material de cada camada, com roldana e corda trançada. Sael não parece mais entrar na parede.": "Rope shaft remade: a dark gap in each layer's own material, with a pulley and a braided rope. Sael no longer looks stuck inside the wall."});
 window.__z={get view(){return view},get SC(){return SC},levelDone,prologue,anuncioScene,marketScene,get A(){return {ac,musBus,initAudio,playMusic,setE:v=>{musGoal=null;musE=v},reset:()=>{mus=null}}},get gsItems(){return gs.items},genLevel,LEVELS,makeBG,press:k=>{prs[k]=true},step:n=>{for(let i=0;i<n;i++){update();prs={}}},touchWall,gs,get P(){return P},get lv(){return lv},get state(){return state},startLevel,keys,credits,PUZ,render,BOSSES,startBoss,set skipBoss(v){SKIPBOSS=v},creep:()=>creep,CREEP,startIntro,boot,richSpr,SPR:{VELLO,PIP,WS,PS},get introT(){return introT},set introT(v){introT=v},slotMenu,slotLoad,get curSlot(){return curSlot},set curSlot(v){curSlot=v},winBoss:()=>{const B=lv&&lv.boss;if(B&&!B.won&&state==='level'){B.hp=0;B.won=true;bossWon(B)}else if(B&&B.won&&state==='level'&&lv.elv&&lv.elv.ph==='ready'){P.x=ELV.x+ELV.w/2-5;P.y=FLOORY-P.h;P.onGround=true;lv.elv.ph='ride';lv.elv.t=0;busy=true}},get camY(){return camY},get CH(){return CH},openTailor,nearStall,tailorCost,get EDLIM(){return EDLIM},editor,shop,ev:c=>window.__ZDEV?eval(c):null,startTutorial,get hitStop(){return hitStop}};
 }
 </script>

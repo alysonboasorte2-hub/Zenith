@@ -1,4 +1,2 @@
-- Introdução refeita: Agulha nova, cena da luz animada, metade do tempo e nenhuma travada entre as cenas.
-- Personagens com expressões no rosto, que reagem ao que acontece, e cenas com proporções novas.
-- Cair de muito alto agora machuca, e os combates ganharam golpe final e um escudo com animação nova.
-- Chefões e o Leas redesenhados.
+- Poço da corda refeito em todas as camadas: um vão escuro, com roldana e corda trançada. Sael não parece mais entrar na parede.
+- [Trailer de 1 minuto](https://github.com/alysonboasorte2-hub/Zenith/blob/main/assets/promo/zenith-trailer.mp4).
