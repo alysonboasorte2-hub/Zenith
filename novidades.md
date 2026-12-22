@@ -1,2 +1,4 @@
-- Sael corre um pouco mais devagar.
-- O pulo ficou mais calmo no ar e chega à mesma altura.
+- O jogo inteiro agora é em pixel art de 16 bits, dos cenários aos menus.
+- Personagens redesenhados, com rostos sérios e roupas de cada camada.
+- Cenas com profundidade e trilha nova em synthwave 16-bit.
+- Dezenas de correções em cenas, textos e objetos.
