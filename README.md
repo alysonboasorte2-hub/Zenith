@@ -5,6 +5,8 @@
 Um jogo de plataforma em pixel art da **Cachecol Games**. Escale uma cidade vertical e
 distópica num planeta desconhecido, camada por camada, com Sael e o seu cachecol turquesa.
 
+**[▶ Trailer de 1 minuto](assets/promo/zenith-trailer.mp4)**
+
 ## Como jogar
 
 - **No Windows (recomendado):** baixe o instalador em
