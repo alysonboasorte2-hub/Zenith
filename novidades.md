@@ -1,5 +1,6 @@
 - A história da nave agora aparece no jogo: objetos para ler em cada camada, a voz antiga da nave, gravações nos elevadores que contam a viagem e um caderno que mostra o que Sael procura.
 - Falas reescritas do começo ao fim, com as pontas soltas da história fechadas.
+- Todos os personagens agora têm voz própria nas falas, que muda com a emoção. Até a nave, as gravações dos elevadores e as placas.
 - Ao continuar uma partida, Sael lembra o que já aconteceu.
 - Cada camada tem sons próprios, como as máquinas e o apito do turno nas fábricas.
 - Matar agora dá lúmen, que cura e fortalece Sael, mas cobra um preço. Poupar rende fichas.

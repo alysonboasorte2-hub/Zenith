@@ -4329,7 +4329,7 @@ function drawFg(){if(!lv||lv.arena||lv.tut||!lv.map)return;const [col,kind]=FGK[
 drawPlayer=(f=>function(){f();try{drawFg()}catch(e){}})(drawPlayer);
 /* ---------- 0.33: clicar na versão procura atualização e mostra o que mudou ---------- */
 const CHANGELOG=[
- ["0.52",["A história da nave agora aparece no jogo: objetos para ler em cada camada, a voz antiga da nave, gravações nos elevadores que contam a viagem e um caderno que mostra o que Sael procura.", "Falas reescritas do começo ao fim, com as pontas soltas da história fechadas.", "Ao continuar uma partida, Sael lembra o que já aconteceu.", "Cada camada tem sons próprios, como as máquinas e o apito do turno nas fábricas.", "Matar agora dá lúmen, que cura e fortalece Sael, mas cobra um preço. Poupar rende fichas.", "Preços da loja ajustados às fichas que dá para juntar."]],
+ ["0.52",["A história da nave agora aparece no jogo: objetos para ler em cada camada, a voz antiga da nave, gravações nos elevadores que contam a viagem e um caderno que mostra o que Sael procura.", "Falas reescritas do começo ao fim, com as pontas soltas da história fechadas.", "Todos os personagens agora têm voz própria nas falas, que muda com a emoção. Até a nave, as gravações dos elevadores e as placas.", "Ao continuar uma partida, Sael lembra o que já aconteceu.", "Cada camada tem sons próprios, como as máquinas e o apito do turno nas fábricas.", "Matar agora dá lúmen, que cura e fortalece Sael, mas cobra um preço. Poupar rende fichas.", "Preços da loja ajustados às fichas que dá para juntar."]],
  ["0.51",["Escadas refeitas: cada camada tem a sua, no material do próprio cenário, inteira do chão até o alto. Alçapões e elevadores de serviço acompanham.", "Áreas secretas refeitas: agora ficam fora do mapa, atrás da parede de fora, e nada aparece antes de entrar. Repare na poeira rente ao chão e empurre a parede.", "Os guardas agora são pessoas diferentes: cada um com rosto, corpo, chapéu e farda próprios, nas fases e no Baile.", "No final, a Luz agora mostra quarenta Saels diferentes de verdade: rosto, cabelo, corpo, raça e roupa próprios, sem ninguém repetido.", "Músicas mais sombrias: quanto mais fundo na Agulha, mais pesada a trilha. A introdução tem música nova, que muda junto com cada cena.", "A folha dos Jardins não joga mais ninguém para cima sem querer: pule em cima dela para ir mais alto. E ganhou desenho novo, com flor de lótus.", "Bolhas dos Jardins refeitas: menores, transparentes e furta-cor. Estouram antes da plataforma de cima e não acertam mais quem está na escada.", "Inimigo que desiste não conta mais golpes: deixe em paz ou segure o golpe para acabar com ele. E ninguém mais muda de aparência ao ser atordoado.", "Leas sente fome e sede bem mais devagar, e buscar fichas quase não cansa mais.", "Leas agora aparece no Baile, morde a bota do guarda e foge com Sael. A dica dele sobre a máscara ficou clara.", "Falas revisadas: Sael e os moradores não repetem mais a mesma frase a cada elevador, enigma ou recomeço, e vários textos foram corrigidos. O Síndico agora aparece de pijama, com o controle remoto na mão.", "Na tela de criar o personagem, ele agora anda para o lado que olha, e a caixa de fala não fica mais por trás das opções. A cicatriz foi para a bochecha e não cobre mais o olho nem a barba.", "Mesinhas e lampiões não ficam mais em cima de outros objetos, nem surgem do nada quando você chega perto da Odete e dos outros moradores.", "Enigmas de espelho não começam mais já resolvidos."]],
  ["0.50",["Agora dá para jogar no celular e no tablet: botões na tela para andar, pular, golpear, defender e interagir, com tamanho ajustável nas Opções. No computador, nada muda.", "Pausa também durante cenas e conversas.", "Sinos e espelhos dos puzzles não cobrem mais o cenário.", "Revisão geral: sair no meio da camada não duplica mais fichas, o elevador do fim fica sempre em chão firme e vários textos e avisos foram arrumados."]],
  ["0.49",["Poço da corda refeito: um vão escuro no material de cada camada, com roldana e corda trançada. Sael não parece mais entrar na parede."]],
@@ -9613,7 +9613,7 @@ Object.assign(I18N,{"Agora dá para jogar no celular e no tablet: botões na tel
 Object.assign(I18N,{"Escadas refeitas: cada camada tem a sua, no material do próprio cenário, inteira do chão até o alto. Alçapões e elevadores de serviço acompanham.": "Ladders remade: each layer has its own, built from the materials around it, in one piece from floor to top. Hatches and service lifts match.", "Áreas secretas refeitas: agora ficam fora do mapa, atrás da parede de fora, e nada aparece antes de entrar. Repare na poeira rente ao chão e empurre a parede.": "Secret areas remade: they now sit outside the map, behind the outer wall, and nothing shows before you enter. Watch for dust near the floor and push the wall.", "Os guardas agora são pessoas diferentes: cada um com rosto, corpo, chapéu e farda próprios, nas fases e no Baile.": "Guards are now different people, each with their own face, build, hat and uniform, in the levels and at the Ball.", "No final, a Luz agora mostra quarenta Saels diferentes de verdade: rosto, cabelo, corpo, raça e roupa próprios, sem ninguém repetido.": "In the finale, the Light now shows forty truly different Saels, each with their own face, hair, body, race and clothes. No repeats.", "Músicas mais sombrias: quanto mais fundo na Agulha, mais pesada a trilha. A introdução tem música nova, que muda junto com cada cena.": "Darker music: the deeper you are in the Needle, the heavier the soundtrack. The intro has a new score that changes with every scene.", "A folha dos Jardins não joga mais ninguém para cima sem querer: pule em cima dela para ir mais alto. E ganhou desenho novo, com flor de lótus.": "The Garden leaf no longer launches you by accident: jump on it to go higher. It also has a new look, with a lotus flower.", "Bolhas dos Jardins refeitas: menores, transparentes e furta-cor. Estouram antes da plataforma de cima e não acertam mais quem está na escada.": "Garden bubbles remade: smaller, see-through and iridescent. They pop before the platform above and no longer hit you on ladders.", "Inimigo que desiste não conta mais golpes: deixe em paz ou segure o golpe para acabar com ele. E ninguém mais muda de aparência ao ser atordoado.": "Enemies who give up no longer add to your hit combo: leave them alone or hold the attack to finish them. And nobody changes looks when stunned anymore.", "Leas sente fome e sede bem mais devagar, e buscar fichas quase não cansa mais.": "Leas gets hungry and thirsty much more slowly, and fetching tokens barely tires him now.", "Leas agora aparece no Baile, morde a bota do guarda e foge com Sael. A dica dele sobre a máscara ficou clara.": "Leas now appears at the Ball, bites the guard's boot and escapes with Sael. His hint about the mask is now clear.", "Falas revisadas: Sael e os moradores não repetem mais a mesma frase a cada elevador, enigma ou recomeço, e vários textos foram corrigidos. O Síndico agora aparece de pijama, com o controle remoto na mão.": "Dialogue revised: Sael and the residents no longer repeat the same line at every elevator, puzzle or restart, and several texts were fixed. The Manager now shows up in pajamas, holding the remote control.", "Na tela de criar o personagem, ele agora anda para o lado que olha, e a caixa de fala não fica mais por trás das opções. A cicatriz foi para a bochecha e não cobre mais o olho nem a barba.": "On the character creation screen, your character now walks the way they face, and the dialogue box no longer shows behind the options. The scar moved to the cheek and no longer covers the eye or the beard.", "Mesinhas e lampiões não ficam mais em cima de outros objetos, nem surgem do nada quando você chega perto da Odete e dos outros moradores.": "Small tables and lamps no longer sit on top of other objects, or pop up out of nowhere when you get close to Odete and the other residents.", "Enigmas de espelho não começam mais já resolvidos.": "Mirror puzzles no longer start already solved."});
 
 /* novidades da 0.52 em inglês */
-Object.assign(I18N,{"A história da nave agora aparece no jogo: objetos para ler em cada camada, a voz antiga da nave, gravações nos elevadores que contam a viagem e um caderno que mostra o que Sael procura.": "The ship's story is now in the game: objects to read on every layer, the ship's old voice, recordings in the elevators that tell of the voyage, and a notebook that shows what Sael is looking for.", "Falas reescritas do começo ao fim, com as pontas soltas da história fechadas.": "Dialogue rewritten from start to finish, with the story's loose ends tied up.", "Ao continuar uma partida, Sael lembra o que já aconteceu.": "When you continue a saved game, Sael recalls what has happened so far.", "Cada camada tem sons próprios, como as máquinas e o apito do turno nas fábricas.": "Every layer has its own sounds, like the machines and the shift whistle in the factories.", "Matar agora dá lúmen, que cura e fortalece Sael, mas cobra um preço. Poupar rende fichas.": "Killing now gives lumen, which heals Sael and makes Sael stronger, but it has a price. Sparing earns tokens.", "Preços da loja ajustados às fichas que dá para juntar.": "Shop prices adjusted to the tokens you can collect."});
+Object.assign(I18N,{"A história da nave agora aparece no jogo: objetos para ler em cada camada, a voz antiga da nave, gravações nos elevadores que contam a viagem e um caderno que mostra o que Sael procura.": "The ship's story is now in the game: objects to read on every layer, the ship's old voice, recordings in the elevators that tell of the voyage, and a notebook that shows what Sael is looking for.", "Falas reescritas do começo ao fim, com as pontas soltas da história fechadas.": "Dialogue rewritten from start to finish, with the story's loose ends tied up.", "Todos os personagens agora têm voz própria nas falas, que muda com a emoção. Até a nave, as gravações dos elevadores e as placas.": "Every character now has their own voice when they speak, and it changes with their mood. Even the ship, the elevator recordings and the signs.", "Ao continuar uma partida, Sael lembra o que já aconteceu.": "When you continue a saved game, Sael recalls what has happened so far.", "Cada camada tem sons próprios, como as máquinas e o apito do turno nas fábricas.": "Every layer has its own sounds, like the machines and the shift whistle in the factories.", "Matar agora dá lúmen, que cura e fortalece Sael, mas cobra um preço. Poupar rende fichas.": "Killing now gives lumen, which heals Sael and makes Sael stronger, but it has a price. Sparing earns tokens.", "Preços da loja ajustados às fichas que dá para juntar.": "Shop prices adjusted to the tokens you can collect."});
 /* ---------- 0.51: bolhas dos Jardins ----------
    As grades desta camada soltam poucas bolhas de sabão quente, transparentes, no lugar das bolas de vapor.
    O jato é curto, estreito, estoura na plataforma de cima (não atravessa) e não alcança quem está na escada.
@@ -9882,7 +9882,7 @@ const MEMORIAS=[
  {id:'a_divida',t:'papel',L:[['Livro de dívidas','"Família 22.416. Ano 590: faltam onze anos. Ano 611: faltam onze anos."','"Family 22,416. Year 590: eleven years left. Year 611: eleven years left."'],['Sael','Vinte e um anos de trabalho e a conta não andou.','Twenty-one years of work and the number never moved.']],fato:['A dívida da passagem passa de pai para filho. Em vinte e um anos, a de uma família não diminuiu nada.','The passage debt goes from parent to child. In twenty-one years, one family\'s debt didn\'t shrink at all.']}],
 [{id:'c_fala',t:'fala',L:[[NAVE,'Tanque três: vazamento. Leitos do porão aquecendo. Tempo restante: nove dias.','Tank three: leak. Cargo hold beds heating up. Time remaining: nine days.'],['Sael','(baixinho) Nove dias. A Teca disse que ele fala nove desde que ela é criança.','(whispering) Nine days. Teca says it\'s been saying nine since she was a kid.']]},
  {id:'c_placa',t:'placa',L:[['Placa','TANQUE 3. ÁGUA DE RESFRIAMENTO DOS LEITOS. NÃO BEBER.','TANK 3. COOLING WATER FOR THE BEDS. DO NOT DRINK.'],['Sael','É a água que o Fosso bebe. E quem é que gela uma cama?','It\'s the water the Pit drinks. And who chills a bed?']],fato:['A Cisterna era o tanque que mantinha as camas geladas, com gente dormindo nelas.','The Cistern was the tank that kept the beds cold, with people asleep in them.']},
- {id:'c_cano',t:'cano',L:[['Sael','Um cano da grossura de uma pessoa, preso com braçadeira de ferro. Ainda pinga. O tanque rachou um dia.','A pipe as thick as a person, held together with iron clamps. It still drips. This tank cracked one day.'],['Escrito a giz','"Segura até a gente descer."','"Hold until we\'re down."'],['Sael','Descer de onde?','Down from where?']],fato:['O tanque rachou e prenderam os canos às pressas. A giz, na braçadeira: "Segura até a gente descer."','The tank cracked and the pipes were clamped in a hurry. In chalk, on the clamp: "Hold until we\'re down."']},
+ {id:'c_cano',t:'cano',L:[['Sael','Um cano mais largo que eu, preso com braçadeira de ferro. Ainda vaza. O tanque rachou um dia.','A pipe wider than I am, held together with iron clamps. It still leaks. This tank cracked one day.'],['Escrito a giz','"Segura até a gente descer."','"Hold until we\'re down."'],['Sael','Descer de onde?','Down from where?']],fato:['O tanque rachou e prenderam os canos às pressas. A giz, na braçadeira: "Segura até a gente descer."','The tank cracked and the pipes were clamped in a hurry. In chalk, on the clamp: "Hold until we\'re down."']},
  {id:'c_revolta',t:'nomes',L:[['Riscado na porta','"Ano 403. Fecharam com a gente dentro. Somos 312. Só pedimos água pro Porão."','"Year 403. They shut us in. There are 312 of us. All we asked for was water for the Hold."'],['Sael','A marca da água passa muito acima do último nome.','The waterline is far above the last name.']],fato:['Em 403 o Porão se revoltou por água. Trancaram 312 pessoas aqui e abriram as comportas.','In 403 the Hold rebelled over water. They locked 312 people in here and opened the floodgates.']}],
 [{id:'j_fala',t:'fala',L:[[NAVE,'Boa noite, moradores. Família com sorteado tem direito a um manequim no tamanho. Retirar na portaria.','Good evening, residents. Families of the chosen are entitled to one mannequin in the right size. Pick it up at the front desk.'],['Sael','Tem fila na portaria.','There\'s a line at the front desk.']]},
  {id:'j_placa',t:'placa',L:[['Placa','ALOJAMENTO DA TRIPULAÇÃO. SILÊNCIO: HÁ GENTE DORMINDO.','CREW QUARTERS. QUIET: PEOPLE ARE SLEEPING.'],['Sael','Estava atrás do papel de parede. Por baixo das florzinhas é tudo metal cinza.','It was behind the wallpaper. Under the little flowers it\'s all gray metal.']],fato:['As Janelas eram o alojamento de uma tripulação. O papel de parede de florzinha cobre o metal.','The Windows were quarters for a crew. The flowery wallpaper covers the metal.']},
@@ -9956,11 +9956,7 @@ const MEM_D={
  papel(x,y){U(x-6,y-26,24,30,'#1a1620');U(x-5.5,y-25.5,22,28,'#efe4c8');U(x-5.5,y-25.5,22,2,'#fffaf0');for(let i=0;i<6;i++)U(x-3.5,y-22.5+i*1.8,i===5?7:14,1,'#8a7a64');U(x-.5,y-27,3,3,'#c0444a')},
  escotilha(x,y){for(let i=-12;i<12;i+=.5){const h=Math.sqrt(144-i*i);U(x+i,y-13-h,1,h*4,Math.abs(i)>9.5||h<7?'#1c1826':'#5a5468')}U(x-6,y-14,24,3,'#a8a2b4');U(x-1,y-19,3,24,'#a8a2b4');for(let i=0;i<7;i++)U(x-10+i*3,y-24+Math.abs(i-3)*1.2,4,2,'#c07a4a')},
  relogio(x,y,t){U(x-9,y-31,36,36,'#1c1826');U(x-8.5,y-30.5,34,34,'#8a90a8');U(x-7,y-29,28,28,'#f4ecd8');for(let i=0;i<31;i++){const a=i/31*6.283-1.571;U(x+Math.cos(a)*6,y-22+Math.sin(a)*6,1,1,i>23?'#d24a4a':'#4a4458')}const a=t*.002,b=t*.024;for(let i=0;i<8;i++){U(x+Math.cos(a)*i*.45,y-22+Math.sin(a)*i*.45,1,1,'#2a2438');U(x+Math.cos(b)*i*.7,y-22+Math.sin(b)*i*.7,1,1,'#2a2438')}},
- cano(x,y,t){U(x-8,y-33,32,66,'#0f2a2e');U(x-7.5,y-33,30,66,'#2c6668');U(x-6,y-33,8,66,'#4f9a94');U(x-5,y-33,3,66,'#8fd8c8');U(x+4.5,y-33,5,66,'#1d484c');
-  U(x-9.5,y-34.5,38,6,'#0f2a2e');U(x-9,y-34,36,4,'#5fa8a0');U(x-9,y-34,36,1,'#a8e8d8');U(x-9.5,y-3,38,6,'#0f2a2e');U(x-9,y-2.5,36,5,'#3f807e');
-  for(const q of [y-27,y-11]){U(x-10,q,40,9,'#141820');U(x-9.5,q+.5,38,7,'#7a828a');U(x-9.5,q+.5,38,1,'#b8c0c4');U(x-9.5,q+3,38,2,'#4a5258');U(x-8.5,q+1.5,3,3,'#d8dcdc');U(x+7,q+1.5,3,3,'#d8dcdc');U(x-1,q+4,3,5,'#a8683a')}
-  for(let i=0;i<7;i++)U(x-1+[0,1,.5,1.5,1,2,1.5][i],y-21.5+i*1.4,2,3,'#0a1c20');U(x-6,y-16,5,1,'#f0f4e8');U(x-6,y-14.5,8,1,'#f0f4e8');U(x-6,y-13,4,1,'#f0f4e8');
-  const g=(t*.4)%34;U(x+2,y-12+Math.min(g*.35,11.5),2,g<30?3:1,'#bff4ff')},
+ cano(){},// o cano faz parte do encanamento: é desenhado atrás do chão, em canoFundo
  nomes(x,y){U(x-12,y-30,48,60,'#1a1f24');U(x-11.5,y-29.5,46,58,'#4a5a5e');U(x-11.5,y-29.5,46,2,'#7a9090');U(x-11.5,y-25,46,1,'#8fe0c8');for(let i=0;i<9;i++)for(let k=0;k<3;k++)U(x-10+k*7,y-22+i*2.2,5+((i*3+k*5)%6),1,'#c8d4cc')},
  cartaz(x,y){U(x-8,y-29,32,42,'#1a1620');U(x-7.5,y-28.5,30,40,'#ffd9b0');U(x-7.5,y-28.5,30,9,'#e07a5a');U(x-4,y-22,16,16,'#f4c8a0');U(x-2,y-19.5,2,2,'#3a2028');U(x+1,y-19.5,2,2,'#3a2028');U(x-2.5,y-16.5,10,2,'#c0444a');for(let i=0;i<2;i++)U(x-5.5,y-12.5+i*1.8,22,1,'#8a5a44')},
  quadro(x,y,t){U(x-17,y-31,68,50,'#3a2410');U(x-16.5,y-30.5,66,48,'#d8a840');U(x-15,y-29,60,42,'#e8b070');U(x-15,y-18,60,20,'#a8704a');U(x-12,y-13,40,3,'#7a4a34');U(x+7,y-28,6,22,'#5a4a5a');U(x+7.5,y-29.5,4,3,'#5a4a5a');U(x+6.5,y-17,8,3,(t>>3)%2?'#ffd23d':'#ff8a3d');for(let i=0;i<14;i++)U(x-15+i*1.6,y-12+(i%2),2,4,'#3a2028')},
@@ -10145,6 +10141,23 @@ const CABINE_NAVE=[
 for(const c of CABINE_NAVE)for(const [,pt,en] of c)I18N[pt]=en;
 Object.assign(I18N,{'A água da Cisterna gelava camas, com gente dormindo. Lá achei quarenta nomes riscados. Todos eram Sael.':'The Cistern\'s water chilled beds, with people asleep in them. I found forty names crossed out there. All of them were Sael.'});
 I18N['Quarenta mil pessoas. Saíram da Terra dormindo aqui dentro.']='Forty thousand people. They left Earth asleep in here.';
+/* o cano rachado da Cisterna: uma coluna igual às do fundo, que vem do teto, passa por trás do chão e segue para baixo */
+function canoFundo(m,t){const x=m.x,y=m.y,M=lv.map,c=Math.floor(x/T),ch=q=>M[q]&&'#=-'.includes(M[q][c]);if(m.y0==null){let a=y/T-1|0;while(a>0&&!ch(a))a--;let b=(y/T|0)+1;while(b<lv.h-1&&!ch(b))b++;m.y0=a*T+2;m.y1=b*T+8}
+ const a=Math.max(m.y0,camY-24),b=Math.min(m.y1,camY+H+24);if(b<=a)return;const h=(b-a)*2,L=x-11;
+ U(L-.5,a,46,h,'#062a36');U(L,a,44,h,'#17706e');U(L+13,a,18,h,'#105358');U(L+18,a,8,h,'#0a3f4a');U(L+2.5,a,9,h,'#26887c');U(L+3.5,a,3,h,'#36907e');
+ if(!canoFundo.p){const k=canoFundo.p=document.createElement('canvas'),g=k.getContext('2d');k.width=24;k.height=256;for(let q=0;q<128;q++)for(const [d,c] of [[0,'#26887c'],[5,'#105358'],[10,'#0a3f4a']]){g.fillStyle=c;g.fillRect(d*2+(q&1?0:1),q*2,1,1)}}
+ ctx.imageSmoothingEnabled=false;for(let q=Math.ceil(a/2)*2;q<b;q+=128){const n=Math.min(128,Math.ceil(b-q));ctx.drawImage(canoFundo.p,0,0,24,n*2,L+7,q,12,n)}
+ const cinta=q=>{if(q<a-6||q>b+6)return;U(L-2,q,52,10,'#062a36');U(L-1.5,q+.5,50,8,'#105358');U(L-1.5,q+.5,50,1,'#4cac90');for(let k=0;k<6;k++)U(L+.5+k*4,q+2,2,2,'#36907e')};
+ for(let q=y+22;q<m.y1;q+=44)cinta(q);for(let q=y-74;q>m.y0;q-=44)cinta(q);
+ // rachadura: a água acesa vaza por ela e escorre pelo cano, como nas quedas do fundo
+ const z=[0,1,.5,1.5,2.5,2,3,2.5,3.5,4,3.5,4.5,5,4.5,5.5];for(let i=0;i<30;i++){const X=x-3+z[i>>1],q=y-34+i*.9,l=i<4||i>26?1:2;U(X-l/2,q,4+l*2,2,'#062a36');U(X+.5,q,(i+(t>>4))%7?l+1:l+2,2,i%4?'#3ad0b8':'#b0fff0')}for(const [a,b,w] of [[-1,-26,5],[-2,-25,3],[3,-20,5],[5,-19,3]])U(x+a-1,y+b,w,1,'#062a36')
+ U(x+2.5,y-15,4,Math.max(0,(m.y1-y+15)*2),'#3ad0b8');U(x+3,y-15,1,Math.max(0,(m.y1-y+15)*2),'#b0fff0');for(let q=y-15+(t*.7)%9;q<m.y1&&q<b;q+=9)U(x+3.5,q,1,6,'#e8fffa');
+ // duas braçadeiras de ferro velho, com ferrugem e musgo
+ for(const [q,k] of [[y-39,0],[y-11,1]]){U(L-3,q,56,12,'#062a36');U(L-2.5,q+.5,54,10,'#3a4a4c');U(L-2.5,q+.5,54,2,'#6f8a84');U(L-2.5,q+4.5,54,2,'#24343a');for(const e of [-1.5,20.5]){U(L+e,q+1.5,5,5,'#062a36');U(L+e+.5,q+2,3,3,'#8fb0a4')}
+  U(L+4+k*5,q+3,7,3,'#7a5a3c');U(L+5+k*5,q+5.5,3,4+k*2,'#6a4a34');for(let i=0;i<7;i++){const w=[3,6,2,5,7,3,4][(i+k*2)%7];if((i+k)%3)U(L-2+i*1.2+(k===1?16:0),q+5,2,w,i%2?'#1f8a4c':'#46b85a')}}
+ // o recado a giz, numa parte seca
+ for(const [dx,dy,w] of [[1.5,-24,6],[5,-24,3],[1.5,-22.5,9],[1.5,-21,4],[4,-21,5]])U(L+dx,y+dy,w,1,'#e8f4e4')}
+drawBack=(f=>function(L,cy,maxC,t,cx){f.apply(this,arguments);if(!lv||view!=='level'||lv.arena||lv.sec||!lv.mems)return;for(const m of lv.mems)if(m.d.t==='cano'){ctx.save();ctx.translate(-(cx||0),-cy);try{canoFundo(m,lv.time)}catch(e){if(window.__ZDEV)console.error(e)}ctx.restore()}})(drawBack);
 /* ---------- lúmen: por que alguém mataria ----------
    O Coração queima gente e chama a luz que sobra de lúmen. Quando Sael acaba com alguém, essa luz passa para ele: cura na hora e,
    juntando, deixa Sael mais forte para sempre. É a conta do Capitão em tamanho pequeno. O preço já existia (Sael pede para parar,
@@ -10485,6 +10498,181 @@ controls=(f=>function(){if(INDEV!=='touch')return f.apply(this,arguments);menu={
  const L=[['← →','andar'],['jump','pular (segure para ir mais alto)'],['↑ ↓','subir e descer escadas e cordas'],['jump','escalar pulando de parede em parede'],['hit','golpear com o cano'],['act','interagir: conversar, cenas, painéis, provador, Leas'],['dash','impulso curto, também no ar'],['alt','defender (derruba quem encosta) ou atirar com o arco'],['book','caderno de pistas'],['esc','pausa']];
  showScreen('<h3>Controles</h3><div class="keys" style="grid-template-columns:auto 1fr auto 1fr;font-size:max(13px,1.7cqw);gap:1.1cqw 1.4cqw;max-width:88cqw">'+L.map(([a,b])=>`<span><kbd>${TQNOME[a]||a}</kbd></span><span>${b}</span>`).join('')+'</div><div class="btns"><button>Voltar</button></div>',.72);bindPanel()})(controls);
 tqAparelho();
+/* ---------- vozes: todo personagem fala ----------
+   Ninguém é dublado. Cada pessoa balbucia o próprio texto, como nos jogos sem dublagem:
+   · as sílabas saem das letras que aparecem na tela (Animal Crossing), então a mesma palavra soa sempre igual, em português e inglês;
+   · a emoção muda o tom, o passo e o volume, e cada frase tem começo, meio e um fim próprio (Celeste);
+   · o tom muda a cada palavra e desce ao longo da frase (Springbound); garganta, tom e ritmo são de cada um (Reigns);
+   · vírgula e ponto fazem pausa, e máquinas e multidões têm som próprio (Undertale).
+   O som é sintetizado na hora: pulso da garganta, três ressonâncias da boca e o ruído das consoantes.
+   Personagem novo sem ficha em VOZ ganha uma voz própria, tirada do nome. */
+
+/* tom: altura em Hz · boca: tamanho (menor que 1 = pessoa grande) · passo: quadros entre sílabas · canto: quanto a melodia varia, em semitons
+   sopro: ar na voz · rouco: aspereza · treme: vibrato · brilho: 0 abafado, 1 claro · vol
+   fx: radio (alto-falante), fita (gravação que oscila), robo, coro (n vozes), eco, agua */
+const VOZ={
+ Odete:{tom:172,boca:1.06,passo:10,canto:3,sopro:.22,rouco:.1,treme:.3,brilho:.45},
+ Mira:{tom:214,boca:1.1,passo:7,canto:4.2,sopro:.06,rouco:.14,brilho:.8},
+ Vello:{tom:104,boca:.88,passo:9,canto:2.8,sopro:.08,rouco:.42,brilho:.7},
+ Pip:{tom:318,boca:1.3,passo:6.5,canto:4.6,sopro:.1,brilho:.65},
+ 'Brás':{tom:91,boca:.86,passo:10.5,canto:1.7,sopro:.1,rouco:.24,brilho:.4},
+ 'Braço de Brás':{tom:286,boca:1.24,passo:10,canto:2.6,sopro:.35,treme:.5,brilho:.5,fx:'radio',eco:.25},
+ Ione:{tom:226,boca:1.13,passo:7.2,canto:2.8,sopro:.05,brilho:.7},
+ Teca:{tom:158,boca:1.01,passo:10,canto:2,sopro:.18,rouco:.34,brilho:.5},
+ Lindalva:{tom:242,boca:1.12,passo:9,canto:3.4,igual:1,sopro:.1,treme:.22,brilho:.55},
+ Corin:{tom:176,boca:1,passo:8.5,canto:5.6,sopro:.05,treme:.15,brilho:.85},
+ 'Irmã Seis':{tom:256,boca:1.15,passo:11.5,canto:2.2,sopro:.36,treme:.4,brilho:.4},
+ Quarenta:{tom:0,boca:0,passo:10,canto:1.6,sopro:.24,rouco:.06,brilho:.4},
+ 'A primeira':{tom:292,boca:1.23,passo:8.5,canto:3,sopro:.2,treme:.12,brilho:.5,eco:.2},
+ 'O Capitão':{tom:82,boca:.82,passo:11.5,canto:1.4,sopro:.06,rouco:.12,brilho:.55,eco:.22},
+ 'A Raiz':{tom:62,boca:.78,passo:14,canto:2.2,sopro:.3,rouco:.3,brilho:.35,coro:3,eco:.4},
+ Leas:{tom:352,boca:1.42,passo:9.5,canto:2.4,sopro:.12,rouco:.5,brilho:.6},
+ Vendedora:{tom:234,boca:1.09,passo:7.4,canto:5,sopro:.05,brilho:.95},
+ Guarda:{tom:116,boca:.9,passo:7.5,canto:2,rouco:.3,brilho:.8,fx:'radio'},
+ Coro:{tom:196,boca:1,passo:13,canto:1,sopro:.16,treme:.3,brilho:.5,coro:5,eco:.35},
+ 'Os Sete':{tom:148,boca:.97,passo:12.5,canto:1.6,sopro:.42,treme:.25,brilho:.4,coro:4,eco:.42},
+ Janela:{tom:204,boca:1.04,passo:9.5,canto:.5,igual:1,sopro:.2,brilho:.25,eco:.25},
+ 'Alto-falante':{tom:130,boca:.95,passo:9,canto:1,igual:1,brilho:.8,fx:'radio'},
+ 'Gravação':{tom:198,boca:1.07,passo:8.6,canto:2.2,igual:1,sopro:.06,brilho:.75,fx:'fita'},
+ 'Mestre de Turno':{tom:120,boca:.91,passo:8.2,canto:2,rouco:.32,brilho:.65},
+ Ferrugem:{tom:99,boca:.93,passo:11,canto:2.6,sopro:.3,rouco:.55,treme:.2,brilho:.45},
+ 'Síndico':{tom:143,boca:1.08,passo:9.4,canto:1.8,sopro:.2,brilho:.35},
+ 'O Olho':{tom:143,boca:1.02,passo:8.4,canto:.3,igual:1,brilho:.9,fx:'robo'},
+ 'A Muda':{tom:138,boca:.9,passo:14,canto:3,sopro:.55,treme:.6,brilho:.2,fx:'agua',eco:.45},
+ 'Dona Celeste':{tom:264,boca:1.08,passo:8.6,canto:5.4,treme:.35,sopro:.05,brilho:.9},
+ 'Operário':{tom:126,boca:.94,passo:9.6,canto:1.5,sopro:.2,rouco:.14,brilho:.4},
+ Moradora:{tom:188,boca:1.03,passo:8.8,canto:2.4,sopro:.1,rouco:.24,brilho:.55},
+ Vizinha:{tom:252,boca:1.07,passo:6.6,canto:3.6,sopro:.3,brilho:.7},
+ Jardineiro:{tom:76,boca:.79,passo:11.5,canto:2.2,sopro:.26,rouco:.08,brilho:.3}
+};
+/* quem fala por aparelho antes de aparecer em pessoa: a mesma garganta, só que pelo alto-falante */
+const VOZ_ARENA={'Alto-falante':{...VOZ.Ferrugem,fx:'radio'},'Mestre de Turno':{...VOZ['Mestre de Turno'],fx:'radio'}};
+/* a voz do Sael acompanha o corpo escolhido */
+const VOZ_CORPO=[{tom:148,boca:.98},{tom:208,boca:1.11},{tom:178,boca:1.05}];
+const vozSael=()=>({passo:8,canto:3,sopro:.1,rouco:.05,brilho:.6,...(VOZ_CORPO[CH.body]||VOZ_CORPO[2])});
+/* placas, papéis e murais: não têm boca, então é o Sael que lê, baixinho */
+const vozLendo=()=>({...vozSael(),canto:1.4,sopro:.4,brilho:.3,passo:8.4,vol:.62});
+const vozHash=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);h^=h>>>15;h=Math.imul(h,2246822519);return(h^h>>>13)>>>0};
+const vozSorte=s=>{let h=vozHash(s)||1;return()=>{h=(h+0x6D2B79F5)>>>0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const vozDoNome=n=>{const r=vozSorte(n),g=r();return{tom:90+g*180,boca:.86+g*.26+r()*.08,passo:7.5+r()*3,canto:1.6+r()*2.6,sopro:r()*.3,rouco:r()*.35,brilho:.35+r()*.5}};
+const PAPEL=new Set();{for(const c of MEMORIAS)for(const m of c)for(const [w] of m.L)if(w!=='Sael'&&!VOZ[w])PAPEL.add(w);PAPEL.add('Lanterna riscada')}
+const VOZ_PT={};for(const k of [...Object.keys(VOZ),...PAPEL])if(I18N[k])VOZ_PT[I18N[k]]=k;
+function vozDe(nome,boss){let n=VOZ_PT[nome]||nome;if(!n)return null;
+ if(n==='Sael'||n===charName())return vozSael();
+ if(n==='Quarenta'){const s=vozSael();return{...VOZ.Quarenta,tom:s.tom*.86,boca:s.boca*.98}}
+ if(boss&&VOZ_ARENA[n])return VOZ_ARENA[n];
+ if(VOZ[n])return VOZ[n];
+ if(PAPEL.has(n))return vozLendo();
+ let m=/^Mural\D+(\d+)/.exec(n);if(m){const k=+m[1],s=vozLendo();return{...s,tom:s.tom*Math.pow(2,((k*7)%11-5)/12),boca:s.boca*(1+((k*5)%7-3)*.02)}}// cada Sael de antes tem a sua
+ if(/^Diário de bordo/.test(n))return{...VOZ['Gravação'],tom:112,boca:.92,passo:10,sopro:.16};
+ return VOZ[n]=vozDoNome(n)}
+
+/* emoção: soma ao tom (semitons), melodia, passo, volume, ar, aspereza, tremor */
+const VOZ_HUM={alegria:{t:2.2,c:1.4,p:.9,v:1.05},raiva:{t:1.2,c:1.15,p:.92,v:1.3,r:.3,b:.2},medo:{t:2.8,c:.75,p:.88,v:.85,s:.16,x:.55},tristeza:{t:-1.8,c:.5,p:1.25,v:.82,s:.14,b:-.15},surpresa:{t:3.4,c:1.5,p:.95,v:1.12}};
+
+/* ---------- texto em sílabas ---------- */
+const VOZ_V={'á':'A','à':'a','â':'a','ã':'a','é':'E','ê':'e','í':'i','ó':'O','ô':'o','õ':'o','ú':'u','y':'i'};
+const VOZ_C=s=>{const t=s.replace(/[^a-zç]/g,'');if(!t)return'';if(/(ch|sh|x|j)$/.test(t))return'x';if(/(nh|n)$/.test(t))return'n';const c=t[t.length-1];
+ if(c==='h')return/th$/.test(t)?'d':/lh$/.test(t)?'l':'';if(c==='r')return t.length>1&&/[pbtdkgcfv]r$/.test(t)?VOZ_C(t.slice(0,-1)):'r';if(c==='l'&&/[pbcgf]l$/.test(t))return VOZ_C(t.slice(0,-1));
+ return{m:'m',l:'l',w:'u',p:'p',b:'b',t:'t',d:'d',k:'k',c:'k',q:'k',g:'g',f:'f',v:'v',s:'s','ç':'s',z:'z'}[c]||''};
+/* devolve [{i: letra em que a sílaba soa, c: consoante, v: vogal, n: nasal, f: forte, p: palavra, fim: pontuação que vem depois, k: posição na frase}] */
+function vozSilabas(txt){const T=txt.toLowerCase().replace(/\([^)]*\)/g,m=>' '.repeat(m.length)),out=[],re=/[a-zà-ü'’]+|\d+/g;let m,frase=[];
+ const fecha=()=>{const n=frase.length;frase.forEach((s,k)=>s.k=n>1?k/(n-1):1);frase=[]};
+ while(m=re.exec(T)){const w=m[0],at=m.index,S=[];
+  if(/\d/.test(w))for(let q=0;q<w.length;q++){const d=+w[q];S.push({i:at+q,c:['z','','d','t','k','s','s','s','','n'][d],v:'euoeaieeOO'[d]})}
+  else{const V=w.matchAll(/[aeiouyáàâãéêíóôõú]+/g);let ult=0;
+   for(const x of V){let g=x[0];const q=x.index,ini=ult;ult=q+x[0].length;const antes=w.slice(ini,q);
+    if(LANG==='en'&&g==='e'&&ult===w.length&&S.length&&antes)continue;// "time", "name": o e final não soa
+    if(/^u[eiéêí]/.test(g)&&/[qg]$/.test(antes))g=g.slice(1);
+    const ac=[...g].findIndex(c=>/[áâãéêíóôõú]/.test(c)),ch=g[Math.max(0,ac)],depois=w.slice(ult);
+    S.push({i:at+q,c:/g$/.test(antes)&&LANG!=='en'&&/^[eiéêí]/.test(g)?'x':/c$/.test(antes)&&/^[eiyéêí]/.test(g)?'s':VOZ_C(antes),v:VOZ_V[ch]||ch,g:g.length>1?VOZ_V[g[g.length-1]]||g[g.length-1]:'',n:/[ãõ]/.test(g)||/^[mn](?![aeiouyháàâãéêíóôõú])/.test(depois),ac:ac>=0&&!/[ãõ]/.test(g)})}
+   if(!S.length&&w.length>1)S.push({i:at+w.length-1,c:'x',v:''});// "shh"
+   const f=S.findIndex(s=>s.ac);const t=f>=0?f:LANG==='en'?0:/(ã[oe]?|õe)s?$/.test(w)?S.length-1:/([aeo]s?|[ae]m)$/.test(w)?S.length-2:S.length-1;if(S.length)S[Math.max(0,t)].f=w.length>2}
+  if(!S.length)continue;const p=vozHash(w),grito=w.length>2&&/[a-zà-ü]/.test(w)&&txt.slice(at,at+w.length)===w.toUpperCase();S.forEach((s,k)=>{s.p=p;s.ini=k===0;s.grito=grito});out.push(...S);frase.push(...S);
+  const r=/^['"”»]*\s*(\.\.\.|…|[.!?,;:])/.exec(T.slice(at+w.length));if(r){const u=S[S.length-1];u.fim=r[1]==='...'?'…':/[;:]/.test(r[1])?',':r[1];if(u.fim!==',')fecha()}}
+ if(out.length&&!out[out.length-1].fim)out[out.length-1].fim='.';fecha();
+ const q=/^\s*\((baixinho|sussurr)/i.test(txt);// pergunta sobe desde a última palavra
+ out.forEach((s,k)=>{if(q)s.baixo=1;if(s.fim==='?')for(let j=k;j>=Math.max(0,k-2)&&(j===k||!out[j].fim);j--)s!==out[j]&&(out[j].sobe=1)});
+ return out}
+
+/* ---------- a garganta ---------- */
+const VOZ_F={a:[760,1280,2500],A:[820,1320,2550],e:[430,1900,2550],E:[570,1780,2500],i:[300,2200,2900],o:[450,860,2400],O:[600,980,2450],u:[320,740,2300],'':[300,1500,2400]};
+/* consoantes: onde a boca começa [F1,F2], tempo de fechamento, voz durante ele, ruído [centro, largura, força, tempo], quanto demora a abrir */
+const VOZ_K={'':[0,0,0,0,0,.02],m:[250,900,.04,.42,0,.03],n:[250,1500,.04,.42,0,.03],l:[340,1150,.034,.55,0,.03],r:[420,1350,.018,.3,0,.022],
+ u:[300,700,.03,.6,0,.05],p:[250,800,.022,0,[900,1400,.5,.012],.03],b:[240,800,.026,.28,[800,1200,.22,.008],.03],t:[260,1750,.02,0,[3000,1800,.6,.014],.03],d:[250,1700,.024,.28,[2600,1500,.25,.008],.03],
+ k:[260,1900,.024,0,[1700,900,.6,.018],.034],g:[250,1850,.026,.28,[1500,900,.25,.01],.034],f:[300,1000,.045,0,[1800,2600,.2,.05],.03],v:[260,1000,.035,.35,[1700,2400,.12,.035],.03],
+ s:[280,1700,.055,0,[3500,1300,.4,.055],.03],z:[260,1700,.045,.35,[3300,1300,.22,.045],.03],x:[280,1800,.055,0,[2400,1100,.42,.055],.034]};
+function vozOnda(V,s,o){const R=CSR,K=VOZ_K[s.c]||VOZ_K[''],fechado=K[2],dur=Math.max(.05,o.dur),n=((fechado+dur+.045)*R)|0,x=new Float32Array(n),A=VOZ_F[s.v]||VOZ_F.a,B=s.g&&VOZ_F[s.g]||A,b=o.boca;
+ const nc=Math.round(fechado*R),fimV=nc+Math.round(dur*R),ab=K[5]*R,at=.007*R,sol=.028*R,rnd=o.rnd,mudo=o.sussurro||!s.v,sopro=mudo?1:o.sopro;
+ let ph=rnd(),y1=[0,0,0,0],y2=[0,0,0,0],a1=[0,0,0,0],a2=[0,0,0,0],g0=[0,0,0,0],lp=0,lp2=0,dcx=0,dcy=0,jit=0,sub=1,nl=0;const tilt=.26+o.brilho*.5,larg=[90,120,190,260],peso=[.85,.8+o.brilho*.5,.5+o.brilho*.6,.25+o.brilho*.4];
+ for(let i=0;i<n;i++){
+  if(i%32===0){const t=i/R,q=i<nc?0:Math.min(1,(i-nc)/ab),u=q*q*(3-2*q),m=clamp((i-nc)/(fimV-nc),0,1),gl=m<.45?0:(m-.45)/.55;
+   for(let k=0;k<4;k++){let F=k===3?3500:A[k]+(B[k]-A[k])*gl;if(k<2&&K[k])F=K[k]+(F-K[k])*u;if(s.n&&k===0&&m>.55)F=F*.75+70;F=Math.min(F*b,R*.47);
+    const bw=larg[k]*(1+sopro*.8)*(s.n&&m>.5?1.5:1),r=Math.exp(-Math.PI*bw/R),w=2*Math.PI*F/R;a1[k]=2*r*Math.cos(w);a2[k]=-r*r;g0[k]=(1-r)*Math.sqrt(1-2*r*Math.cos(2*w)+r*r)*peso[k]*(k&1?-1:1)}}
+  /* pulso da garganta: dente de serra com a quina suavizada, para não chiar */
+  const m=clamp((i-nc)/(fimV-nc),0,1);let st=o.st0+(o.st1-o.st0)*(o.arco?Math.sin(Math.min(1,m*1.35)*Math.PI/2):m)+(o.arco||0)*Math.sin(m*Math.PI);
+  if(o.treme)st+=o.treme*Math.sin((o.t0+i/R)*2*Math.PI*o.tv);
+  const f=o.tom*Math.pow(2,st/12)*(1+jit),dp=f/R;ph+=dp;if(ph>=1){ph-=1;jit=(rnd()-.5)*(.012+o.rouco*.09);sub=1-(sub===1?o.rouco*.6:0)}
+  let sw=1-2*ph;if(ph<dp){const z=ph/dp;sw+=z+z-z*z-1}else if(ph>1-dp){const z=(ph-1)/dp;sw+=z*z+z+z+1}
+  lp+=(sw*sub-lp)*tilt;const w=rnd()*2-1;nl+=(w-nl)*.6;
+  const vz=i<nc?K[3]:1,fonte=(mudo?0:lp*(1-sopro*.45)*vz)+nl*sopro*(mudo?.55:.32+.4*(ph<.4?1:0))*(i<nc?K[3]*.5:1);
+  let y=0;for(let k=0;k<4;k++){const v=g0[k]*fonte+a1[k]*y1[k]+a2[k]*y2[k];y2[k]=y1[k];y1[k]=v;y+=v}
+  const env=i<nc?Math.min(1,i/at):i<fimV?1-.22*m:Math.max(0,1-(i-fimV)/sol);
+  x[i]=y*env*(i<nc?.8:Math.min(1,.45+(i-nc)/(at*2)))}
+ /* ruído da consoante: chiado, sopro ou estalo */
+ if(K[4]){const [c,l,g,t]=K[4],nn=Math.min(n,(t*R)|0),i0=s.c==='s'||s.c==='z'||s.c==='x'||s.c==='f'||s.c==='v'?0:Math.max(0,nc-((t*R)>>2)),r=Math.exp(-Math.PI*l/R),a=2*r*Math.cos(2*Math.PI*Math.min(c*b,7000)/R),e=-r*r;let p1=0,p2=0,pk=0;for(const v of x)if(Math.abs(v)>pk)pk=Math.abs(v);pk=pk||.3;
+  for(let i=0;i<nn&&i0+i<n;i++){const v=(rnd()*2-1)*(1-r)+a*p1+e*p2;p2=p1;p1=v;x[i0+i]+=v*g*pk*1.5*Math.sin(Math.PI*Math.min(1,(i+1)/nn))*(s.v?1:2)}}
+ return x}
+/* aparelhos e lugares */
+function vozFx(x,V,t0,rnd){const n=x.length;let fx=V.fx;
+ if(fx==='robo')for(let i=0;i<n;i++)x[i]*=.45+.55*Math.sign(Math.sin((t0+i/CSR)*2*Math.PI*72));
+ if(fx==='radio'||fx==='fita'||fx==='robo'){let h=0,l=0,l2=0;const hp=fx==='fita'?.12:.2,lp=fx==='fita'?.62:.7,g=fx==='radio'?5:2.6;normPk(x,1);for(let i=0;i<n;i++){h+=(x[i]-h)*hp;const v=Math.tanh((x[i]-h)*g);l+=(v-l)*lp;l2+=(l-l2)*lp;const e=Math.min(1,i/60,(n-i)/60);x[i]=l2+(rnd()*2-1)*(fx==='fita'?.03:.045)*e}}
+ if(fx==='agua'){let l=0,l2=0;for(let i=0;i<n;i++){l+=(x[i]-l)*.24;l2+=(l-l2)*.3;x[i]=l2*(1+.3*Math.sin((t0+i/CSR)*2*Math.PI*6.5))}}
+ if(V.eco){const d=(.085*CSR)|0,y=new Float32Array(n+d*3);y.set(x);let l=0;for(let i=d;i<y.length;i++){l+=(y[i-d]-l)*.4;y[i]+=l*V.eco*1.5}for(let i=0;i<400;i++)y[y.length-1-i]*=i/400;return y}
+ return x}
+
+/* ---------- fala: escolhe as sílabas enquanto o texto aparece ---------- */
+let vozF=0,vozAtual=null,vozLog=null;
+function vozCala(r=.012){const v=vozAtual;vozAtual=null;if(!v||!ac)return;try{const t=ac.currentTime;if(v.fim<=t)return;v.g.gain.cancelScheduledValues(t);v.g.gain.setValueAtTime(1,t);v.g.gain.setTargetAtTime(0,t,r);v.s.stop(t+r*6)}catch(e){}}
+function vozSilaba(F,s){const V=F.V,H=F.H,rnd=vozSorte(F.sem+s.i),R=vozSorte('p'+(V.igual?Math.round((s.k||0)*3):s.p)),c=V.canto*(H.c||1),forte=s.f||s.grito||s.baixo&&s.fim;
+ /* melodia: a frase desce, cada palavra tem o seu degrau e a sílaba forte sobe */
+ let st=(H.t||0)+c*(.55-.8*(s.k||0))+(R()-.5)*c*.9+(forte?c*.42:0)+(s.grito?2.5:0),s0=st,s1=st-.25*c,arco=forte?c*.16:0,d=V.passo*(H.p||1)/60*(forte?1.08:.92),v=forte?1.12:.92;
+ if(s.fim){d*=s.fim==='…'?2:s.fim===','?1.25:1.5;
+  if(s.fim==='?'){s0=st+c*.35;s1=s0+Math.max(2.5,c*1.25);arco=0;v*=1.05}else if(s.fim==='!'){s0=st+c*.7;s1=st-c*.5;arco=c*.3;v*=1.18}
+  else if(s.fim==='…'){s1=st-c*.7-1;v*=.8}else if(s.fim===','){s1=st+c*.3}else{s0=st-c*.15;s1=st-c*.85-.8}}
+ else if(s.sobe){s0+=c*.25;s1=s0+c*.3}
+ const t0=vozF/60,base={dur:d,tom:V.tom*(V.fx==='fita'?1+.012*Math.sin(t0*3.3):1),st0:s0,st1:s1,arco,sopro:Math.min(.85,(V.sopro||0)+(H.s||0)),rouco:Math.min(.9,(V.rouco||0)+(H.r||0)+(s.grito?.15:0)),brilho:clamp((V.brilho??.5)+(H.b||0)+(s.grito?.2:0),.1,1.1),treme:(V.treme||0)+(H.x||0),tv:H.x?7.5:5.4,t0,boca:V.boca,sussurro:s.baixo,rnd};
+ let x;if(V.coro){const L=[];for(let q=0;q<V.coro;q++)L.push(vozOnda(V,s,{...base,tom:base.tom*[1,1.007,.5,1.498,2.01][q]*(1+(rnd()-.5)*.012),boca:base.boca*(1+(q-1)*.07),t0:t0+q*.37}));const at=q=>q*((.011*CSR)|0);x=new Float32Array(Math.max(...L.map((y,q)=>y.length+at(q))));L.forEach((y,q)=>{for(let i=0;i<y.length;i++)x[i+at(q)]+=y[i]*(q>2?.45:.8)})}
+ else x=vozOnda(V,s,base);
+ x=vozFx(x,V,t0,rnd);
+ /* mesmo volume para todo mundo, medido pela energia e não pelo pico */
+ let e=0,pk=1e-6;for(const q of x){e+=q*q;if(Math.abs(q)>pk)pk=Math.abs(q)}const alvo=.19*(V.vol||1)*(H.v||1)*v*(s.baixo?.55:1),g=Math.min(alvo/Math.sqrt(e/x.length+1e-9),.85/pk);for(let i=0;i<x.length;i++)x[i]*=g;return x}
+function vozToca(F,s){F.ult=vozF;if(vozLog)vozLog.push({f:vozF,quem:F.nome,F,s});
+ const k=voiceOn?sfxOk():0;if(!k)return;try{const x=vozSilaba(F,s),b=ac.createBuffer(1,x.length,CSR);b.getChannelData(0).set(x);vozCala();
+  const S=ac.createBufferSource(),g=ac.createGain(),m=ac.createGain(),t=ac.currentTime+.004;S.buffer=b;m.gain.value=k*VOZ_VOL;S.connect(g);g.connect(m);m.connect(sfxBus);S.start(t);vozAtual={s:S,g,fim:t+b.duration};
+  if(duck){duck.gain.cancelScheduledValues(t);duck.gain.setTargetAtTime(.5,t,.03);duck.gain.setTargetAtTime(1,t+.3,.18)}}catch(e){if(window.__ZDEV)console.error(e)}}
+const VOZ_VOL=.24;
+function vozNova(nome,txt,hum,boss){const V=vozDe(nome,boss);if(!V)return null;const L=vozSilabas(txt);let H=VOZ_HUM[hum]||{};return{nome,V,H,L,j:0,n:txt.length,ult:-99,sem:nome+txt,passo:V.passo*(H.p||1)}}
+/* chamada a cada quadro com a quantidade de letras já na tela */
+function vozAnda(F,ate){const L=F.L;if(F.j>=L.length)return;
+ if(ate>=F.n){// o texto acabou, ou o jogador pulou: a frase fecha com a sílaba final
+  const u=L[L.length-1];if(F.j<L.length){F.j=L.length;if(vozF-F.ult>=3)vozToca(F,u)}return}
+ let esc=null;while(F.j<L.length&&L[F.j].i<ate){const s=L[F.j++],e=vozF-F.ult,min=s.fim?.55:s.f||s.grito?.72:1;if(e>=F.passo*min)esc=s}if(esc)vozToca(F,esc)}
+/* volta da pausa no meio da fala: o que já foi dito não se repete */
+function vozSalta(F,n){if(n<4)return;while(F.j<F.L.length&&(n>=F.n||F.L[F.j].i<n))F.j++}
+syllable=function(){};// as duas caixas de texto chamavam uma vogal solta; agora quem fala é vozAnda
+let vozD=null,vozB=null;
+update=(f=>function(){const r=f.apply(this,arguments);vozF++;
+ {const l=state==='dialogue'&&!choosing?dq[di]:null;
+  if(!l||vozD&&vozD.l!==l){if(vozD){vozD=null;vozCala(.02)}}
+  if(l&&l.who&&typeof l.text==='string'&&typed>0){if(!vozD){vozD=vozNova(l.who,nm(l.text),humorFala(l).split('|')[0]);if(vozD){vozD.l=l;vozSalta(vozD,typed)}}
+   if(vozD)vozAnda(vozD,typed>=l.text.length?1e9:typed|0)}}
+ {const q=bub;if(vozB&&vozB.b!==q){vozB=null;vozCala(.02)}
+  if(q&&q.typed>0){if(!vozB){vozB=vozNova(vozNomeBalao(q),q.text,q.hum||'',lv&&lv.arena);if(vozB){vozB.b=q;vozSalta(vozB,q.typed)}}
+   if(vozB)vozAnda(vozB,q.typed>=q.text.length?1e9:q.typed|0)}}
+ return r})(update);
+/* o balão às vezes traz a voz à parte: Os Sete falam em coro, o braço do Brás tem a sua */
+const vozNomeBalao=q=>q.voice==='braco'?'Braço de Brás':q.name;
 /* ---------- áreas secretas: desenho e ligação com a camada ----------
    Fica por último: a escolha das entradas olha o mapa já com todos os ajustes da camada. */
 startLevel=(f=>function(){const r=f.apply(this,arguments);try{makeHideouts()}catch(e){if(window.__ZDEV)throw e}return r})(startLevel);
