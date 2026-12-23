@@ -1,7 +1,3 @@
-- A história da nave agora aparece no jogo: objetos para ler em cada camada, a voz antiga da nave, gravações nos elevadores que contam a viagem e um caderno que mostra o que Sael procura.
-- Falas reescritas do começo ao fim, com as pontas soltas da história fechadas.
-- Todos os personagens agora têm voz própria nas falas, que muda com a emoção. Até a nave, as gravações dos elevadores e as placas.
-- Ao continuar uma partida, Sael lembra o que já aconteceu.
-- Cada camada tem sons próprios, como as máquinas e o apito do turno nas fábricas.
-- Matar agora dá lúmen, que cura e fortalece Sael, mas cobra um preço. Poupar rende fichas.
-- Preços da loja ajustados às fichas que dá para juntar.
+- A história agora é contada ao longo de toda a subida: no fim de cada camada, Sael abre o caderno e você liga as pistas até descobrir a verdade antes do Capitão.
+- Revisão completa: furos da história fechados, falas e concordância corrigidas, inglês sem frases em português, avisos que não cobrem mais o elevador e "Jogar de novo" que guarda a partida terminada.
+- Ícone novo, com a Agulha atual.
