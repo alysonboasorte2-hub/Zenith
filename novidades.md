@@ -1,4 +1,14 @@
-- Agora dá para jogar no celular e no tablet, pelo site: botões na tela para andar, pular, golpear, defender e interagir, com tamanho ajustável nas Opções. No computador, nada muda.
-- Pausa também durante cenas e conversas.
-- Sinos e espelhos dos puzzles não cobrem mais o cenário.
-- Revisão geral: sair no meio da camada não duplica mais fichas, o elevador do fim fica sempre em chão firme e vários textos e avisos foram arrumados.
+- Escadas refeitas: cada camada tem a sua, no material do próprio cenário, inteira do chão até o alto. Alçapões e elevadores de serviço acompanham.
+- Áreas secretas refeitas: agora ficam fora do mapa, atrás da parede de fora, e nada aparece antes de entrar. Repare na poeira rente ao chão e empurre a parede.
+- Os guardas agora são pessoas diferentes: cada um com rosto, corpo, chapéu e farda próprios, nas fases e no Baile.
+- No final, a Luz agora mostra quarenta Saels diferentes de verdade: rosto, cabelo, corpo, raça e roupa próprios, sem ninguém repetido.
+- Músicas mais sombrias: quanto mais fundo na Agulha, mais pesada a trilha. A introdução tem música nova, que muda junto com cada cena.
+- A folha dos Jardins não joga mais ninguém para cima sem querer: pule em cima dela para ir mais alto. E ganhou desenho novo, com flor de lótus.
+- Bolhas dos Jardins refeitas: menores, transparentes e furta-cor. Estouram antes da plataforma de cima e não acertam mais quem está na escada.
+- Inimigo que desiste não conta mais golpes: deixe em paz ou segure o golpe para acabar com ele. E ninguém mais muda de aparência ao ser atordoado.
+- Leas sente fome e sede bem mais devagar, e buscar fichas quase não cansa mais.
+- Leas agora aparece no Baile, morde a bota do guarda e foge com Sael. A dica dele sobre a máscara ficou clara.
+- Falas revisadas: Sael e os moradores não repetem mais a mesma frase a cada elevador, enigma ou recomeço, e vários textos foram corrigidos. O Síndico agora aparece de pijama, com o controle remoto na mão.
+- Na tela de criar o personagem, ele agora anda para o lado que olha, e a caixa de fala não fica mais por trás das opções. A cicatriz foi para a bochecha e não cobre mais o olho nem a barba.
+- Mesinhas e lampiões não ficam mais em cima de outros objetos, nem surgem do nada quando você chega perto da Odete e dos outros moradores.
+- Enigmas de espelho não começam mais já resolvidos.
