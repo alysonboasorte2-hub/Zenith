@@ -21,13 +21,13 @@ const og = [
   '<meta property="og:title" content="Zenith">',
   '<meta property="og:description" content="Quanto mais alto, menos resta de você. Plataforma 2D de escalada em pixel art. Jogue no navegador ou baixe para Windows.">',
   `<meta property="og:url" content="${SITE}">`,
-  `<meta property="og:image" content="${SITE}og/previa-v053.png">`,
+  `<meta property="og:image" content="${SITE}og/previa-v057.png">`,
   '<meta property="og:image:width" content="1200">',
   '<meta property="og:image:height" content="630">',
   '<meta property="og:image:alt" content="Arte de Zenith: Sael, de capuz e cachecol turquesa, no deserto diante da Agulha ao pôr do sol.">',
   '<meta name="twitter:card" content="summary_large_image">',
   '<meta name="twitter:title" content="Zenith">',
-  `<meta name="twitter:image" content="${SITE}og/previa-v053.png">`,
+  `<meta name="twitter:image" content="${SITE}og/previa-v057.png">`,
 ].join('\n');
 if (!/rel="icon"/.test(html)) html = html.replace(/<\/title>/, '</title>\n<link rel="icon" type="image/png" href="icon.png">\n<link rel="apple-touch-icon" href="icon.png">');
 if (!html.includes('og:image')) html = html.replace(/<\/title>/, '</title>\n' + og);
