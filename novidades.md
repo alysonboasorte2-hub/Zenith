@@ -1,9 +1,3 @@
-- Cada chefão tem agora a sua cena de fim: Sael derruba a cabine da Draga e o operador cai da máquina, e as outras cinco lutas também terminam de um jeito próprio. A escolha de acabar com alguém agora aparece em cena.
-- As roupas de todos os personagens foram redesenhadas: agora parecem vestidas no corpo, com mangas, golas e cintos que acompanham cada um.
-- Os fundos de todas as fases foram redesenhados: agora se vê a estrutura que envolve a cidade.
-- As plataformas, o chão e as paredes combinam com cada fase, com um formato próprio em cada uma. Postes, escadas e elevadores ficam sempre em piso firme.
-- Os objetos da história e as áreas em que você entra com o F agora fazem parte do cenário: cada um fica num prédio da própria camada, no mesmo material e nas mesmas cores.
-- Nada mais fica sobreposto nas áreas em que se entra com o F, e cada objeto da história fica inteiro em cima do chão.
-- Quem escolhe o caminho sombrio no mercado agora recebe 666 fichas do Vello, e ele tem o que dizer sobre esse número.
-- Falas e cenas revisadas do começo ao fim: a história não se contradiz mais, os moradores falam do que faz sentido naquela hora, e a Odete lembra se você poupou ou matou cada chefão.
-- As vozes dos personagens ficaram mais baixas e suaves de ouvir.
+- O andar dos personagens foi corrigido, com passos iguais, e na tela de editar Sael agora caminha de verdade pelo quarto.
+- Dezesseis auras novas para o Sael, como engrenagens, peixes de luz, borboletas e um eclipse, e as 27 antigas redesenhadas para aparecerem de verdade. Elas acompanham o movimento dele.
+- Os blocos que desmoronam voltaram à quantidade de antes, agora só em pontos livres, sem poste, escada ou elevador em cima.
