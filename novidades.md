@@ -1,9 +1,5 @@
-- As falas durante a fase agora aparecem como legenda de filme, embaixo da tela e com o nome de quem fala, e somem bem mais rápido. As falas curtas de Sael também ficaram mais claras.
-- Lúmen e orelhas agora aparecem na tela, ao lado das fichas, e o jogo explica para que serve cada um.
-- Sael agora usa as mãos: puxa alavancas, empurra caixas, gira válvulas e aperta painéis. A arma vai na mão, e nas costas quando ele precisa das duas.
-- As sombras da Cisterna agora podem ser finalizadas, e cada uma se desfaz do seu jeito na água.
-- Cada escolha no Mercado da Escada agora é uma cena animada, e Ione percebe quando você está com o cartão de ponto dela.
-- A Odete agora tem a própria banca no mercado, em todas as visitas, e a loja da Mira ganhou visual novo.
-- O caderno de Sael agora parece um caderno de verdade: anotações à mão, setas e rabiscos.
-- Armadilhas, painéis dos puzzles, postes, alavancas, caixas e enfeites foram redesenhados com o material de cada camada. As armadilhas avisam melhor quando vão ligar.
-- Várias cenas ganharam cenários e objetos novos, como a oficina da Ione e a sala de descanso, e os cartazes de procurado agora ficam nas paredes dos prédios.
+- Todos os personagens foram redesenhados no mesmo estilo ilustrado, de Sael aos chefões.
+- Movimentos, golpes e finalizações com mais peso: cada inimigo e cada chefão se prepara, ataca e se recompõe do seu jeito.
+- Armas novas, bem presas à mão de Sael.
+- Editor de personagem inteiro no estilo novo: cabelos, barbas, raças, roupas e acessórios.
+- Introdução repintada: o planeta, o deserto, a Agulha, a Luz e o despertar de Sael. O jogo também tem capa e ícone novos.

@@ -46,8 +46,8 @@ Mudou só o app (ícone, instalador) e o jogo continua na mesma versão? Em `pac
 `"zenithPatch": {"0.29": 1}` (versão do jogo → número extra). Isso gera o Release `v0.29.1`, e os jogos
 instalados recebem a mudança.
 
-O ícone é desenhado por código em `scripts/make-icon.py` (`python3 scripts/make-icon.py assets`),
-que gera `assets/icon.png` e `assets/icon.ico` (16 a 256 px).
+O ícone (`assets/icon.png` e `assets/icon.ico`, 16 a 256 px) é a arte ilustrada do Sael com a Agulha.
+Não rode `scripts/make-icon.py`: ele desenha o ícone antigo, de antes da 0.57, por cima do atual.
 
 ## Estrutura
 
