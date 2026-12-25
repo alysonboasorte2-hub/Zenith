@@ -21,15 +21,15 @@ const og = [
   '<meta property="og:title" content="Zenith">',
   '<meta property="og:description" content="Quanto mais alto, menos resta de você. Plataforma 2D de escalada em pixel art. Jogue no navegador ou baixe para Windows.">',
   `<meta property="og:url" content="${SITE}">`,
-  `<meta property="og:image" content="${SITE}og/previa-v057.jpg">`,
+  `<meta property="og:image" content="${SITE}og/previa-v060.jpg">`,
   '<meta property="og:image:width" content="1200">',
   '<meta property="og:image:height" content="630">',
   '<meta property="og:image:alt" content="Arte de Zenith: Sael, de capuz e cachecol turquesa, no deserto diante da Agulha ao pôr do sol.">',
   '<meta name="twitter:card" content="summary_large_image">',
   '<meta name="twitter:title" content="Zenith">',
-  `<meta name="twitter:image" content="${SITE}og/previa-v057.jpg">`,
+  `<meta name="twitter:image" content="${SITE}og/previa-v060.jpg">`,
 ].join('\n');
-if (!/rel="icon"/.test(html)) html = html.replace(/<\/title>/, '</title>\n<link rel="icon" type="image/png" href="icon.png">\n<link rel="apple-touch-icon" href="icon.png">');
+if (!/rel="icon"/.test(html)) html = html.replace(/<\/title>/, '</title>\n<link rel="icon" href="icon.ico" sizes="16x16 24x24 32x32 48x48 64x64">\n<link rel="icon" type="image/png" sizes="512x512" href="icon.png">\n<link rel="apple-touch-icon" href="icon-toque.png">');
 if (!html.includes('og:image')) html = html.replace(/<\/title>/, '</title>\n' + og);
 
 if (/fonts\.googleapis\.com/.test(html)) {
@@ -41,6 +41,8 @@ mkdirSync('dist-web', { recursive: true });
 writeFileSync('dist-web/index.html', html);
 cpSync('web/fonts', 'dist-web/fonts', { recursive: true });
 cpSync('assets/icon.png', 'dist-web/icon.png');
+cpSync('assets/icon.ico', 'dist-web/icon.ico');
+cpSync('assets/icon-toque.png', 'dist-web/icon-toque.png');
 cpSync('web/og', 'dist-web/og', { recursive: true });
 cpSync('web/baixar', 'dist-web/baixar', { recursive: true }); // página de download com prévia (link para WhatsApp etc.)
 // Licença do instalador: o NSIS só lê acentos certo com UTF-8 com BOM (sem BOM vira "conteÃºdo").
