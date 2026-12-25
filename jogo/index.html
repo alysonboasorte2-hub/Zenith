@@ -227,7 +227,7 @@ select{font:inherit;font-size:16px;background:#1a1520;color:var(--ink);border:1p
 <script>
 {
 let KID16=false;
-const VERSION='0.60';
+const VERSION='0.61';
 let OPT={mus:7,sfx:8,hints:true,assist:false,tspd:1};try{Object.assign(OPT,JSON.parse(localStorage.getItem('zenith-opt')||'{}'))}catch(e){}
 const W=320,H=180,T=16,MAXH=3,LW=30;
 const cv=document.getElementById('c');let ctx=cv.getContext('2d');
@@ -2299,13 +2299,14 @@ function endIntro(){introPrepFree();try{localStorage.setItem('zenith-intro','1')
 let introSkip=0;function updIntro(){if(introPrepStep())introT++;if(introSkip>0)introSkip--;if(prs.esc&&introT>5){endIntro();return}if((prs.ok||prs.click)&&introT>5){if(introSkip>0){endIntro();return}introSkip=200}if(introT>=INTRO_END-1)endIntro()}
 const ease=k=>k<0?0:k>1?1:k*k*(3-2*k);
 function drawIntro(){}
-/* ---------- cutscenes cinematográficas: barras, zoom lento e câmera que segue quem fala ---------- */
+/* ---------- cutscenes cinematográficas: barras e câmera que segue quem fala ----------
+   A aproximação é a mesma do começo ao fim da cena: se ela mudasse a cada pessoa que entra ou fala, todos pareceriam mudar de tamanho. */
 /* cenas com algo importante no alto: [zoom máximo, primeira linha que precisa aparecer] */
 const CINETOP={fabrica:[1.06,11],rua4:[1,19],vitrine:[1,8],jantar:[1.08,30],versoes:[1,12],beiraFx:[1,11]};
 function cineBegin(){if(!SC||SC.bg==='fim'||SC.bg==='market'||SC.fx.nocine)return false;const vis=SC.actors.filter(a=>!a.hide&&a.x>-24&&a.x<330);const sp=SC.speaker&&vis.find(a=>a.who===SC.speaker);
  let lo=999,hi=-999;for(const a of vis){const w=a.id==='boss'?60:(a.s||2)*(a.id==='leas'?6:9);lo=Math.min(lo,a.x);hi=Math.max(hi,a.x+w)}
- if(!vis.length){lo=100;hi=220}const mid=(lo+hi)/2,fx=sp?sp.x+(sp.s||2)*4:mid,tc=mid*.7+fx*.3,ct=CINETOP[SC.bg],zt=Math.min(clamp(290/(hi-lo+70),1,1.22),ct?ct[0]:9);
- if(SC.cx==null){SC.cx=tc;SC.cz=zt}SC.cx+=(tc-SC.cx)*.03;SC.cz+=(zt-SC.cz)*.03;const z=SC.cz*(ct?1:1+.03*ease(SC.t/900)),dy=ct?Math.max(0,15-(138-(138-ct[1])*z)):0,half=160/z,cx=clamp(SC.cx,half,320-half);
+ if(!vis.length){lo=100;hi=220}const mid=(lo+hi)/2,fx=sp?sp.x+(sp.s||2)*4:mid,tc=mid*.7+fx*.3,ct=CINETOP[SC.bg],zt=Math.min(1.1,ct?ct[0]:9);
+ if(SC.cx==null){SC.cx=tc;}SC.cz=zt;SC.cx+=(tc-SC.cx)*.03;const z=SC.cz,dy=ct?Math.max(0,15-(138-(138-ct[1])*z)):0,half=160/z,cx=clamp(SC.cx,half,320-half);
  ctx.save();ctx.translate(160,138+dy);ctx.scale(z,z);ctx.translate(-cx,-138);return true}
 function cineEnd(on){if(!on)return;ctx.restore();const bh=Math.round(14*ease(SC.t/50));ctx.fillStyle='#000';ctx.fillRect(0,0,W,bh);ctx.fillRect(0,H-bh,W,bh)}
 /* ---------- espaços de salvamento ---------- */
@@ -4022,6 +4023,7 @@ function drawFg(){if(!lv||lv.arena||lv.tut||!lv.map)return;const [col,kind]=FGK[
 drawPlayer=(f=>function(){f();try{drawFg()}catch(e){}})(drawPlayer);
 /* ---------- 0.33: clicar na versão procura atualização e mostra o que mudou ---------- */
 const CHANGELOG=[
+ ["0.61",["Cabeça dos personagens um pouco menor.", "Ninguém muda mais de tamanho nas conversas nem no fim dos chefões.", "Armas e objetos na mão redesenhados.", "Capa e ícone atualizados com o desenho novo do Sael.", "Toda partida agora tem folhas-trampolim nos Jardins."]],
  ["0.60",["O arco e o escudo agora são vendidos na loja da Mira. Você leva um dos dois, além da arma de mão, e pode trocar na pausa. Quem já jogava continua com o que tinha.", "Cachecol redesenhado, que assenta na roupa e passa por baixo da barba e do cabelo, e rostos com o queixo mais marcado.", "Os personagens não mudam mais de tamanho ao atacar, pular, andar e cair.", "Quem mostra, entrega ou recebe algo usa o próprio braço, e a arma fica guardada nas conversas.", "Sael aparece com o visual atual na introdução e na cena da Raiz. Capa e ícone do jogo refeitos.", "Os baús foram redesenhados com o material de cada camada, e aparece um aviso de [F] por vez.", "As legendas das falas ficaram mais altas na tela, com letra maior e fundo mais escuro.", "O Pip devolve as cinco fichas uma vez só.", "Na pausa, o botão do caderno de pistas combina com os outros. No celular, o caderno não perde mais o toque logo depois de virar a folha arrastando."]],
  ["0.59",["Os braços, as pernas e o andar de todos os personagens foram corrigidos em todos os movimentos.", "Personalização mais simples: roupas redesenhadas, acessórios que combinam com elas e um cachecol que faz parte da roupa. Quem já joga continua com a aparência mais parecida.", "O visual das cenas, telas e fases foi revisado: nada mais aparece cortado ou solto, e fichas e enfeites não ficam na frente de outros itens.", "No celular, as escolhas não cobrem mais os personagens. No fim dos chefões, os avisos esperam a cena acabar."]],
  ["0.58",["Todos os personagens redesenhados em pixel, de Sael aos chefões, combinando com o cenário.", "Novas animações de combate, inclusive o fantasma, que agora ataca com o próprio corpo de pó.", "Nas finalizações, o sangue só se espalha depois que o corpo fica parado no chão.", "O boneco de treino da Odete foi refeito: ele reage a cada golpe, pode ser finalizado e volta quando você puxa a corda.", "Pausa mais curta: cinco opções à vista e o resto agrupado. No celular, os botões ficaram maiores.", "O caderno de pistas virou um caderno de verdade: duas páginas, folhas que viram e marcadores para ir direto ao assunto.", "A cena em que a Raiz fala foi repintada, e agora ela tem rosto.", "O jogo ficou mais leve no celular."]],
@@ -8470,6 +8472,8 @@ Object.assign(I18N,{"Cada chefão tem agora a sua cena de fim: Sael derruba a ca
 /* novidades da 0.56 em inglês */
 Object.assign(I18N,{"As falas durante a fase agora aparecem como legenda de filme, embaixo da tela e com o nome de quem fala, e somem bem mais rápido. As falas curtas de Sael também ficaram mais claras.": "Lines spoken during a level now show as film-style subtitles at the bottom of the screen, with the speaker's name, and clear much sooner. Sael's short lines are clearer too.", "Lúmen e orelhas agora aparecem na tela, ao lado das fichas, e o jogo explica para que serve cada um.": "Lumen and ears now show on screen next to your tokens, and the game explains what each one is for.", "Sael agora usa as mãos: puxa alavancas, empurra caixas, gira válvulas e aperta painéis. A arma vai na mão, e nas costas quando ele precisa das duas.": "Sael now uses his hands: he pulls levers, pushes crates, turns valves and presses panels. The weapon stays in his hand, and goes on his back when he needs both.", "As sombras da Cisterna agora podem ser finalizadas, e cada uma se desfaz do seu jeito na água.": "The Cistern's shadows can now be finished, and each one comes apart in the water in its own way.", "Cada escolha no Mercado da Escada agora é uma cena animada, e Ione percebe quando você está com o cartão de ponto dela.": "Every choice at the Stair Market now plays out as an animated scene, and Ione notices when you're carrying her time card.", "A Odete agora tem a própria banca no mercado, em todas as visitas, e a loja da Mira ganhou visual novo.": "Odete now has her own stall at the market on every visit, and Mira's shop has a new look.", "O caderno de Sael agora parece um caderno de verdade: anotações à mão, setas e rabiscos.": "Sael's notebook now looks like a real one, with handwritten notes, arrows and doodles.", "Armadilhas, painéis dos puzzles, postes, alavancas, caixas e enfeites foram redesenhados com o material de cada camada. As armadilhas avisam melhor quando vão ligar.": "Traps, puzzle panels, lampposts, levers, crates and decorations were redrawn in the materials of each layer. Traps now warn you more clearly before they switch on.", "Várias cenas ganharam cenários e objetos novos, como a oficina da Ione e a sala de descanso, e os cartazes de procurado agora ficam nas paredes dos prédios.": "Several story scenes have new sets and objects, such as Ione's workshop and the break room, and wanted posters now sit on building walls."});
 
+/* novidades da 0.61 em inglês */
+Object.assign(I18N,{"Cabeça dos personagens um pouco menor.": "Characters have slightly smaller heads.", "Ninguém muda mais de tamanho nas conversas nem no fim dos chefões.": "No one changes size during conversations or boss endings anymore.", "Armas e objetos na mão redesenhados.": "Weapons and held objects redrawn.", "Capa e ícone atualizados com o desenho novo do Sael.": "Cover art and icon updated with Sael's new look.", "Toda partida agora tem folhas-trampolim nos Jardins.": "The Gardens now have springy leaves in every playthrough."});
 /* novidades da 0.60 em inglês */
 Object.assign(I18N,{"O arco e o escudo agora são vendidos na loja da Mira. Você leva um dos dois, além da arma de mão, e pode trocar na pausa. Quem já jogava continua com o que tinha.": "The bow and the shield are now sold at Mira's shop. You carry one of them besides your hand weapon, and can switch in the pause menu. Saved games keep what they had.",
 "Cachecol redesenhado, que assenta na roupa e passa por baixo da barba e do cabelo, e rostos com o queixo mais marcado.": "Redrawn scarf that sits on the clothes and goes under beards and hair, and faces with a more defined chin.",
@@ -9479,10 +9483,21 @@ drawScene=(f=>function(){const r=f.apply(this,arguments),K=SC&&SC.fimB;if(K&&K.c
 /* ---------- 0.51: folhas-trampolim dos Jardins ----------
    Antes a folha jogava o Sael para cima toda vez que ele encostava nela, sem parar. Agora ela é chão firme:
    andar e pousar não fazem nada, e o pulo dado em cima dela sai mais alto. Continua amaciando a queda (09zzs). */
-const FOLHA={pulo:-7.4};
+const FOLHA={pulo:-7.4,min:4};// min: quantas folhas a camada tenta ter; a mais apertada fica com duas ou três
 /* nada de folha em cima de poste, baú ou pessoa, nem duas coladas */
 function arrumaFolhas(){if(!lv.bounce||lv.folhasOk)return;lv.folhasOk=1;const O=[...(lv.cps||[]),lv.stall,lv.log].filter(Boolean).map(q=>[q.x,q.y]).concat([...(lv.npcs||[]),lv.chest].filter(Boolean).map(q=>[Math.round(q.x/T),Math.round(q.y/T)])),fica=[];
- for(const b of lv.bounce){if(O.some(([x,y])=>Math.abs(x-b.x)<2&&b.y-y>=0&&b.y-y<3)||fica.some(q=>q.y===b.y&&Math.abs(q.x-b.x)<4))delete lv.bounceAt[b.x+','+b.y];else fica.push(b)}lv.bounce=fica}
+ for(const b of lv.bounce){if(O.some(([x,y])=>Math.abs(x-b.x)<2&&b.y-y>=0&&b.y-y<3)||fica.some(q=>q.y===b.y&&Math.abs(q.x-b.x)<4))delete lv.bounceAt[b.x+','+b.y];else fica.push(b)}lv.bounce=fica;completaFolhas()}
+/* o sorteio dá poucas folhas em algumas partidas, e a limpeza acima e a dos andares de história ainda tiram parte delas.
+   Se sobrar menos que o mínimo, nascem outras onde houver piso firme e livre, cada uma no trecho da subida mais longe das que já existem.
+   A escolha depende só da semente da camada, então recomeçar não muda o critério. */
+function completaFolhas(){if(!lv.pat||lv.bounce.length>=FOLHA.min)return;const M=(x,y)=>(lv.map[y]||[])[x]||'#',sd=lv.L.seed||0,R=pats47().filter(Boolean),andar=new Set(lv.wpRows||[]),foes=lv.foes;
+ lv.foes=[];const O=[...ocupados55(),...(lv.tokens||[]).map(q=>[q.x,q.x,q.y+1])];lv.foes=foes;// inimigo anda por cima da folha como por qualquer piso
+ const perto=(q,c)=>q[2]===c.y&&q[0]<=c.x+1&&q[1]>=c.x-1,noChao=c=>(lv.life||[]).filter(o=>!o.hang&&perto(enfeite55(o),c)),C=[];
+ for(let y=4;y<lv.pat.ky-1;y++){if(andar.has(y)||R.some(p=>y>=p.ky-1&&y<=p.ly))continue;for(let x=1;x<LW-1;x++){const c={x,y,o:hash(x+sd%977,y)/4294967296};if(M(x,y)==='='&&[1,2,3].every(d=>M(x,y-d)==='.')&&!O.some(q=>perto(q,c))){c.e=noChao(c).length?20:0;C.push(c)}}}
+ // longe das outras; de preferência onde não há enfeite, e se houver o enfeite sai
+ const vale=c=>Math.min(40,...lv.bounce.map(b=>Math.abs(b.y-c.y)))+c.o*4-c.e;
+ while(lv.bounce.length<FOLHA.min&&C.length){C.sort((a,b)=>vale(b)-vale(a));const {x,y}=C.shift();if(lv.bounce.some(b=>Math.abs(b.y-y)<2&&Math.abs(b.x-x)<4))continue;
+  const b={x,y,sq:0},sai=noChao(b);if(sai.length)lv.life=lv.life.filter(o=>!sai.includes(o));lv.bounce.push(b);lv.bounceAt[x+','+y]=b}}
 function folhaSob(){if(!lv||!lv.bounceAt||!P||P.climb)return null;const y=Math.floor((P.y+P.h)/T);return lv.bounceAt[Math.floor(P.x/T)+','+y]||lv.bounceAt[Math.floor((P.x+P.w-1)/T)+','+y]||null}
 updPlayer=(f=>function(){if(!lv||!lv.bounce)return f();arrumaFolhas();for(const b of lv.bounce)if(b.sq>0)b.sq--;
  const antes=P.onGround?folhaSob():null,ar=!P.onGround;f();
@@ -10413,7 +10428,8 @@ Object.assign(I18N,{
 "Você me deixa cair toda hora. E me manda pular de novo.": "You let me fall all the time. And then you make me jump again.",
 "Ele dizia que só puxava a alavanca. Eu não tenho nem essa desculpa.": "He said he only pulled the lever. I don't even have that excuse.",
 "A tranca do alçapão só range quando ninguém olha pra ela. Que lugar esquisito.": "The trapdoor lock only creaks when nobody is looking. What a strange place.",
-"Ajudei o Pip a fugir. Tomara que ele esteja bem.": "I helped Pip escape. I hope he's okay."});
+"Ajudei o Pip a fugir. Tomara que ele esteja bem.": "I helped Pip escape. I hope he's okay.",
+"Tomara que ele esteja bem.": "I hope he's okay."});
 /* ---------- a loja da Mira ----------
    Odete tem a banca dela, ao lado, em todas as visitas. O menu é o balcão da Mira visto de perto, embaixo da cena,
    com a mercadoria desenhada em nichos da própria madeira. Preços e regras ficam no 089. */
@@ -13714,7 +13730,7 @@ const PIXC=(()=>{const {mix,num,tons}=PIX;
  const corCab=(V,o)=>{const c=tons(V.cabelo),p=tons(V.touca||'#3a9ab0');return{g:mix(V.cabelo,'#150a2c',.7),h:c[1],H:c[2],l:mix(c[2],c[3],.55),q:mix(V.pele,V.cabelo,.55),y:'#e0b040',Y:'#8a5a20',P:p[2],p:p[1],a:p[0],b:p[1],c:mix(p[1],p[2],.6),d:p[2],e:p[3],k:PIX.TINTA,...o}};
  /* com o capuz na cabeça só cabe o que vai no rosto: chifre, orelha, chapéu, fone, flor, brinco e coroa ficam por baixo dele */
  const DENTRO=/^(Óculos|Máscara|Tapa|Viseira|Monóculo|Cicatriz)/;
- const itens=(T,x,y,V,G)=>{const a=V.acc;if(V.capuz&&!DENTRO.test(a))return;const P=(L,l,c)=>T.mapa(L,x-9,y+l,c,G),F=T.S>1&&!G&&!T.gira;if(!a||a==='Nenhum')return;
+ const itens=(T,x,y,V,G)=>{const a=V.acc;if(V.capuz&&!DENTRO.test(a))return;const jeito=/^Brinco/.test(a)?'brinco':/^Fone/.test(a)?'fone':/^(Flor|Tiara|Coroa|Óculos de)/.test(a)?'peca':0,P=(L,l,c)=>{const [q,g,x0]=menor([l,L],-9,jeito);T.mapa(g,x+x0,y+q,c,G)},F=T.S>1&&!G&&!T.gira;if(!a||a==='Nenhum')return;
   if(a==='Óculos de proteção')P(['...ddDDDDDDDDDDD..','.......DooDDooD...','.......DOoDDOoD...','.......DDDDDDDD...'],-11,{d:'#4a4460',D:'#8a84a0',o:'#ff9c2c',O:'#ffe08a'});
   else if(a==='Óculos redondos'){if(F){const X=Math.round((x+T.ox)*2),Y=Math.round((y+T.oy)*2);for(const cx of [1.2,9.6])for(let t=0;t<40;t++)T.pf(Math.round(X+cx+4*Math.cos(t*.157)),Math.round(Y-7+4*Math.sin(t*.157)),num('#8a4a24'));T.pf(X+5,Y-7,num('#8a4a24'));for(let i=-10;i<-2;i++)T.pf(X+i,Y-8,num('#6a3418'))}else P(['.....oooo.ooo.o...','........o...oo..o.','........o...oo..o.','.........ooo..oo..'].map((l,i)=>i===0?'......ooooooooooo.':i===3?'.........oo..oo...':'........o..oo..o..'),-5,{o:'#8a4a24'})}
   else if(a==='Máscara de filtro')P(['.......DDDDDDDDD..','.......dDDDDDgDD..','........dDDDGggD..','.........dDDDgD...'],-2,{d:'#4a4662',D:'#8a86a2',g:'#5a5674',G:'#c8c4dc'});
@@ -13732,15 +13748,32 @@ const PIXC=(()=>{const {mix,num,tons}=PIX;
  const CACHOS=[-9,['.hhHHHhHHhHHhHHhHH','hHHhHHHhhHhhHhhHhh','hHlHHhHh.h..h..h.h','hhHHhHHh..........','hHHhHHhh..........','ghHHhHh...........','.ghhHhh...........','..gghh............']];
  /* o rosto conforme o queixo da pessoa */
  const pele=V=>{let sk=PELE;if(V.queixo==='quadrado')sk=[PELE[0],PELE[1].map((l,i)=>i===12?'......sSSSSSSSS...':i===13?'......ssSSSSSSL...':i===14?'.......ssssssss...':l)];else if(V.queixo==='fino')sk=[PELE[0],PELE[1].map((l,i)=>i===11?'......sSSSSSSS....':i===12?'.......sSSSSSS....':i===13?'........sSSSL.....':i===14?'.........sss......':l)];else if(V.fem)sk=[PELE[0],PELE[1].map((l,i)=>i===12?'......ssSSSSSS....':i===13?'........sSSSL.....':i===14?'........ssss......':l)];return sk};
+ /* ---- tamanho da cabeça ----
+    Os desenhos acima têm a cabeça alta. Para ela ficar menor sem borrar, saem linhas e colunas inteiras do miolo, onde o contorno é reto, e o resto encosta.
+    Assim a curva da nuca e do alto continua a mesma, e olhos, boca, queixo e barba não mudam de tamanho. L e C contam a partir do queixo e do meio da cabeça.
+    KL e KC são as linhas e colunas do capuz, contadas no próprio desenho dele. jeito: 0 tira do miolo; 'fundo' (cabelo atrás), 'fone', 'brinco' e 'peca' (enfeite inteiro)
+    mudam de lugar; 'chapeu' perde altura na copa; 'capuz' e 'par' (chifres e orelhas) têm regra própria */
+ const NIVEL=[{L:[],C:[],dx:0},{L:[-10,-9],C:[-3,-2],KL:[4,5],KC:[4,5],dx:-1},{L:[-11,-10,-9],C:[-4,-3,-2],KL:[4,5,6],KC:[4,5,8],dx:-1}],API={nivel:1};
+ function menor(m,x0,jeito,corta){const N=NIVEL[API.nivel],n=N.C.length;if(!n)return[m[0],m[1],x0];let [y0,G]=m;const y=y0,sobe=N.L.filter(l=>l>=y).length,linhas=f=>{G=G.filter((l,j)=>!f(j))},
+   colunas=C=>{G=G.map(l=>[...l].filter((c,i)=>!C.includes(i)).join(''))};
+  if(jeito==='par'){G=G.map(l=>{const a='.'.repeat(n)+l.slice(0,8),b=l.slice(8);return a.slice(0,8)+[...b].map((c,i)=>c==='.'&&a[8+i]?a[8+i]:c).join('')});return[y0+sobe,G,x0]}
+  if(jeito==='brinco')return[y0,G,x0+1];
+  if(jeito==='peca')return[y0+sobe,G,x0+n];
+  if(jeito==='fundo'){linhas(j=>N.L.includes(y+j));const k=-x0;G=G.map(l=>{const a='.'.repeat(n)+l.slice(0,k);return[...l.padEnd(k+n,'.')].map((c,i)=>i<k||c==='.'?a[i]||'.':c).join('')});return[y0+sobe,G,x0]}
+  if(jeito==='fone'){linhas(j=>N.L.includes(y+j));G=G.map((l,j)=>j?l:l.slice(0,11).padEnd(l.length,'.'));return[y0+sobe,G,x0+1]}
+  if(jeito==='capuz'){linhas(j=>N.KL.includes(j));colunas(N.KC);return[y0+N.KL.length,G,x0+N.KC.length]}
+  if(jeito==='chapeu'&&corta===-9){const c=G.findIndex(l=>/^\.\.\.bcd/.test(l)&&G.length>12),k=c>0?c+2:2,H=G.length===8?1:2;linhas(j=>j>=k&&j<k+H);y0+=H+N.L.filter(l=>l>=corta).length}
+  else{linhas(j=>N.L.includes(y+j));y0+=sobe}
+  colunas(N.C.map(c=>c-x0));return[y0,G,x0+n]}
  /* desenha a cabeça inteira. parte: 't' atrás do tronco, 'f' na frente, 'b' por cima do cachecol */
- function cabeca(T,x,y,V,Z,parte){const G=Z.gira,M=(m,c,dx)=>m&&T.mapa(m[1],x+(dx==null?-9:dx),y+m[0],c,G),C=corCab(V),ca=CAB[V.pent?'q_'+V.pent:V.hair]||{},capuz=V.capuz,ch=!capuz&&(CHA[V.cg]||CHA[V.acc]);
-  if(parte==='t'){if(!capuz&&ca.t&&!(ch&&/Black/.test(V.hair))&&!(V.hair==='Coque'&&V.acc==='Lenço na cabeça'))M(ch&&/^(Coque|Rabo)/.test(V.hair)?[-9,ca.t[1]]:ca.t,C,ca.x);return}
+ function cabeca(T,x,y,V,Z,parte){x+=NIVEL[API.nivel].dx;const G=Z.gira,M=(m,c,dx,jeito,corta)=>{if(!m)return;const [l,g,x0]=menor(m,dx==null?-9:dx,jeito,corta);if(g.length)T.mapa(g,x+x0,y+l,c,G)},C=corCab(V),ca=CAB[V.pent?'q_'+V.pent:V.hair]||{},capuz=V.capuz,ch=!capuz&&(CHA[V.cg]||CHA[V.acc]);
+  if(parte==='t'){if(!capuz&&ca.t&&!(ch&&/Black/.test(V.hair))&&!(V.hair==='Coque'&&V.acc==='Lenço na cabeça'))M(ch&&/^(Coque|Rabo)/.test(V.hair)?[-9,ca.t[1]]:ca.t,C,ca.x,'fundo');return}
   /* 'b': o que cai por cima do cachecol, isto é, o queixo, a barba e as mechas do cabelo abaixo do queixo */
-  if(parte==='b'){const p=tons(V.pele),q={s:p[1],S:p[2],L:mix(p[2],p[3],.75)};T.mapa((capuz?CAPUZ:pele(V))[1],x-9,y+(capuz?CAPUZ:pele(V))[0],q,G,y);const B=(m,l,dx)=>m&&T.mapa(m[1],x+(dx==null?-9:dx),y+m[0],C,G,y+l);if(!capuz&&!(ch&&/Black/.test(V.hair)))B(ca.f,-2,ca.x);if(V.beard)B(BAR[V.beard],0);return}
+  if(parte==='b'){const p=tons(V.pele),q={s:p[1],S:p[2],L:mix(p[2],p[3],.75)};const B=(m,l,dx,jeito,c)=>{if(!m)return;const [a,g,x0]=menor(m,dx==null?-9:dx,jeito);T.mapa(g,x+x0,y+a,c||C,G,y+l)};B(capuz?CAPUZ:pele(V),0,null,capuz?'capuz':0,q);if(!capuz&&!(ch&&/Black/.test(V.hair)))B(ca.f,-2,ca.x);if(V.beard)B(BAR[V.beard],0);return}
   const p=tons(V.pele),SK={s:p[1],S:p[2],L:mix(p[2],p[3],.75),k:PIX.TINTA};
-  if(capuz){const c=tons(V.pano_),k=V.careca?{...C,h:p[2],H:p[2],l:p[3],g:p[0]}:C,m={...k,...SK,a:c[0],b:c[1],c:c[2],d:c[3],e:c[4]};M(CAPUZ,m);if(V.ev===6)M([-13,['......nnnnnn......','....n.......nn....','..............n...','...............n..']],{n:'#8ffff0'});if(V.ev===0)M([-12,['.....tt...........','.....tt...........']],{t:'#a88a5c'});rosto(T,x,y,V,Z);if(V.beard&&BAR[V.beard])M(BAR[V.beard],{...corCab(V)})}
+  if(capuz){const c=tons(V.pano_),k=V.careca?{...C,h:p[2],H:p[2],l:p[3],g:p[0]}:C,m={...k,...SK,a:c[0],b:c[1],c:c[2],d:c[3],e:c[4]};M(CAPUZ,m,null,'capuz');if(V.ev===6)M([-13,['......nnnnnn......','....n.......nn....','..............n...','...............n..']],{n:'#8ffff0'});if(V.ev===0)M([-12,['.....tt...........','.....tt...........']],{t:'#a88a5c'},null,'peca');rosto(T,x,y,V,Z);if(V.beard&&BAR[V.beard])M(BAR[V.beard],{...corCab(V)})}
   else{const sk=pele(V);
-   if(V.orelhas&&!ch)M([-19,['...S........S.....','...SS......SS.....','..sSpS....sSpS....','..sSppS...sSppS...','..sSSSS...sSSSS...','...SSS.....SSS....']],{...SK,p:'#d98a90'});M(sk,SK);
+   if(V.orelhas&&!ch)M([-19,['...S........S.....','...SS......SS.....','..sSpS....sSpS....','..sSppS...sSppS...','..sSSSS...sSSSS...','...SSS.....SSS....']],{...SK,p:'#d98a90'},null,'par');M(sk,SK);
    if(V.robo)M([-9,['.......j..........','.......j..........','......cj..........','.....cCcj.........','.....cCcj.........','......c.j.........','........j.........','.........j.j......','...........j......']],{j:p[1],c:p[0],C:V.olho});
    if(V.marca==='sardas')M([-2,['.......r.r..r.r...']],{r:mix(V.pele,'#8a3a20',.5)});else if(V.marca==='vitiligo')M([-9,['........vvv.......','........vvv.......','..................','..................','..................','..................','..................','............vvv...','...........vvv....']],{v:mix(V.pele,'#ffe6d0',.62)});else if(V.marca==='queimadura')M([-8,['.......vv.........','.......vv.........','.......v..........','.......v..........','.......vv.........','.......vv.........','.......vvv........']],{v:mix(V.pele,'#c8506a',.45)});
    rosto(T,x,y,V,Z);if(V.marca==='pinta')M([-1,['.........k........']],{k:PIX.TINTA});if(V.marca==='pintura')M([-2,['........ww....w...']],{w:tons(V.touca||'#3a9ab0')[3]});if(V.corte)M([-3,['.........r........','........r.........']],{r:mix(V.pele,'#c0304a',.6)});
@@ -13748,10 +13781,10 @@ const PIXC=(()=>{const {mix,num,tons}=PIX;
    if(V.beard&&BAR[V.beard]){const b=BAR[V.beard];M(Z.bo?[b[0],b[1].map((l,j)=>b[0]+j===-1||b[0]+j===0?l.slice(0,11)+'..'+l.slice(13):l)]:b,C)}
    let f=ca.f;if(ch&&/Black/.test(V.hair))M(CACHOS,C);else if(f&&ch){const n=ch.corta-f[0];if(n>0)f=[ch.corta,f[1].slice(n)]}
    if(f&&!(ch&&/Black/.test(V.hair)))M(f,C,ca.x);
-   if(V.chifres&&!ch)M([-21,['..y............y..','..yy..........yy..','...yY........Yy...','...yYY......YYy...','....yYY....YYy....','.....YY....YY.....']],{y:'#f0dca8',Y:'#b08a58'});
-   if(ch){const c=tons(V.cg?V.quepe||'#4a6ad0':ch.cor),r=tons(V.gc||'#e2ac48');M(ch.m,{a:V.cg==='elmo'?c[0]:'#2a2038',b:c[1],c:mix(c[1],c[2],.6),d:c[2],e:c[3],y:'#ffd45e',Y:'#b88428',r:r[2],R:r[1],...(ch.x||{})})}}
+   if(V.chifres&&!ch)M([-21,['..y............y..','..yy..........yy..','...yY........Yy...','...yYY......YYy...','....yYY....YYy....','.....YY....YY.....']],{y:'#f0dca8',Y:'#b08a58'},null,'par');
+   if(ch){const c=tons(V.cg?V.quepe||'#4a6ad0':ch.cor),r=tons(V.gc||'#e2ac48');M(ch.m,{a:V.cg==='elmo'?c[0]:'#2a2038',b:c[1],c:mix(c[1],c[2],.6),d:c[2],e:c[3],y:'#ffd45e',Y:'#b88428',r:r[2],R:r[1],...(ch.x||{})},null,'chapeu',ch.corta)}}
   if(!CHA[V.acc])itens(T,x,y,V,G);if(V.ferida)M([-8,['...........r......','..........rrr.....','..........rr......','...........r......','...........r......']],{r:'#8e1526'})}
- return{cabeca,CAB,BAR,CHA}})();
+ return Object.assign(API,{cabeca,CAB,BAR,CHA})})();
 /* ---------- corpo em pixel ----------
    quadro(V,Z,S): V = quem é (cores, roupa, medidas), Z = a pose. Só dados simples, sem nada do jogo: pode rodar fora da página.
    Z: q quadril, o ombros, c deslocamento da cabeça, pes [trás,frente] = [x,y,giro], joe joelhos prontos, m mãos [trás,frente], barra [atrás,frente,altura],
@@ -13762,14 +13795,17 @@ const PIXB=(()=>{const {Tela,ramp,tons,mix,junta,num,TINTA}=PIX,Q0=-11.6,O0=-21.
  const LONGA=/^(capa|chu|sob|tun|man|cas)$/,MEDIA=/^(tra|ave|pon)$/;
  /* ---- objetos na mão ---- m = mão, a = ângulo */
  const OBJ={
-  cano(T,m,a){const p=(x,y)=>no(m,a,x,y);T.cap('#8d9ab8',p(-3.2,0),p(12.5,0),1.05,1.05);T.cap('#a8542c',p(8,0),p(9,0),1.1,1.1,{borda:0});T.cap('#8d9ab8',p(12.2,-.3),p(12.6,3.2),1.7,1.5);T.cap('#c4cfe6',p(12.4,3.6),p(12.6,4),1.9,1.9,{borda:0});T.cap('#1f9d92',p(-2.8,0),p(1.6,0),1.15,1.15,{borda:0})},
-  espada(T,m,a){const p=(x,y)=>no(m,a,x,y);T.cap('#6a4030',p(-3,0),p(1,0),.95,.95);T.oval('#e0b040',...p(-3.6,0),1.1,1.1);T.poli('#c4d2ea',[p(1.6,-1.3),p(13,-1.1),p(16.4,.3),p(13,1.3),p(1.6,1.3)],(x,y)=>{const v=-(x-m[0])*S(a)+(y-m[1])*Cc(a);return v<-.2?4:v<.5?3:1});T.cap('#e0b040',p(1.6,-2.4),p(1.6,2.4),.85,.85)},
-  lanca(T,m,a){const p=(x,y)=>no(m,a,x,y);T.cap('#8a5a34',p(-10,0),p(13,0),.85,.85);T.cap('#c9403a',p(11.6,0),p(13,0),1.35,1.35,{borda:0});T.poli('#c4d2ea',[p(13,-1.7),p(15.4,-1.9),p(20,0),p(15.4,1.9),p(13,1.7)],(x,y)=>(-(x-m[0])*S(a)+(y-m[1])*Cc(a))<0?4:2)},
-  porrete(T,m,a){const p=(x,y)=>no(m,a,x,y);T.cap('#8a5230',p(-2,0),p(1.5,0),1,1);T.cap('#5a5278',p(2,0),p(10,0),1.25,1.5);T.cap('#d29a36',p(1.9,0),p(2.3,0),1.6,1.6,{borda:0});T.cap('#a9b6cf',p(9.4,0),p(10.4,0),1.55,1.5,{borda:0})},
+  /* cano de ferro com cotovelo e rosca na ponta, remendo de ferrugem e fita no cabo */
+  cano(T,m,a){const p=(x,y)=>no(m,a,x,y),F='#7686ac';T.cap(F,p(-3.4,0),p(12,0),1.2,1.2);T.cap(F,p(12,0),p(12.4,3.2),1.35,1.2);T.cap('#566488',p(11.2,4),p(13.8,4),.95,.95);T.risco('#c4d2ee',[p(2.4,-.5),p(11.4,-.5)],.42);T.cap('#b0582c',p(7.6,0),p(8.8,0),1.45,1.45,{borda:0});T.cap('#1f9d92',p(-3,0),p(1.6,0),1.35,1.35,{borda:0});T.risco('#0f5e60',[p(-1.9,-1),p(-1.3,1)],.35)},
+  /* lâmina com fio claro, sulco escuro no meio e ponta fina */
+  espada(T,m,a){const p=(x,y)=>no(m,a,x,y);T.cap('#7a3a30',p(-3,0),p(1,0),1.05,1.05);T.oval('#e0b040',...p(-3.9,0),1.25,1.25);T.poli('#9fb0d2',[p(2,-1.75),p(13.4,-1.55),p(17.4,0),p(13.4,1.55),p(2,1.75)],(x,y)=>{const v=-(x-m[0])*S(a)+(y-m[1])*Cc(a);return v<-.45?4:v<.5?1:3});T.cap('#e0b040',p(1.7,-2.9),p(1.7,2.9),.95,.95)},
+  lanca(T,m,a){const p=(x,y)=>no(m,a,x,y);T.cap('#8a5a34',p(-10,0),p(13,0),.95,.95);T.poli('#c9403a',[p(12.6,.6),p(9.4,1.2),p(8,3.4),p(10.6,2.8),p(12.8,1.8)],2);T.poli('#9fb0d2',[p(12.6,-1.2),p(14.8,-2.5),p(21,0),p(14.8,2.5),p(12.6,1.2)],(x,y)=>-(x-m[0])*S(a)+(y-m[1])*Cc(a)<.2?4:2);T.cap('#e0b040',p(12.1,-.9),p(12.1,.9),.7,.7)},
+  porrete(T,m,a){const p=(x,y)=>no(m,a,x,y);T.cap('#8a5230',p(-2.6,0),p(1.5,0),1.1,1.1);T.cap('#5a5278',p(2,0),p(10.4,0),1.35,1.75);T.cap('#d29a36',p(1.9,0),p(2.3,0),1.8,1.8,{borda:0});T.cap('#a9b6cf',p(9.4,0),p(10.4,0),1.55,1.5,{borda:0})},
   arco(T,m,a,o={}){const p=(x,y)=>no(m,a,x,y),k=o.p||0,P=[[-1.6-k*1.6,-11.2+k*1],[1.4,-7.4],[1.9,-3],[1,0],[1.9,3],[1.4,7.4],[-1.6-k*1.6,11.2-k*1]].map(q=>p(...q)),f=o.corda;
    T.risco('#f4ead2',f?[P[0],f,P[6]]:[P[0],P[6]],.45,0);if(o.flecha&&f){const d=Math.atan2(m[1]-.8-f[1],m[0]-f[0]),q=x=>[f[0]+Cc(d)*x,f[1]+S(d)*x];T.cap('#c8a878',f,q(14),.5,.5);T.cap('#c4d2ea',q(13.6),q(15.6),1.1,.4);T.cap('#c9403a',q(.4),q(2),.95,.7,{borda:0})}
    for(let i=1;i<7;i++)T.cap(i===3||i===4?'#6a3a28':'#a8683a',P[i-1],P[i],i<2||i>5?.8:1.1,i<2||i>5?1:1.1,{borda:i<2});T.cap('#e0b040',P[2],P[2],1.25,1.25,{borda:0});T.cap('#e0b040',P[4],P[4],1.25,1.25,{borda:0})},
-  ak(T,m,a){const p=(x,y)=>no(m,a,x,y);T.poli('#8a4e2a',[p(-7.4,-1.6),p(-1.6,-1.9),p(-1.6,.4),p(-3.4,.7),p(-7.4,2)],(x,y)=>(-(x-m[0])*S(a)+(y-m[1])*Cc(a))<-.6?3:2);T.cap('#8a4e2a',p(-.4,.2),p(-1.2,2.8),.95,.9);T.poli('#4a5168',[p(2.2,.4),p(4.6,.4),p(6.2,4),p(5,5),p(3.4,4.4)],2);T.poli('#5a6480',[p(-2,-2.4),p(6,-2.6),p(6,.8),p(-2,.8)],(x,y)=>(-(x-m[0])*S(a)+(y-m[1])*Cc(a))<-1.6?4:2);T.cap('#5a6480',p(6,-1.2),p(14.4,-1.2),.75,.75);T.cap('#a8642f',p(6,-1),p(9.6,-1),1.3,1.1);T.cap('#5a6480',p(13,-1.4),p(13,-2.8),.6,.6);if(0)T.px(0,0,'#fff')},
+  /* fuzil: coronha e guarda-mão de madeira, carregador curvo e massa de mira */
+  ak(T,m,a){const p=(x,y)=>no(m,a,x,y),v=(x,y)=>-(x-m[0])*S(a)+(y-m[1])*Cc(a),A='#66728f',W='#b0642e';T.poli('#48526c',[p(2,.4),p(4.9,.4),p(5.6,3),p(7.4,5.4),p(5.2,6.6),p(3,4)],2);T.cap(W,p(-.6,.4),p(-1.5,3.4),1.15,1.1);T.cap(A,p(6,-1.3),p(15.4,-1.3),.8,.8);T.cap(A,p(11.8,-1.6),p(11.8,-2.6),.55,.55);T.poli(W,[p(-8.6,-1.9),p(-1.8,-2.4),p(-1.8,.5),p(-4,1),p(-8.6,3)],(x,y)=>v(x,y)<-.9?3:v(x,y)>1.4?1:2);T.poli(A,[p(-2.2,-2.9),p(6,-3),p(6,1),p(-2.2,1)],(x,y)=>v(x,y)<-1.9?4:v(x,y)>.2?1:2);T.cap(W,p(6.6,-1),p(10.2,-1.1),1.6,1.35)},
   /* escudo de sucata: miolo no antebraço e chapas que abrem para cima e para baixo. o.ab de 0 a 4; o.q = clarão do golpe segurado */
   escudo(T,m,a,o={}){const k=(o.ab==null?4:o.ab)/4,q=o.q,x=m[0]+1.2,y=m[1],st=q?'#e8fff8':'#8492b0',tq=q?'#ffffff':'#1f9d92',h=5+k*5.4;
    if(k>.1)for(const s of [-1,1]){T.poli(st,[[x-1.4,y+s*3],[x+2.4,y+s*3],[x+1.8,y+s*(h-1.4)],[x+.4,y+s*h],[x-1.6,y+s*(h-1)]],(X)=>(X<x-.4?1:X>x+1?3:2)+(s<0?0:-1),1);T.cap('#a8603a',[x-1,y+s*(h-2)],[x+1.4,y+s*(h-2.2)],.6,.6,{borda:0})}
@@ -13845,15 +13881,15 @@ const PIXB=(()=>{const {Tela,ramp,tons,mix,junta,num,TINTA}=PIX,Q0=-11.6,O0=-21.
   if(V.mochila)mochila(T,V,Z);if(!(Z.sem&&Z.sem.cab))PIXC.cabeca(T,HX,HY,V,Z,'t');
   if(Z.corda)T.risco('#c8965a',[Z.corda,Z.m[0]],.75,0);
   if(ob&&A.tras)ob(T,A.p||Z.m[1],A.a,A);
-  if(A&&A.id==='arco'&&A.duas){braco(T,V,0,of,Z.m[0],Z);ob(T,Z.m[0],A.a,{...A,corda:A.p>0||A.puxa?Z.m[1]:0});mao(T,V,Z.m[0],0,1.55)}else if(!(Z.sem&&Z.sem.bt))braco(T,V,0,of,Z.m[0],Z);
+  if(A&&A.id==='arco'&&A.duas){braco(T,V,0,of,Z.m[0],Z);ob(T,Z.m[0],A.a,{...A,corda:A.p>0||A.puxa?Z.m[1]:0});mao(T,V,Z.m[0],0,1.7)}else if(!(Z.sem&&Z.sem.bt))braco(T,V,0,of,Z.m[0],Z);
   if(LE==='escudo'&&!Z.escudo&&!(Z.sem&&Z.sem.bt))OBJ.escudoFechado(T,Z.m[0]);
   const J=Z.joe||[],F=Z.sem||{};if(!F.pf)perna(T,V,0,[qx+1.7*w,qy],Z.pes[0],J[0]);if(!Z.colo&&!F.pt)perna(T,V,1,[qx-1.5*w,qy],Z.pes[1],J[1]);
   const sob=V.out==='pon'&&!A&&!Z.abs&&!Z.livre;if(sob&&!F.bf)braco(T,V,1,on,Z.m[1],Z);
   tronco(T,V,Z);if(Z.manta){const a=[ox-qx,oy-qy],e=(k,l)=>[qx+a[0]*k-l*.86,qy+a[1]*k-l*.5];T.poli('#a87850',[e(1.12,-2.6),e(1.1,2.4),e(.8,5.2),e(.2,5.6),[qx-6.4,qy+4],[qx-2.6,qy+4.4],e(.3,1),e(.7,-2)],(x,y)=>x<qx-3?1:y<oy+1?3:2);T.risco('#7a5236',[e(.95,3),e(.3,3.6),[qx-4.6,qy+3.4]],.4)}if(Z.colo)perna(T,V,1,[qx-1.5*w,qy],Z.pes[1],J[1]);
   if(!F.cab)PIXC.cabeca(T,HX,HY,V,Z,'f');const pesc=()=>{lenco(T,V,Z,Math.max(0,HY-oy));if(V.lenco&&!F.cab)PIXC.cabeca(T,HX,HY,V,Z,'b');if(V.acc==='Colar de ouro')colar(T,V,Z)},la=!sob&&!Z.semBraco&&!F.bf;if(!la)pesc();
   if(ob&&!A.tras&&!A.sobre&&!(A.id==='arco'&&A.duas))ob(T,A.p||Z.m[1],A.a,A);
-  if(A&&A.id==='ak'&&A.duas)mao(T,V,Z.m[0],0,1.5);
-  if(la)braco(T,V,1,on,Z.m[1],Z,1,pesc);if(ob&&A.sobre){ob(T,A.p||Z.m[1],A.a,A);mao(T,V,Z.m[1],1,1.6)}
+  if(A&&A.id==='ak'&&A.duas)mao(T,V,Z.m[0],0,1.7);
+  if(la)braco(T,V,1,on,Z.m[1],Z,1,pesc);if(ob&&A.sobre){ob(T,A.p||Z.m[1],A.a,A);mao(T,V,Z.m[1],1,1.75)}
   if(Z.escudo)OBJ.escudo(T,Z.m[0],0,Z.escudo);if(Z.corda)T.cap('#c8965a',Z.m[0],Z.m[1],.7,.7)}
  function quadro(V,Z,S1=1,cx){Z=ajusta(V,Z);const T=cx?new Tela(S1,...cx):new Tela(S1);pinta(T,V,Z);const r=Z.rastro;return T.fim(r?t=>arco(t,...r):0)}
  /* as poses são escritas para o adulto; quem é mais baixo recebe os mesmos gestos nas próprias medidas */
@@ -13864,8 +13900,8 @@ const PIXB=(()=>{const {Tela,ramp,tons,mix,junta,num,TINTA}=PIX,Q0=-11.6,O0=-21.
  const armaSolta=(id,a)=>id&&{id,a,sobre:1};
  /* f de 0 a 1 em cada ciclo ou gesto; arma = o que está na mão da frente */
  const POSES={
-  para:{n:12,z(f,ar){const s=S(f*TT),b=s>.35?0:s<-.35?1:.5;return{q:[0,Q0],o:[0,O0+b],c:[0,s<-.8?.5:0],pes:[[4,0,0],[-3.5,0,0]],m:[[5.6,-12+b],[-5,-12+b]],barra:[-1.8-.45*(1-s),1.6+.2*(1-s),0],v:.25+.12*s,fase:f,arma:armaSolta(ar,(ar==='porrete'?.95:ar==='lanca'?-1.35:.3)+.05*b)}}},
-  anda:{n:12,A:5.7,ap:.58,z(f,ar){const p=[pe(f+.5,5.7,2.9,.58),pe(f,5.7,2.9,.58)],b=.5+.5*Cc((f-.08)*2*TT),s=Cc(f*TT);return{q:[.2,Q0+b],o:[.8,O0+b],c:[.3,.35*Cc((f-.2)*2*TT)],pes:[[p[0][0]+1.1,p[0][1],p[0][2]],[p[1][0]-.9,p[1][1],p[1][2]]],m:[[3.8+4.2*s,-12+b-Math.abs(s)*.6],[-2.4-4.4*s,-11.8+b-Math.abs(s)*.8]],barra:[-1-1.3*s-.5*S(f*TT*2),.6+1.2*Math.abs(s),-.5*Math.abs(s)],v:1,fase:f,arma:armaSolta(ar,(ar==='porrete'?.8:ar==='lanca'?-1.3:.3)-.24*s)}}},
+  para:{n:12,z(f,ar){const s=S(f*TT),b=s>.35?0:s<-.35?1:.5;return{q:[0,Q0],o:[0,O0+b],c:[0,s<-.8?.5:0],pes:[[4,0,0],[-3.5,0,0]],m:[[5.6,-12+b],[-5,-12+b]],barra:[-1.8-.45*(1-s),1.6+.2*(1-s),0],v:.25+.12*s,fase:f,arma:armaSolta(ar,(ar==='porrete'?.95:ar==='lanca'?-1.72:.3)+.05*b)}}},
+  anda:{n:12,A:5.7,ap:.58,z(f,ar){const p=[pe(f+.5,5.7,2.9,.58),pe(f,5.7,2.9,.58)],b=.5+.5*Cc((f-.08)*2*TT),s=Cc(f*TT);return{q:[.2,Q0+b],o:[.8,O0+b],c:[.3,.35*Cc((f-.2)*2*TT)],pes:[[p[0][0]+1.1,p[0][1],p[0][2]],[p[1][0]-.9,p[1][1],p[1][2]]],m:[[3.8+4.2*s,-12+b-Math.abs(s)*.6],[-2.4-4.4*s,-11.8+b-Math.abs(s)*.8]],barra:[-1-1.3*s-.5*S(f*TT*2),.6+1.2*Math.abs(s),-.5*Math.abs(s)],v:1,fase:f,arma:armaSolta(ar,(ar==='porrete'?.8:ar==='lanca'?-1.72:.3)-.24*s)}}},
   corre:{n:12,A:7.6,ap:.36,z(f,ar){const p=[pe(f+.5,7.6,5,.36),pe(f,7.6,5,.36)],b=Cc((f-.07)*2*TT),s=Cc(f*TT-.3);return{q:[.4,Q0+b],o:[2.6,O0+1+b],c:[1,.4*Cc((f-.2)*2*TT)],pes:[[p[0][0]+.8,p[0][1]+Math.min(0,b),p[0][2]],[p[1][0]-.8,p[1][1]+Math.min(0,b),p[1][2]]],m:[[5+5.4*s,-13.8+b-(s>0?2.6:0)*Math.abs(s)],[-1-6*s,-13.6+b-(s<0?2.8:0)*Math.abs(s)]],barra:[-3.2-1.1*S(f*TT*2),.6+1.6*Math.abs(s),-1.4-.6*S(f*TT*2-1)],v:2.6,fase:f,arma:armaSolta(ar,(ar==='lanca'?-.5:.35)-.4*s)}}},
   golpe:{n:10,z(k,ar='cano'){const i=k*6,L=ar==='lanca',V=L?[[0,-.6,-1.4,0,-3,-16,-.1,3.2,-3.4],[.2,-1.4,-2.4,.6,-7,-16.4,-.06,3,-3.6],[.38,1.4,3,.8,9.6,-16.4,.02,6.4,-5],[.56,1.8,3.8,1.2,11,-16,.04,7,-5.4],[.76,1.2,2.6,.8,5,-15.6,.02,6.4,-5],[1,.3,.6,0,-1,-14.4,-.4,3.8,-3.2]]:[[0,-.6,-1.4,0,-6,-24,-2.5,3.2,-3.4],[.18,-1,-2,.6,-7,-26,-2.75,3,-3.6],[.36,1.2,3,.8,10,-22.5,-.8,5.8,-4.4],[.52,1.8,4,1.6,11,-15.4,.4,6.8,-5],[.72,1.6,3.6,1.6,8,-12.4,.72,6.6,-5],[1,.3,.6,0,-2,-12.4,.45,3.8,-3.2]],[q,ox,oy,mx,my,a,fx,tx]=arr(V,k),at=k>.26&&k<.85,o=[ox,O0+oy],r=!L&&k>.3&&k<.56;
    return{q:[q,Q0+(at?1:0)],o,c:[at?.8:-.3,0],pes:[[fx,k>.2&&k<.36?-1.2:0,k>.28&&k<.38?-.3:0],[tx,0,at?.35:0]],m:[L?no([mx,my],a,5,.2):i<2?[6.6,-17]:[-1+i*.6,-15],[mx,my]],barra:k<.27?[1,-.6,0]:at?[-2.8,1.4,-.8]:[-.8,.4,0],v:at?2:.6,fase:k,arma:{id:ar,a,sobre:L||k>.27,tras:!L&&k<=.27},humor:'raiva',rastro:r?[[ox-1.5,O0+oy+2],k<.43?-2.5:-.9,k<.43?-.7:.5,(ar==='espada'?20:17)+(k<.43?0:1)]:0}}},
@@ -13942,7 +13978,7 @@ const PX=(()=>{const {mix,tons}=PIX,U=U16S,Q0=PIXB.Q0,O0=PIXB.O0,S=Math.sin,TT=M
    if(k==='pula'){z.m[1]=[z.m[1][0]-.6,z.m[1][1]]}
    if(q.porrete)z.arma={id:'porrete',a:q.porrete.a-Math.PI/2,sobre:1,tras:q.porrete.tras};
    if(k==='escala')z.pes=z.pes.map(p=>[p[0],p[1],p[2]*.6]);
-   if(solta&&!abs&&!A.sobe)z.arma={id:solta,a:solta==='lanca'?-1.2:.35,sobre:1};r={id:pose+(solta||''),z}}
+   if(solta&&!abs&&!A.sobe)z.arma={id:solta,a:solta==='lanca'?-1.72:.35,sobre:1};r={id:pose+(solta||''),z}}
   else r=cic('para',(A.br||0)/2.4*.5+.1,solta);
   /* quem leva um objeto continua com o braço erguido ao andar e ao respirar: a mão do objeto é a do próprio corpo */
   if(cfg.hold&&!/^hold/.test(r.id)&&(A.sm||A.w!=null||A.ed!=null||n&&/^(para|anda|trote|corre)$/.test(n[1])))r={id:'hold'+r.id,z:{...r.z,livre:1,m:[r.z.m[0],[6.4,-14.6+r.z.o[1]-O0]]}};
@@ -13953,7 +13989,7 @@ const PX=(()=>{const {mix,tons}=PIX,U=U16S,Q0=PIXB.Q0,O0=PIXB.O0,S=Math.sin,TT=M
  const GR=new Map(),LIM=1500,CB=[CBW,CBH,CBX+10,CBY+28],LARGA=[72,60,34,52];
  function luz(q,rim){const {w,h,d}=q,c=new Uint32Array(d.buffer),n=PIX.num(rim),T=PIX.num(PIX.TINTA),R=[];for(let y=0;y<h;y++)for(let x=0;x<w-1;x++){const i=y*w+x;if(c[i]&&c[i]!==T&&(c[i+1]===T&&(x+2>=w||!c[i+2])))R.push(i)}for(const i of R){const a=c[i];let o=0xff000000;for(const s of [0,8,16])o|=((a>>s&255)+(n>>s&255)>>1)<<s;c[i]=o>>>0}}
  const tela=q=>{const c=document.createElement('canvas');c.width=q.w;c.height=q.h;c.getContext('2d').putImageData(new ImageData(q.d,q.w,q.h),0,0);return c};
- function pinta(cfg,pose,kid,Q,rim,ar,golpe){const V=pessoa(cfg,kid),p=poseZ(pose||'idle',cfg,ar,golpe),hum=cfg.hum&&cfg.hum!=='neutro'?cfg.hum:p.z.humor||V.hum0||'',bo=cfg.bo|0,fe=cfg.fe||pose==='blink'?1:0,k=V.key+'|'+p.id+'|'+hum+bo+fe+Q+(rim||'')+(PIXB.leva||'');let r=GR.get(k);if(r){GR.delete(k);GR.set(k,r);return r}
+ function pinta(cfg,pose,kid,Q,rim,ar,golpe){const V=pessoa(cfg,kid),p=poseZ(pose||'idle',cfg,ar,golpe),hum=cfg.hum&&cfg.hum!=='neutro'?cfg.hum:p.z.humor||V.hum0||'',bo=cfg.bo|0,fe=cfg.fe||pose==='blink'?1:0,k=V.key+'|'+p.id+'|'+hum+bo+fe+Q+'n'+PIXC.nivel+(rim||'')+(PIXB.leva||'');let r=GR.get(k);if(r){GR.delete(k);GR.set(k,r);return r}
   const Z={...p.z,humor:hum,bo:bo||p.z.bo||0,fe:fe||p.z.fe||0},gr=Z.arma||Z.rastro||Z.costas||PIXB.leva,cx=gr?LARGA:CB,ZA=PIXB.ajusta(V,Z),q=PIXB.quadro(V,Z,Q,cx);if(rim)luz(q,rim);r={c:tela(q),z:ZA,cx,S:Q};GR.set(k,r);if(GR.size>LIM)GR.delete(GR.keys().next().value);return r}
  const V25P={mov:1,px:1};
  function boneco(cfg,pose,kid,K=2,rim){const Q=K<2?1:2,r=pinta(cfg,pose,kid,Q,rim),c=document.createElement('canvas'),[W,H,ox,oy]=r.cx;c.width=W*K;c.height=H*K;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(r.c,0,0,W*K,H*K);const z=r.z,m=z.m[/^x(braco|tras|dois)/.test(pose||'')?0:1];
@@ -13973,10 +14009,12 @@ const PX=(()=>{const {mix,tons}=PIX,U=U16S,Q0=PIXB.Q0,O0=PIXB.O0,S=Math.sin,TT=M
  PX.quadro=quadro;
  /* r = {c,cx,S}; (X,Y) = pé, em pontos do canvas g; z = pontos do canvas por ponto do quadro */
  PX.poe=(g,r,X,Y,z,fl)=>{const [W,H,ox,oy]=r.cx,s=g.imageSmoothingEnabled;g.save();g.setTransform(fl?-z:z,0,0,z,X,Y);g.imageSmoothingEnabled=false;g.drawImage(r.c,-ox*r.S,-oy*r.S);if(typeof nit16==='function')nit16(g,r.c,-ox*r.S,-oy*r.S,W*r.S,H*r.S);g.restore();g.imageSmoothingEnabled=s};
- /* e = pontos do canvas por célula, para pessoas, corpos caídos, bichos, máquinas e objetos na mão. Devolve [quadro, ampliação], sempre em pontos inteiros quando dá: três pontos por célula usam o quadro simples; os outros, o detalhado.
-    Antes, com 3 pontos por célula (1080p sem o acabamento 16-bit), o arredondamento levava a pessoa a 4 pontos e, ao esticar no golpe ou no pulo, de volta a 3. */
- const medida=PX.medida=e=>{const n=Math.round(e);if(Math.abs(e-n)<.06*e)e=n;if(e<1.4)return[1,Math.abs(e-1)<.26?1:e];if(e===n&&n===3&&!SC)return[1,3];const v=e/2,r=Math.max(1,Math.round(v));return[2,Math.abs(v-r)<(r<2?.26:.15*r)?r:v]};
- blitChar=(f=>function(g,c,x,y,w,h){if(!VOLOK(c)||!(c.v25&&c.v25.px||c.tint))return f(g,c,x,y,w,h);const T=g.getTransform(),k=w/c.lw,e=Math.hypot(T.a,T.b)*k,[Q,z]=medida(e),ar=PEND&&PEND.s===c?PEND:null,r=quadro(c,Q,g===FX16.g?RIM16:null,ar),px=x+10*k,py=y+28*k,X=T.a*px+T.c*py+T.e,Y=T.b*px+T.d*py+T.f;
+ /* e = pontos do canvas por célula, para pessoas, corpos caídos, bichos, máquinas e objetos na mão. Devolve [quadro, ampliação].
+    O arredondamento para pontos inteiros é feito sobre o tamanho sem o zoom da câmera e na grade de 640x360, e só depois o zoom multiplica. Arredondar
+    o tamanho já com zoom fazia a pessoa crescer aos saltos enquanto a câmera se aproximava, e ficar com um tamanho em cada resolução.
+    PX.cam = zoom da câmera neste quadro */
+ PX.cam=1;const medida=PX.medida=(e,g)=>{g=g||ctx;const k=(g===FX16.g||g.canvas!==cv?1:RESK/2)*PX.cam,b=e/k;if(b<1.4)return[1,(Math.abs(b-1)<.26?1:b)*k];const v=b/2,r=Math.max(1,Math.round(v));return[2,(Math.abs(v-r)<(r<2?.26:.15*r)?r:v)*k]};
+ blitChar=(f=>function(g,c,x,y,w,h){if(!VOLOK(c)||!(c.v25&&c.v25.px||c.tint))return f(g,c,x,y,w,h);const T=g.getTransform(),k=w/c.lw,e=Math.hypot(T.a,T.b)*k,[Q,z]=medida(e,g),ar=PEND&&PEND.s===c?PEND:null,r=quadro(c,Q,g===FX16.g?RIM16:null,ar),px=x+10*k,py=y+28*k,X=T.a*px+T.c*py+T.e,Y=T.b*px+T.d*py+T.f;
   if(Math.abs(T.b)>.12*Math.abs(T.a)){const [W,H,ox,oy]=r.cx,s=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;const a=[r.c,x+(10-ox)*k,y+(28-oy)*k,W*k,H*k];g.drawImage(...a);if(typeof nit16==='function')nit16(g,...a);g.imageSmoothingEnabled=s}
   else PX.poe(g,r,Math.round(X),Math.round(Y),z,T.a*T.d-T.b*T.c<0);
   if(typeof auFrente!=='undefined'&&auFrente&&auFrente.g===g)auSolta()})(blitChar);
@@ -13987,7 +14025,7 @@ const PX=(()=>{const {mix,tons}=PIX,U=U16S,Q0=PIXB.Q0,O0=PIXB.O0,S=Math.sin,TT=M
  /* o corpo não estica nem achata: o peso do pulo, do pouso e do golpe já está pintado nos quadros, e esticar mudaria o tamanho dele */
  drawPlayer=(f=>function(){const b=PS.idle;if(!b||!b.v25||!b.v25.px)return f.apply(this,arguments);const o=[FEEL.sx,FEEL.sy];FEEL.sx=FEEL.sy=1;try{return f.apply(this,arguments)}finally{[FEEL.sx,FEEL.sy]=o}})(drawPlayer);
  /* retrato: o mesmo rosto das cenas, três vezes maior */
- portrait16=function(cfg,age){const kid=age==='child'||cfg.kid16,k=JSON.stringify(cfg)+(kid?'k':'');let c=RETR16.get(k);if(c)return c;const r=PX.pinta(cfg,'idle',kid,2,null),z=r.z,n=128;c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),alto=cfg.cg||/Chap|Coroa|Aur|Boné|Lenço/.test(NM16(ACCS,cfg.acc))||cfg.race===3?2:0;g.imageSmoothingEnabled=false;
+ portrait16=function(cfg,age){const kid=age==='child'||cfg.kid16,k=JSON.stringify(cfg)+(kid?'k':'');let c=RETR16.get(k);if(c)return c;const nv=PIXC.nivel;PIXC.nivel=0;let r;try{r=PX.pinta(cfg,'idle',kid,2,null)}finally{PIXC.nivel=nv}/* o rosto dos retratos fica no tamanho do quadro */const z=r.z,n=128;c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),alto=cfg.cg||/Chap|Coroa|Aur|Boné|Lenço/.test(NM16(ACCS,cfg.acc))||cfg.race===3?2:0;g.imageSmoothingEnabled=false;
   const x=Math.round((r.cx[2]+z.o[0]+1)*2)-21,y=Math.round((r.cx[3]+z.o[1])*2)-31-alto;g.drawImage(r.c,x,y,43,43,0,0,129,129);RETR16.set(k,c);return c};
  RETR16.clear();VIVO16.clear&&VIVO16.clear();CHC16.clear();rebuild16()}
 /* ---------- golpes, escudo e gestos ---------- */
@@ -14030,7 +14068,7 @@ drawAtor=(f=>function(a){const r=f.apply(this,arguments),L=a&&a.leva;if(!L||!SC|
  const s=ator16(a);if(!s||!s.maos||!a.leva)return r;const u=(a.s||2)/2,d=a.flip?-1:1,[hx,hy]=maoDe(s,a.x,(a.gy||138)-sprWH(s)[1]*(a.s||2),a.flip,u),p=PEGA[L.id]||[1.6,-2.4,0];
  ctx.save();if(a.alpha!=null)ctx.globalAlpha=a.alpha;putVec(L.id,hx+d*p[0]*u,hy+p[1]*u,u,p[2],a.flip,null,p[3]||.8);fist16(hx,hy,u,s.cfg.tone,a.flip);ctx.restore();return r})(drawAtor);
 /* onde cada objeto fica em relação ao punho: para a frente, para cima, giro e tamanho */
-const PEGA={cartao:[1.4,-2.4,0,.72],caderno:[1.8,-2,0,.9],lista:[1.4,.6,0,.9],carta:[1.6,-2.2,0,.9],bilhete:[1.4,-2,0,.9],cachecol:[.6,1.6,0,.9]};
+const PEGA={cartao:[1.7,-3.9,0,.86],caderno:[2.1,-3.4,0,.95],lista:[1.6,-2.4,0,.95],carta:[2,-3.7,0,.95],bilhete:[1.7,-3.4,0,1],cachecol:[.6,1.6,0,.9]};
 /* a.vazia: a pessoa largou ou não tem mais o que costuma levar */
 const semCarga=a=>!!(a&&a.vazia);
 sprOf=(f=>function(a){const s=f.apply(this,arguments);return semCarga(a)&&s&&s.cfg&&s.cfg.hold?charSet16({...s.cfg,hold:0},s.kid).idle:s})(sprOf);
@@ -14056,7 +14094,7 @@ const PXO=(()=>{const GR=new Map(),{Tela}=PIX;
   else PX.poe(ctx,r,Math.round(X),Math.round(Y),Math.max(.5,z),neg);return r}
  return{poe,GR}})();
 /* objetos na mão: contorno e tamanho de ponto iguais aos de quem segura */
-putVec=function(id,hx,hy,u,ang,flip,fn,z=1){const f=fn||VEC16[id];if(!f)return;const T=ctx.getTransform(),e=Math.hypot(T.a,T.b)*u,[K,m]=PX.medida(e),c=vecPix(id,K,ang,f,z),n=Math.max(1,K===1&&m===3?3:Math.round(e/K)),X=Math.round(T.a*hx+T.c*hy+T.e),Y=Math.round(T.b*hx+T.d*hy+T.f),neg=(T.a*T.d-T.b*T.c<0)!==!!flip,w=c.width,s=ctx.imageSmoothingEnabled;ctx.save();ctx.setTransform(neg?-n:n,0,0,n,X,Y);ctx.imageSmoothingEnabled=false;ctx.drawImage(c,-w/2,-w/2);if(typeof nit16==='function')nit16(ctx,c,-w/2,-w/2,w,w);ctx.restore();ctx.imageSmoothingEnabled=s};
+putVec=function(id,hx,hy,u,ang,flip,fn,z=1){const f=fn||VEC16[id];if(!f)return;const T=ctx.getTransform(),e=Math.hypot(T.a,T.b)*u,[K,m]=PX.medida(e),c=vecPix(id,K,ang,f,z),n=Math.max(.5,m),X=Math.round(T.a*hx+T.c*hy+T.e),Y=Math.round(T.b*hx+T.d*hy+T.f),neg=(T.a*T.d-T.b*T.c<0)!==!!flip,w=c.width,s=ctx.imageSmoothingEnabled;ctx.save();ctx.setTransform(neg?-n:n,0,0,n,X,Y);ctx.imageSmoothingEnabled=false;ctx.drawImage(c,-w/2,-w/2);if(typeof nit16==='function')nit16(ctx,c,-w/2,-w/2,w,w);ctx.restore();ctx.imageSmoothingEnabled=s};
 fist16=function(hx,hy,u,tone,flip){const c=(TONES[tone]||{}).c||tone,cor=!TONES[tone]||tone===DEFCHAR.tone?'#f0b48c':c;PXO.poe('punho'+cor,hx,hy,flip,T=>{T.cap(cor,[-.5,-.2],[.5,.2],1.6,1.6);T.risco(PIX.tons(cor)[1],[[0,.2],[1.2,.3]],.2)},[8,8,4,4])};
 {const {tons,mix}=PIX,TT=Math.PI*2,S=Math.sin,C=Math.cos,lin=(a,b,k)=>a+(b-a)*k,cl=k=>Math.max(0,Math.min(1,k)),sua=k=>k*k*(3-2*k);
  const tr=(K,t)=>{let i=0;while(i<K.length-2&&t>=K[i+1][0])i++;const a=K[i],b=K[i+1],z=sua(cl((t-a[0])/(b[0]-a[0])));return a.map((v,k)=>v+(b[k]-v)*z)};
@@ -14132,6 +14170,41 @@ fist16=function(hx,hy,u,tone,flip){const c=(TONES[tone]||{}).c||tone,cor=!TONES[
   const c=t%1500,ges=!anda&&sen&&!o.sad?c>1100&&c<1180?'c':c>700&&c<750?'b':'':'',modo=o.dead?'m':anda?cor?'g':'a':ges||(sen?PET1&&n>900?'d':'s':'p'),v=o.sad?(t%170<8?'pisca':'triste'):feliz?'feliz':t%190<7||t%190>12&&t%190<18?'pisca':'ok',r=Math.round(S(t*(feliz?.42:anda?.3:.12))*3)/3;if(modo==='c')f=(t>>1)%12;if(modo==='d')f=(t>>4)%12;
   ctx.save();ctx.globalAlpha*=o.alpha==null?1:o.alpha;PXO.poe(['le',modo,f,r,v].join(),x+5,y+8-(o.dead?0:o.hop||0),face<0,T=>{leas(menor(T,.8),modo,f,r,v)},[34,26,16,23]);
   if(!o.dead&&!o.sad&&o.glow!==false){ctx.globalCompositeOperation='lighter';glow(x+5+(face<0?4.4:-4.4),y+4-(o.hop||0),4,'61,242,208',.18)}ctx.restore()}}
+/* ---------- objetos na mão, pintados como as pessoas ----------
+   Mesmo pintor, mesma luz, mesmo contorno e mesmo grão do corpo. Cada objeto nasce no ponto da pega (0,0), com a ponta para cima (y negativo),
+   e é pintado já girado. Medidas em células, as mesmas do boneco: a mão fechada tem 4 de largura. */
+{const TT=Math.PI*2,{mix,tons}=PIX,ACO='#8492b4',MAD='#9a6236',OURO='#e0a83a',COURO='#5a3a34';
+ /* D = lápis girado: linha grossa, polígono, bola e risco fino, tudo em medidas do objeto */
+ const lapis=(T,a,k)=>{const C=Math.cos(a),S=Math.sin(a),p=(x,y)=>[(x*C-y*S)*k,(x*S+y*C)*k],inv=(X,Y)=>[(X*C+Y*S)/k,(-X*S+Y*C)/k];
+  return{T,cap:(c,x0,y0,x1,y1,r0,r1=r0,o={})=>T.cap(c,p(x0,y0),p(x1,y1),Math.max(.5,r0*k),Math.max(.5,r1*k),o),poli:(c,P,t=2,b=1,so)=>T.poli(c,P.map(q=>p(...q)),typeof t==='number'?t:(X,Y)=>t(...inv(X,Y)),b,so),
+   bola:(c,x,y,r,o={})=>T.oval(c,...p(x,y),Math.max(.55,r*k),Math.max(.55,r*k),o),risco:(c,P,w=.3,so=1)=>T.risco(c,P.map(q=>p(...q)),Math.max(T.S>1?.28:.5,w*k),so)}};
+ const lados=(e,d)=>x=>x<e?1:x>d?3:2,papel=(D,w,h,c,linhas)=>{D.poli(c,[[-w,-h],[w,-h],[w,h],[-w,h]],(x,y)=>x>w-.7||y>h-.7?1:2);for(const y of linhas)D.risco(mix(c,'#3a2c50',.62),[[-w+1,y],[w-1.3,y]],.22)};
+ const O={
+  broom(D){D.cap(MAD,0,-13,0,4.4,.95);D.cap('#c8483e',0,-13.2,0,-12.2,1.05,1.05,{borda:0});D.poli('#dfa94e',[[-1.7,3.8],[1.7,3.8],[4.4,10.4],[3.2,11.2],[1.4,10.8],[-.4,11.3],[-2.4,10.8],[-4.4,11.2]],(x,y)=>{const u=x/(1.2+(y-3.8)*.42);return u<-.45?1:u>.4?3:2});for(const x of [-2.4,-.3,1.9])D.risco('#8a5a2c',[[x*.4,6.4],[x,10.6]],.26);D.cap('#c8483e',-1.5,4.4,1.5,4.4,1)},
+  wrench(D){D.poli(ACO,[[-1.7,8.4],[1.7,8.4],[3.7,10.8],[3.5,14.6],[1.5,14],[1.4,11.6],[-1.4,11.6],[-1.5,14],[-3.5,14.6],[-3.7,10.8]],lados(-1.6,1.6));D.cap(ACO,0,4.6,0,9.2,1.15);D.cap('#ee7a2c',0,-3,0,5,1.45);for(const y of [-1.8,2.4,4])D.risco('#8a3c18',[[-1.3,y],[1.3,y]],.25)},
+  lantern(D){D.risco('#8a5a20',[[-2.8,3.6],[-2.4,1.2],[0,-.2],[2.4,1.2],[2.8,3.6]],.5,0);D.poli('#ffc83e',[[-3.1,4.6],[3.1,4.6],[3.4,10.8],[-3.4,10.8]],(x,y)=>Math.abs(x)<1.5&&Math.abs(y-8)<2.2?4:Math.abs(x)<2.3?3:2);D.bola('#fff2b0',0,8,1.25,{borda:0,tom:4});for(const x of [-3.2,3.2])D.cap('#7a5a34',x,4.6,x*1.06,10.8,.55,.55,{borda:0});D.poli('#a87832',[[-1.5,2.4],[1.5,2.4],[4.2,4.9],[-4.2,4.9]],lados(-1.2,1.4));D.poli('#a87832',[[-4.1,10.6],[4.1,10.6],[3.4,12.6],[-3.4,12.6]],lados(-1.6,1.8))},
+  radio(D){D.risco('#c4cfe6',[[3.8,3],[5.4,-5.8]],.42,0);D.bola('#ff5a4a',5.4,-6.3,.85,{tom:3});D.cap(COURO,-3,2.6,-2.6,.2,.6);D.cap(COURO,-2.6,.1,2.6,.1,.7);D.cap(COURO,2.6,.2,3,2.6,.6);D.poli('#6a56a8',[[-5.2,2.8],[-4.6,2.2],[4.6,2.2],[5.2,2.8],[5.2,9],[4.7,9.6],[-4.7,9.6],[-5.2,9]],(x,y)=>y<3.2?4:y>8.5||x<-4.5?1:2);D.bola('#2c2448',-2.1,6.2,2.2,{borda:0,tom:2});D.bola('#a8b4d0',-2.1,6.2,1.15,{borda:0});D.poli('#ffe08a',[[1.1,4.2],[4.2,4.2],[4.2,5.8],[1.1,5.8]],3,0);D.risco('#c8302a',[[3,4.3],[3,5.7]],.25);for(const x of [1.8,3.7])D.bola(OURO,x,7.6,.75,{borda:0,tom:3})},
+  can(D){D.cap('#c8842a',3.2,8.4,8.6,3.6,1.15,.85);D.cap('#e0a83a',7.6,1.9,10.4,4.3,1.15,1.15);D.cap('#8a5a20',-3.2,3.6,-2.6,.3,.65);D.cap('#8a5a20',-2.6,.1,1.8,.1,.75);D.cap('#8a5a20',1.8,.3,2.8,3.6,.65);D.poli('#e0a83a',[[-4,3.2],[3.2,3.2],[4,10.6],[-4.8,10.6]],(x,y)=>y<4.2?4:y>9.6?1:x<-2.6?1:x>1.2&&x<2.4?4:2);D.risco('#a86c20',[[-4.2,6.9],[3.5,6.9]],.28)},
+  baton(D){D.cap('#3c3654',0,-2.6,0,2.4,1.3);for(const y of [-1.8,1.8])D.risco('#8c86a8',[[-1.1,y],[1.1,y]],.25);D.cap('#ff3d9a',0,3.8,0,12.6,1.25,1.1);D.risco('#ffe4f2',[[.1,4.4],[.1,12]],.42);D.cap('#c4cfe6',-1.5,3,1.5,3,.8)},
+  remoto(D){D.risco('#c4cfe6',[[1.2,-9],[1.9,-14]],.5,0);D.poli('#6c7698',[[-2.4,3],[-2.7,-9],[-2,-10],[2,-10],[2.7,-9],[2.4,3]],lados(-1.7,1.8));D.bola('#ff4a3a',0,-7.4,1.45,{borda:0,tom:3});for(const [x,y,c] of [[-1.1,-4.2,'#ffe08a'],[1.1,-4.2,'#3df2d0']])D.bola(c,x,y,.8,{borda:0,tom:3})},
+  sombrinha(D){D.cap(OURO,0,11,0,13.4,.6);D.poli('#ff9ac0',[[-1,2.2],[1,2.2],[2.5,4.6],[1.1,11.4],[-1.1,11.4],[-2.5,4.6]],x=>x<-.8?1:x>.7?3:2);D.risco('#b8507c',[[-.5,3],[-.9,5],[-.3,10.8]],.25);D.risco('#b8507c',[[.7,3],[1,5],[.3,10.8]],.25);D.cap(OURO,-1.3,7.4,1.3,7.4,.7,.7,{borda:0});D.cap(MAD,0,-1.8,0,2.8,.95);D.cap(OURO,0,-2.6,0,-2.4,1.35)},
+  token(D){D.bola(OURO,.4,-.9,4.1);D.bola('#b8822a',.5,-.9,2.6,{borda:0,tom:2});D.poli('#fff0b0',[[-.1,-2.5],[1.1,-2.5],[1.1,.7],[-.1,.7]],3,0)},
+  cartao(D){D.poli('#f2e4c0',[[-3.4,-4.6],[2.4,-4.6],[3.4,-3.6],[3.4,4.6],[-3.4,4.6]],(x,y)=>x>2.6||y>3.8?1:3);D.poli('#c8483e',[[-3.4,-4.6],[2.4,-4.6],[3.4,-3.6],[3.4,-2.8],[-3.4,-2.8]],2,0);for(const y of [-1.2,.8,2.7]){D.risco('#8a7a78',[[-2.2,y],[.6,y]],.26);D.bola('#3a2c50',2,y,.5,{borda:0,tom:2})}},
+  caderno(D){D.poli('#efe4c8',[[-2.4,-4],[3.4,-4],[3.4,4.2],[-2.4,4.2]],3);D.poli('#a8503c',[[-3.2,-4.4],[2.6,-4.4],[2.6,3.8],[-3.2,3.8]],x=>x<-2?0:2);D.poli('#f0dca8',[[-1,-2.6],[1.7,-2.6],[1.7,-.8],[-1,-.8]],3,0)},
+  lista(D){papel(D,2.7,5,'#efe4c8',[-2.8,-1.2,.4,2,3.4]);D.cap('#c8a068',-2.7,-5,2.7,-5,.85);D.cap('#c8a068',-2.7,5,2.7,5,.85)},
+  carta(D){papel(D,3.5,3.8,'#f6eeda',[-2.2,-.9,1.3,2.5]);D.risco('#c8baa0',[[-3.2,.2],[3.2,.2]],.3)},
+  bilhete(D){papel(D,2.6,2.8,'#ffe08a',[-.4,1.1]);D.bola('#c8483e',0,-2,.75,{borda:0,tom:2})},
+  passe(D){D.poli('#2fb8a4',[[-2.4,-4.6],[5.4,-4.6],[5.4,.8],[-2.4,.8]],(x,y)=>y>0?1:y<-3.7?4:2);D.poli('#f6eeda',[[-1.4,-3],[1,-3],[1,-.5],[-1.4,-.5]],3,0);D.risco('#eafff8',[[2.1,-2.5],[4.5,-2.5]],.3);D.risco('#eafff8',[[2.1,-1.1],[4.5,-1.1]],.3)},
+  lata(D){D.poli('#c8483e',[[-2.2,-4.8],[4.2,-4.8],[4.2,3.2],[-2.2,3.2]],lados(-.8,2.6));D.poli('#ffe08a',[[-2.2,-2.8],[4.2,-2.8],[4.2,-.2],[-2.2,-.2]],lados(-.8,2.6),0);D.cap(ACO,-1.6,-4.8,3.6,-4.8,.7);D.cap(ACO,-1.6,3.2,3.6,3.2,.7)},
+  sacofichas(D){D.poli('#b08a5a',[[-1.5,.4],[1.5,.4],[2.4,2.4],[4.6,5],[5,8.2],[3.4,10.8],[-3.4,10.8],[-5,8.2],[-4.6,5],[-2.4,2.4]],(x,y)=>x<-2.2||y>9.8?1:x>1.4&&y<7?3:2);D.poli('#b08a5a',[[-2.7,-1.8],[-.6,-1.1],[.8,-1.9],[2.7,-1.4],[1.5,1],[-1.5,1]],3);D.cap('#c8483e',-1.7,1.6,1.7,1.6,.8);D.bola(OURO,0,6.8,1.9,{borda:1,tom:3})},
+  sacovazio(D){D.poli('#b08a5a',[[-1.5,.4],[1.5,.4],[2.2,3],[2.6,6],[1.4,9.8],[-1.8,9.4],[-2.6,5.4],[-2,2]],lados(-.8,1.2));D.poli('#b08a5a',[[-2.7,-1.8],[2.7,-1.4],[1.5,1],[-1.5,1]],3);D.cap('#c8483e',-1.6,1.6,1.6,1.6,.8)},
+  club:(D,T,a,k)=>PIXB.OBJ.porrete(T,[0,0],a-TT/4)};
+ for(const id of ['cano','espada','lanca','ak'])O[id]=(D,T,a)=>PIXB.OBJ[id](T,[0,0],a-TT/4,{});
+ O.arco=(D,T,a)=>PIXB.OBJ.arco(T,[0,0],a,{});
+ PX.NAMAO=O;const NV=48;
+ putVec=(f=>function(id,hx,hy,u,ang,flip,fn,z=1){const o=O[id];if(!o||fn&&fn!==VEC16[id])return f.apply(this,arguments);const q=((Math.round(ang/TT*NV)%NV)+NV)%NV,a=q/NV*TT;ctx.save();ctx.translate(hx,hy);ctx.scale(u*2,u*2);try{PXO.poe('mao:'+id+q+'|'+z,0,0,flip,T=>{o(lapis(T,a,z),T,a,z)},[64,64,32,32])}finally{ctx.restore()}})(putVec);
+ /* punho fechado: do tamanho da mão do corpo, por cima do cabo, com os dedos marcados */
+ fist16=function(hx,hy,u,tone,flip){const c=(TONES[tone]||{}).c||tone,cor=!TONES[tone]||tone===DEFCHAR.tone?'#f0b48c':c,s=tons(cor)[1];ctx.save();ctx.translate(hx,hy);ctx.scale(u*2,u*2);try{PXO.poe('punho'+cor,0,0,flip,T=>{T.cap(cor,[-.45,-.3],[.45,.3],1.65,1.65);if(T.S>1)for(const y of [-.75,.1,.95])T.risco(s,[[.1,y],[1.7,y+.05]],.16);else T.px(.6,.3,s)},[10,10,5,5])}finally{ctx.restore()}}}
 /* ---------- os seis chefões, em pixel ----------
    Só o desenho muda. Posições, tamanhos de contato, avisos e tempos são os de 038 e 09zy. Cada peça é pintada ponto a ponto no grão do cenário
    (1 ponto = meia unidade) e guardada pronta, com o contorno escuro dos personagens. As figuras entram em B16 com os nomes de sempre, então a luta,
@@ -14611,6 +14684,14 @@ drawPlayer=(f=>function(){const g=gsw(),dt=P&&lv&&P.arcoT!=null?lv.time-P.arcoT:
 loadLevel=(f=>function(){const r=f.apply(this,arguments);if(P)P.arcoT=null;return r})(loadLevel);
 /* nas cenas ele leva as mesmas coisas; onde a arma não aparece, elas também não */
 drawAtor=(f=>function(a){PIXB.leva=a&&a.spr==='Sael'&&SC&&!SC.fx.noScarf&&gs&&gs.alt||0;try{return f.apply(this,arguments)}finally{PIXB.leva=0}})(drawAtor);
+/* ---------- cada pessoa com um tamanho só, em toda cena ---------- */
+/* o zoom da câmera entra por igual no cenário, nas pessoas e no que elas seguram */
+{const comCam=(z,fn)=>{const a=PX.cam;PX.cam=z||1;try{return fn()}finally{PX.cam=a}};
+ drawLevel=(f=>function(){const F=fimB();return comCam(F&&F.cam?F.cam.z:1,()=>f.apply(this,arguments))})(drawLevel);
+ drawMarket=(f=>function(){const q=zoomPip();return comCam(q?q[0]:1,()=>f.apply(this,arguments))})(drawMarket);
+ /* a pessoa é arredondada para pontos inteiros; o objeto, a mão, a sombra e o rosto dela seguem a mesma medida, presos ao mesmo pé */
+ drawAtor=(f=>function(a){if(!a||a.draw||!SC)return f.apply(this,arguments);const T=ctx.getTransform(),u=(a.s||2)/2,e=Math.hypot(T.a,T.b)*u,[Q,z]=PX.medida(e),r=Q*z/e;if(Math.abs(r-1)<.002)return f.apply(this,arguments);
+  const x=a.x+10*u,y=a.gy||138;ctx.save();ctx.translate(x,y);ctx.scale(r,r);ctx.translate(-x,-y);try{return f.apply(this,arguments)}finally{ctx.restore()}})(drawAtor)}
 window.__z={get view(){return view},get SC(){return SC},levelDone,prologue,anuncioScene,marketScene,get A(){return {ac,musBus,initAudio,playMusic,setE:v=>{musGoal=null;musE=v},reset:()=>{mus=null}}},get gsItems(){return gs.items},genLevel,LEVELS,makeBG,press:k=>{prs[k]=true},step:n=>{for(let i=0;i<n;i++){update();prs={}}},touchWall,gs,get P(){return P},get lv(){return lv},get state(){return state},startLevel,keys,credits,PUZ,render,BOSSES,startBoss,set skipBoss(v){SKIPBOSS=v},creep:()=>creep,CREEP,startIntro,boot,SPR:{VELLO,PIP,WS,PS},get introT(){return introT},set introT(v){introT=v},slotMenu,slotLoad,get curSlot(){return curSlot},set curSlot(v){curSlot=v},winBoss:()=>{const B=lv&&lv.boss;if(B&&!B.won&&state==='level'){B.hp=0;B.won=true;bossWon(B)}else if(B&&B.won&&state==='level'&&lv.elv&&lv.elv.ph==='ready'){P.x=ELV.x+ELV.w/2-5;P.y=FLOORY-P.h;P.onGround=true;lv.elv.ph='ride';lv.elv.t=0;busy=true}},get camY(){return camY},get CH(){return CH},openTailor,nearStall,tailorCost,get EDLIM(){return EDLIM},editor,shop,ev:c=>window.__ZDEV?eval(c):null,startTutorial,get hitStop(){return hitStop}};
 }
 </script>
