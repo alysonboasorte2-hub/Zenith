@@ -1,5 +1,5 @@
-- Cabeça dos personagens um pouco menor.
-- Ninguém muda mais de tamanho nas conversas nem no fim dos chefões.
-- Armas e objetos na mão redesenhados.
-- Capa e ícone atualizados com o desenho novo do Sael.
-- Toda partida agora tem folhas-trampolim nos Jardins.
+- Cada camada tem uma ideia própria desde o começo: vento no Fosso, esteiras que mudam de lado nas Fábricas, silêncio na Cisterna, holofotes nas Janelas, folhas nos Jardins, pontes de sino no Relicário e feixes de luz na Coroa.
+- Os inimigos agora se comportam de jeitos diferentes: tem quem roube fichas e fuja, quem se proteja com escudo, quem chame ajuda e quem ataque do ar.
+- Os puzzles dos alçapões ganham um passo novo cada vez que voltam.
+- A Draga, o Olho e a Duquesa têm golpes novos no meio da luta.
+- A máscara, as luvas isolantes e o capacete seguram um golpe e recarregam a cada poste novo.
