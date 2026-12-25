@@ -1,8 +1,4 @@
-- Todos os personagens redesenhados em pixel, de Sael aos chefões, combinando com o cenário.
-- Novas animações de combate, inclusive o fantasma, que agora ataca com o próprio corpo de pó.
-- Nas finalizações, o sangue só se espalha depois que o corpo fica parado no chão.
-- O boneco de treino da Odete foi refeito: ele reage a cada golpe, pode ser finalizado e volta quando você puxa a corda.
-- Pausa mais curta: cinco opções à vista e o resto agrupado. No celular, os botões ficaram maiores.
-- O caderno de pistas virou um caderno de verdade: duas páginas, folhas que viram e marcadores para ir direto ao assunto.
-- A cena em que a Raiz fala foi repintada, e agora ela tem rosto.
-- O jogo ficou mais leve no celular.
+- Os braços, as pernas e o andar de todos os personagens foram corrigidos em todos os movimentos.
+- Personalização mais simples: roupas redesenhadas, acessórios que combinam com elas e um cachecol que faz parte da roupa. Quem já joga continua com a aparência mais parecida.
+- O visual das cenas, telas e fases foi revisado: nada mais aparece cortado ou solto, e fichas e enfeites não ficam na frente de outros itens.
+- No celular, as escolhas não cobrem mais os personagens. No fim dos chefões, os avisos esperam a cena acabar.
