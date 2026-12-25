@@ -1,4 +1,9 @@
-- Os braços, as pernas e o andar de todos os personagens foram corrigidos em todos os movimentos.
-- Personalização mais simples: roupas redesenhadas, acessórios que combinam com elas e um cachecol que faz parte da roupa. Quem já joga continua com a aparência mais parecida.
-- O visual das cenas, telas e fases foi revisado: nada mais aparece cortado ou solto, e fichas e enfeites não ficam na frente de outros itens.
-- No celular, as escolhas não cobrem mais os personagens. No fim dos chefões, os avisos esperam a cena acabar.
+- O arco e o escudo agora são vendidos na loja da Mira. Você leva um dos dois, além da arma de mão, e pode trocar na pausa. Quem já jogava continua com o que tinha.
+- Cachecol redesenhado, que assenta na roupa e passa por baixo da barba e do cabelo, e rostos com o queixo mais marcado.
+- Os personagens não mudam mais de tamanho ao atacar, pular, andar e cair.
+- Quem mostra, entrega ou recebe algo usa o próprio braço, e a arma fica guardada nas conversas.
+- Sael aparece com o visual atual na introdução e na cena da Raiz. Capa e ícone do jogo refeitos.
+- Os baús foram redesenhados com o material de cada camada, e aparece um aviso de [F] por vez.
+- As legendas das falas ficaram mais altas na tela, com letra maior e fundo mais escuro.
+- O Pip devolve as cinco fichas uma vez só.
+- Na pausa, o botão do caderno de pistas combina com os outros. No celular, o caderno não perde mais o toque logo depois de virar a folha arrastando.
