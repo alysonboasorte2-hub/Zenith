@@ -1,9 +1,5 @@
-- O arco e o escudo agora são vendidos na loja da Mira. Você leva um dos dois, além da arma de mão, e pode trocar na pausa. Quem já jogava continua com o que tinha.
-- Cachecol redesenhado, que assenta na roupa e passa por baixo da barba e do cabelo, e rostos com o queixo mais marcado.
-- Os personagens não mudam mais de tamanho ao atacar, pular, andar e cair.
-- Quem mostra, entrega ou recebe algo usa o próprio braço, e a arma fica guardada nas conversas.
-- Sael aparece com o visual atual na introdução e na cena da Raiz. Capa e ícone do jogo refeitos.
-- Os baús foram redesenhados com o material de cada camada, e aparece um aviso de [F] por vez.
-- As legendas das falas ficaram mais altas na tela, com letra maior e fundo mais escuro.
-- O Pip devolve as cinco fichas uma vez só.
-- Na pausa, o botão do caderno de pistas combina com os outros. No celular, o caderno não perde mais o toque logo depois de virar a folha arrastando.
+- Cabeça dos personagens um pouco menor.
+- Ninguém muda mais de tamanho nas conversas nem no fim dos chefões.
+- Armas e objetos na mão redesenhados.
+- Capa e ícone atualizados com o desenho novo do Sael.
+- Toda partida agora tem folhas-trampolim nos Jardins.
