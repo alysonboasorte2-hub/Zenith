@@ -1,5 +1,8 @@
-- Todos os personagens foram redesenhados no mesmo estilo ilustrado, de Sael aos chefões.
-- Movimentos, golpes e finalizações com mais peso: cada inimigo e cada chefão se prepara, ataca e se recompõe do seu jeito.
-- Armas novas, bem presas à mão de Sael.
-- Editor de personagem inteiro no estilo novo: cabelos, barbas, raças, roupas e acessórios.
-- Introdução repintada: o planeta, o deserto, a Agulha, a Luz e o despertar de Sael. O jogo também tem capa e ícone novos.
+- Todos os personagens redesenhados em pixel, de Sael aos chefões, combinando com o cenário.
+- Novas animações de combate, inclusive o fantasma, que agora ataca com o próprio corpo de pó.
+- Nas finalizações, o sangue só se espalha depois que o corpo fica parado no chão.
+- O boneco de treino da Odete foi refeito: ele reage a cada golpe, pode ser finalizado e volta quando você puxa a corda.
+- Pausa mais curta: cinco opções à vista e o resto agrupado. No celular, os botões ficaram maiores.
+- O caderno de pistas virou um caderno de verdade: duas páginas, folhas que viram e marcadores para ir direto ao assunto.
+- A cena em que a Raiz fala foi repintada, e agora ela tem rosto.
+- O jogo ficou mais leve no celular.
