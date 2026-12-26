@@ -3553,7 +3553,7 @@ const KNAMES={Space:'Espaço',ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',Arr
 function keyName(c){if(!c)return '—';if(KNAMES[c])return KNAMES[c];if(c.startsWith('Key'))return c.slice(3);if(c.startsWith('Digit'))return c.slice(5);if(c.startsWith('Numpad'))return 'Num '+c.slice(6);return c}
 let kn=a=>keyName(BIND[a]&&BIND[a][0]);
 const PADN=['A','B','X','Y','LB','RB','LT','RT','Select','Start','L3','R3','↑','↓','←','→','Guia'];
-const padName=i=>PADN[i]||('botão '+i);
+let padName=i=>PADN[i]||('botão '+i);
 const KTOK={X:'hit',F:'act',C:'book',R:'reset','↑':'up','↓':'down',Z:'jump','Espaço':'jump',P:'esc'};
 function keyTxt(s){return typeof s!=='string'?s:s.replace(/\[(X|F|C|R|↑|↓|Z|Espaço)\]/g,(m,t)=>'['+kn(KTOK[t])+']')}
 toast=(f=>function(s,...a){return f(keyTxt(s),...a)})(toast);
@@ -4086,7 +4086,7 @@ function drawFg(){if(!lv||lv.arena||lv.tut||!lv.map)return;const [col,kind]=FGK[
 drawPlayer=(f=>function(){f();try{drawFg()}catch(e){}})(drawPlayer);
 /* ---------- 0.33: clicar na versão procura atualização e mostra o que mudou ---------- */
 const CHANGELOG=[
- ["0.62",["Cada camada tem uma ideia própria desde o começo: vento no Fosso, esteiras que mudam de lado nas Fábricas, silêncio na Cisterna, holofotes nas Janelas, folhas nos Jardins, pontes de sino no Relicário e feixes de luz na Coroa.", "Os inimigos agora se comportam de jeitos diferentes: tem quem roube fichas e fuja, quem se proteja com escudo, quem chame ajuda e quem ataque do ar.", "Os puzzles dos alçapões ganham um passo novo cada vez que voltam.", "A Draga, o Olho e a Duquesa têm golpes novos no meio da luta.", "A máscara, as luvas isolantes e o capacete seguram um golpe e recarregam a cada poste novo."]],
+ ["0.62",["Cada camada tem uma ideia própria desde o começo: vento no Fosso, esteiras que mudam de lado nas Fábricas, silêncio na Cisterna, holofotes nas Janelas, folhas nos Jardins, pontes de sino no Relicário e feixes de luz na Coroa.", "Os inimigos agora se comportam de jeitos diferentes: tem quem roube fichas e fuja, quem se proteja com escudo, quem chame ajuda e quem ataque do ar.", "Os puzzles dos alçapões ganham um passo novo cada vez que voltam.", "A Draga, o Olho e a Duquesa têm golpes novos no meio da luta.", "A máscara, as luvas isolantes e o capacete seguram um golpe e recarregam a cada poste novo.", "O menu inicial ganhou Continuar, que leva direto à partida mais recente, e os espaços salvos ficaram mais fáceis de ler.", "A loja da Mira mostra quanto falta para cada compra, compara as armas e avisa antes de vender um troféu, porque a Odete deixa de contar aquela história.", "Dá para trocar de arma durante a fase com T, e entre arco e escudo com G. No controle, LT e RT.", "As opções explicam o que cada uma faz, e as conquistas dizem como ganhar cada uma."]],
  ["0.61",["Cabeça dos personagens um pouco menor.", "Ninguém muda mais de tamanho nas conversas nem no fim dos chefões.", "Armas e objetos na mão redesenhados.", "Capa e ícone atualizados com o desenho novo do Sael.", "Toda partida agora tem folhas-trampolim nos Jardins."]],
  ["0.60",["O arco e o escudo agora são vendidos na loja da Mira. Você leva um dos dois, além da arma de mão, e pode trocar na pausa. Quem já jogava continua com o que tinha.", "Cachecol redesenhado, que assenta na roupa e passa por baixo da barba e do cabelo, e rostos com o queixo mais marcado.", "Os personagens não mudam mais de tamanho ao atacar, pular, andar e cair.", "Quem mostra, entrega ou recebe algo usa o próprio braço, e a arma fica guardada nas conversas.", "Sael aparece com o visual atual na introdução e na cena da Raiz. Capa e ícone do jogo refeitos.", "Os baús foram redesenhados com o material de cada camada, e aparece um aviso de [F] por vez.", "As legendas das falas ficaram mais altas na tela, com letra maior e fundo mais escuro.", "O Pip devolve as cinco fichas uma vez só.", "Na pausa, o botão do caderno de pistas combina com os outros. No celular, o caderno não perde mais o toque logo depois de virar a folha arrastando."]],
  ["0.59",["Os braços, as pernas e o andar de todos os personagens foram corrigidos em todos os movimentos.", "Personalização mais simples: roupas redesenhadas, acessórios que combinam com elas e um cachecol que faz parte da roupa. Quem já joga continua com a aparência mais parecida.", "O visual das cenas, telas e fases foi revisado: nada mais aparece cortado ou solto, e fichas e enfeites não ficam na frente de outros itens.", "No celular, as escolhas não cobrem mais os personagens. No fim dos chefões, os avisos esperam a cena acabar."]],
@@ -8566,6 +8566,8 @@ Object.assign(I18N,{"Todos os personagens redesenhados em pixel, de Sael aos che
 "O jogo ficou mais leve no celular.": "The game runs lighter on phones."});
 /* novidades da 0.57 em inglês */
 Object.assign(I18N,{"Todos os personagens foram redesenhados no mesmo estilo ilustrado, de Sael aos chefões.": "Every character has been redrawn in the same illustrated style, from Sael to the bosses.", "Movimentos, golpes e finalizações com mais peso: cada inimigo e cada chefão se prepara, ataca e se recompõe do seu jeito.": "Weightier movement, attacks and finishers: every enemy and every boss winds up, strikes and recovers in its own way.", "Armas novas, bem presas à mão de Sael.": "New weapon art that sits properly in Sael's hand.", "Editor de personagem inteiro no estilo novo: cabelos, barbas, raças, roupas e acessórios.": "The whole character editor in the new style: hair, beards, races, outfits and accessories.", "Introdução repintada: o planeta, o deserto, a Agulha, a Luz e o despertar de Sael. O jogo também tem capa e ícone novos.": "Repainted introduction: the planet, the desert, the Needle, the Light and Sael's awakening. The game also has new cover art and a new icon."});
+/* novidades da 0.62: loja, menus e HUD */
+Object.assign(I18N,{"O menu inicial ganhou Continuar, que leva direto à partida mais recente, e os espaços salvos ficaram mais fáceis de ler.": "The title screen now has Continue, which takes you straight to your latest game, and save slots are easier to read.", "A loja da Mira mostra quanto falta para cada compra, compara as armas e avisa antes de vender um troféu, porque a Odete deixa de contar aquela história.": "Mira's shop shows how many tokens you're short, compares weapons and warns you before you sell a trophy, because Odete can no longer tell that story.", "Dá para trocar de arma durante a fase com T, e entre arco e escudo com G. No controle, LT e RT.": "You can switch weapons during a level with T, and between bow and shield with G. On a controller, LT and RT.", "As opções explicam o que cada uma faz, e as conquistas dizem como ganhar cada uma.": "Each option now explains what it does, and achievements say how to earn them."});
 /* ---------- 0.56: poste e alavanca feitos do material de cada camada ----------
    Só desenho: lugar, tamanho de toque e regras não mudam. Medidas em pixels de arte (2 por pixel do jogo).
    Vermelho = apagado / ainda não puxada. Ciano = aceso / puxada.
@@ -15211,6 +15213,118 @@ drawHaz=(f=>function(){if(!lv||!lv.salas||!lv.salas.length)return f.apply(this,a
  if(lvIdx===2&&(lv.foes||[]).some(e=>e.type.ia==='ouve'&&!e.gone&&!e.dead&&Math.abs(e.y-P.y)<5*T&&Math.abs(e.x-P.x)<13*T)){const k=lv.som/100,x=P.x-3,y=P.y-13,cor=lv.abafa?'#6af5e0':k>.7?'#ff5a6e':k>.4?'#ffd257':'#c8f0e0';for(let i=0;i<5;i++){const h=3+i*1.4;U(x+i*3.4-.5,y+7-h-.5,6,h*2+2,INK16);U(x+i*3.4,y+7-h,4,h*2,k*5>i+.2||lv.abafa?cor:'#4a4258')}}
 })(drawHaz);
 drawFoes=(f=>function(){const r=f.apply(this,arguments);if(lv&&lv.salas&&state==='level'&&!busy&&P)for(const q of [...lv.gongos,...lv.lentes])if(Math.abs(P.x+5-q.x)<34&&Math.abs(P.y+P.h-q.y)<30)drawKeyIcon(q.x,q.y-30,kn('hit'));return r})(drawFoes);
+/* ---------- 0.62: revisão da loja, dos menus e do HUD ----------
+   Continuar no menu inicial, espaços legíveis, opções explicadas, conquistas que dizem o que fazer, preço que mostra quanto falta,
+   comparação das armas, aviso antes de vender um troféu e troca de arma sem abrir a pausa. */
+trMais({'Outra partida':'Other saves','# ao alcance':'# within reach','# · falta #':'# · # short','# · faltam #':'# · # short','Alcance':'Reach','Rapidez':'Speed','Atordoa':'Stun',
+ 'Vender o troféu?':'Sell the trophy?','A Mira paga bem, mas aí a Odete não conta a história dele.':"Mira pays well, but then Odete can't tell its story.",'Vender para a Mira':'Sell to Mira','Não tem volta. A história de quem foi esse chefão se perde.':"There's no undoing it. The story of who this boss was is lost.",
+ 'Entregar à Odete':'Give to Odete','Guardar por enquanto':'Keep it for now','dá para pagar':'you can afford it','falta # ficha':'# token short','faltam # fichas':'# tokens short',
+ 'Trocar de arma':'Switch weapon','Trocar arco e escudo':'Switch bow and shield','golpear com a arma da mão':'strike with the weapon in hand','trocar de arma · trocar arco e escudo':'switch weapon · switch bow and shield','impulso curto, também no ar':'short burst, also in the air','interagir: conversar, cenas, painéis, Leas':'interact: talk, scenes, panels, Leas',
+ 'Só o cano com você. A Mira vende outras armas.':'You only have the pipe. Mira sells other weapons.','falta fazer':'to do','feita':'done','descarregado até o próximo poste':'spent until the next lamp post',
+ 'Muda o idioma dos textos do jogo.':'Changes the language of the game text.','Tamanho dos botões de toque.':'Size of the touch buttons.','Volume da trilha.':'Soundtrack volume.','Volume de golpes, passos, avisos e armadilhas.':'Volume of hits, footsteps, notices and traps.',
+ 'O som de cada personagem falando. O texto continua.':'The sound of each character speaking. The text stays.','Escolha como o jogo ocupa a tela. F11 também troca.':'Choose how the game fills the screen. F11 also switches.','Escolha como o jogo ocupa a tela.':'Choose how the game fills the screen.',
+ 'A rapidez com que as falas aparecem.':'How fast dialogue appears.','Avisos curtos no alto da tela durante a fase.':'Short tips at the top of the screen during levels.','Muda com quantos corações Sael começa.':'Changes how many hearts Sael starts with.',
+ 'Aumenta falas, avisos e o placar.':'Enlarges dialogue, notices and the HUD.','A tela treme nos impactos. Desligue se incomodar.':'The screen shakes on impact. Turn it off if it bothers you.','Pulos mais fáceis, inimigos não tiram vida e painéis podem ser pulados.':"Easier jumps, enemies don't take hearts and panels can be skipped."});
+
+/* ---- menu inicial ---- a partida mais recente fica a um toque */
+function ultimoEspaco(){let m=null;for(let i=0;i<SLOTS;i++){const d=slotData(i);if(d&&d.lvIdx>=0&&(!m||(d.t||0)>m.t))m={i,t:d.t||0,d}}return m}
+mainMenu=(f=>function(){const r=f.apply(this,arguments);if(!menu||menu.type!=='list'||menuFrom!=='title')return r;const u=ultimoEspaco(),k=menu.items.findIndex(x=>x[0]==='Jogar');if(!u||k<0)return r;
+ menu.items[k][0]='Outra partida';menu.items.splice(k,0,['Continuar · '+LAYN[u.d.lvIdx],()=>{SFX.pick();retomar(u.i)}]);showMenu($('screen').innerHTML.split('<div class="menu">')[0],menu.items,null);return r})(mainMenu);
+
+/* ---- espaços ---- número e camada em cima, o resto embaixo em letra de leitura */
+slotMenu=(f=>function(){const r=f.apply(this,arguments);const bs=$('screen').querySelectorAll('.menu.slots button');for(let i=0;i<SLOTS;i++){const d=slotData(i),b=bs[i];if(!b)continue;if(!d){b.classList.add('vago');continue}
+  const q=slotLabel(i).split(' · ');b.classList.add('cheio');b.innerHTML=`<em>${esc(q.slice(0,2).join(' · '))}</em><small>${esc(q.slice(2).join(' · '))}</small>`}
+ cabeMenu();markSel();return r})(slotMenu);
+
+/* ---- opções ---- uma linha diz o que faz a opção escolhida, e uma seta mostra que a lista continua */
+const OPAJUDA={'Idioma / Language':'Muda o idioma dos textos do jogo.','Botões na tela':'Tamanho dos botões de toque.','Música':'Volume da trilha.','Efeitos':'Volume de golpes, passos, avisos e armadilhas.','Falas':'O som de cada personagem falando. O texto continua.',
+ 'Modo de tela':'Escolha como o jogo ocupa a tela. F11 também troca.','Velocidade do texto':'A rapidez com que as falas aparecem.','Dicas na tela':'Avisos curtos no alto da tela durante a fase.','Dificuldade':'Muda com quantos corações Sael começa.',
+ 'Tamanho do texto':'Aumenta falas, avisos e o placar.','Tremor de tela':'A tela treme nos impactos. Desligue se incomodar.','Modo assistido':'Pulos mais fáceis, inimigos não tiram vida e painéis podem ser pulados.'};
+/* a lista usa a altura que sobra na tela, e só rola se ainda assim não couber */
+function cabeLista(el){const s=$('screen'),c=getComputedStyle(s),alto=s.clientHeight-(parseFloat(c.paddingTop)||0)-(parseFloat(c.paddingBottom)||0);let resto=6;for(const e of s.children){const m=getComputedStyle(e);if(m.position==='absolute')continue;resto+=(parseFloat(m.marginTop)||0)+(parseFloat(m.marginBottom)||0)+(e===el?0:e.offsetHeight)}const g=(parseFloat(c.rowGap)||0)*(s.children.length-1);el.style.setProperty('max-height',Math.max(90,Math.floor(alto-resto-g))+'px','important')}
+addEventListener('resize',()=>{const s=$('screen');if(state!=='menu'||!menu||s.style.display==='none')return;const el=s.classList.contains('opcoes')?s.querySelector('.rows'):$('achScroll');if(el)temMais(el)});
+function temMais(el){if(!el)return;cabeLista(el);const f=()=>el.classList.toggle('mais',el.scrollTop+el.clientHeight<el.scrollHeight-6);if(!el.dataset.mais){el.dataset.mais=1;el.addEventListener('scroll',f,{passive:true})}f()}
+renderPanel=(f=>function(h){const r=f.apply(this,arguments);if(h==='<h3>Opções</h3>'){const s=$('screen'),p=document.createElement('p');p.id='opAjuda';s.classList.add('opcoes');s.insertBefore(p,s.querySelector('.btns'));ajudaOpcao();temMais(s.querySelector('.rows'))}return r})(renderPanel);
+showScreen=(f=>function(){$('screen').classList.remove('opcoes');return f.apply(this,arguments)})(showScreen);
+function ajudaOpcao(){const p=$('opAjuda');if(!p||!menu||!menu.rows)return;const l=menu.rows[menu.sel],k=l&&l[0];let t=OPAJUDA[k]||'';if(TQ.cel)t=t.replace(' F11 também troca.','');if(p.dataset.t!==t){p.dataset.t=t;p.textContent=tr(t)}}
+markSel=(f=>function(){const r=f.apply(this,arguments);ajudaOpcao();return r})(markSel);
+options=(f=>function(){const r=f.apply(this,arguments);if(menu&&menu.type==='panel'&&menu.rows.some(l=>l[0]==='Modo de tela')&&menu.btns.some(b=>b[0]==='Tela cheia')){menu.btns=menu.btns.filter(b=>b[0]!=='Tela cheia');renderPanel('<h3>Opções</h3>')}return r})(options);
+
+/* ---- conquistas ---- o que falta fazer fica escrito e legível; as feitas vêm marcadas */
+achMenu=(f=>function(){const r=f.apply(this,arguments),g=achGot(),L=Object.keys(ACH),E=$('achScroll');if(!E)return r;[...E.children].forEach((e,i)=>{const k=L[i];if(!k)return;const ok=!!g[k];e.style.opacity=1;e.className=ok?'feita':'falta';
+  e.innerHTML=`<b role="img" aria-label="${tr(ok?'feita':'falta fazer')}">${ok?'★':'☆'}</b> <b>${esc(ACH[k][0])}</b><small>${esc(ACH[k][1])}</small>`});temMais(E);return r})(achMenu);
+
+/* ---- controles ---- faltavam o dash e as trocas; a lista de toque já tinha o dash */
+controls=(f=>function(){const r=f.apply(this,arguments),k=$('screen').querySelector('.keys');if(!k)return r;for(const e of k.children){if(e.textContent==='golpear com o cano')e.textContent='golpear com a arma da mão';if(e.textContent==='interagir: conversar, cenas, painéis, provador, Leas')e.textContent='interagir: conversar, cenas, painéis, Leas'}
+ if(INDEV!=='touch'){const K=a=>BIND[a].filter(Boolean).slice(0,2).map(c=>`<kbd>${esc(keyName(c))}</kbd>`).join(' ')||'—';k.insertAdjacentHTML('beforeend',`<span>${K('dash')}</span><span>impulso curto, também no ar</span><span>${K('troca')} ${K('troca2')}</span><span>trocar de arma · trocar arco e escudo</span>`)}return r})(controls);
+
+/* ---- trocar de arma sem abrir a pausa ---- */
+KDEF.troca=['KeyT',''];KLABEL.troca='Trocar de arma';KDEF.troca2=['KeyG',''];KLABEL.troca2='Trocar arco e escudo';PDEF.troca=6;PLABEL.troca='Trocar de arma';PDEF.troca2=7;PLABEL.troca2='Trocar arco e escudo';
+/* quem já mudou as teclas não perde a sua: a troca só ocupa tecla livre */
+{let s=null;try{s=JSON.parse(localStorage.getItem('zenith-keys')||'null')}catch(e){}/* o dash e a defesa entraram depois da leitura das teclas salvas (086) e voltavam ao padrão a cada abertura */
+ if(s)for(const a of ['alt','dash']){if(Array.isArray(s.k&&s.k[a]))BIND[a]=s.k[a].slice(0,2);if(typeof(s.p&&s.p[a])==='number')PADB[a]=s.p[a]}
+ for(const a of ['troca','troca2']){const sk=s&&s.k&&s.k[a],sp=s&&s.p&&s.p[a];
+ BIND[a]=Array.isArray(sk)?sk.slice(0,2):Object.values(BIND).some(v=>v.includes(KDEF[a][0]))?['','']:KDEF[a].slice();
+ if(typeof sp==='number')PADB[a]=sp;else if(!Object.values(PADB).includes(PDEF[a]))PADB[a]=PDEF[a]}rebuildKeys()}
+padName=(f=>i=>i==null?'—':f(i))(padName);
+function trocaArma(){const g=gsw(),L=g.weapons.filter(id=>WEAPONS[id]);if(L.length<2){if(!gs.heard.soCano){gs.heard.soCano=1;toast('Só o cano com você. A Mira vende outras armas.')}return}
+ g.weapon=L[(L.indexOf(g.weapon)+1)%L.length];SFX.pick();hudKey='';toast('Na mão: '+WEAPONS[g.weapon].n)}
+function trocaAlt(){if(!temAlt('arco')||!temAlt('escudo'))return;gs.alt=gs.alt==='arco'?'escudo':'arco';P.guard=0;SFX.pick();hudKey='';toast('Agora com você: '+gs.alt+'.')}
+updPlayer=(f=>function(){if(state==='level'&&P&&!busy&&!(P.swing>0)&&!(P.guard>0)){if(prs.troca)trocaArma();if(prs.troca2)trocaAlt()}return f.apply(this,arguments)})(updPlayer);
+
+/* ---- loja ---- */
+/* três medidas por arma, tiradas dos números de verdade; a seta compara com a que está na mão */
+function medeArma(id){const w=WEAPONS[id],b=w.box(1),c=v=>Math.max(1,Math.min(5,Math.round(v)));return[['Alcance',w.shoot?5:c((b.x+b.w-P0.x)/10)],['Rapidez',c(w.auto?5:72/w.cd)],['Atordoa',c(w.stun/42)]]}
+const P0={get x(){return P?P.x:0}};
+function barrasArma(id){const w=WEAPONS[id];if(!w||id==='arco')return '';if(!P)return '';const M=medeArma(id),cur=medeArma(gsw().weapon);
+ return '<span class="med">'+M.map(([n,v],i)=>{const d=id===gsw().weapon?0:v-cur[i][1];return `<span><u>${n}</u><s aria-label="${v}/5">${'<i class="on"></i>'.repeat(v)}${'<i></i>'.repeat(5-v)}</s><q class="${d>0?'sobe':d<0?'desce':''}">${d>0?'▲':d<0?'▼':''}</q></span>`}).join('')+'</span>'}
+shopWeapons=(f=>function(){const r=f.apply(this,arguments),ids=['cano','espada','lanca',...(endsSeen()>=6?['ak']:[])],bs=$('screen').querySelectorAll('.menu button');ids.forEach((id,i)=>{const it=bs[i]&&bs[i].querySelector('.it');if(it)it.insertAdjacentHTML('beforeend',barrasArma(id))});cabeMenu();return r})(shopWeapons);
+/* etiqueta: o que não dá para pagar fica apagado e diz quanto falta */
+balcao=(f=>function(){const r=f.apply(this,arguments);$('hint').classList.remove('on');for(const b of $('screen').querySelectorAll('.menu.shop button:not(.nav):not(.volta) > b')){const m=b.textContent.match(/^(?:\d\/2 · )?(\d+) fichas?$/);if(!m)continue;const q=+m[1]-gs.tokens;if(q>0){b.classList.add('caro');b.textContent=m[1]+(q===1?' · falta ':' · faltam ')+q}}cabeMenu();return r})(balcao);
+/* na entrada, quantas coisas cabem no bolso */
+shopMain=(f=>function(){const r=f.apply(this,arguments),bs=$('screen').querySelectorAll('.menu.shop button'),g=gsw(),poe=(i,n)=>{const b=bs[i]&&bs[i].querySelector('b');if(b&&n){b.className='alc';b.textContent=n+' ao alcance'}};
+ poe(0,shopList().filter(t=>(!t.need||has(t.need)||t.need==='arco'&&temAlt('arco'))&&pr(t)<=gs.tokens&&(t.id==='faixa'?(gs.faixa||0)<2:t.cons||!has(t.id))).length);
+ poe(1,['espada','lanca'].filter(i=>!g.weapons.includes(i)&&pr(WEAPONS[i])<=gs.tokens).length+['arco','escudo'].filter(i=>!temAlt(i)&&pr(ALTS[i])<=gs.tokens).length);cabeMenu();return r})(shopMain);
+/* vender um troféu apaga a história dele para sempre: avisa e pergunta */
+shopTrade=(f=>function(sel,pg=0){const r=f.apply(this,arguments),bs=$('screen').querySelectorAll('.menu.shop button');menu.items.forEach((it,k)=>{const i=TROPHY.findIndex(t=>it[0].includes('</i>'+t.n+'<small>'));if(i<0||!bs[k])return;const vende=it[1],s=bs[k].querySelector('small');
+  if(s)s.textContent='A Mira paga bem, mas aí a Odete não conta a história dele.';it[1]=()=>vendeTrofeu(i,vende,()=>shopTrade(k,shopPg))});cabeMenu();return r})(shopTrade);
+function vendeTrofeu(i,vende,volta){const T_=TROPHY[i],it=[[itemRow(0,0,'Vender para a Mira','Não tem volta. A história de quem foi esse chefão se perde.','+'+T_.v+' fichas','trofeu'+i),vende]];
+ if(odeteAqui())it.push([itemRow(0,0,'Entregar à Odete','Ela conta a história de quem foi esse chefão.','▸','odete'),()=>odeteTale(i)]);
+ it.push(['<span class="it">Guardar por enquanto</span>',volta,'volta']);showMenu('<h3>Vender o troféu?</h3><p class="sub">'+T_.n+'</p>',it,volta);menu.total=1;balcao(it.length-1)}
+/* Provador: o total diz se dá para pagar */
+function contaProvador(){const e=$('tcost');if(!e||!tailorOrig)return;const c=tailorCost(),q=c-gs.tokens;let s=$('tfalta');if(!s){s=document.createElement('span');s.id='tfalta';e.after(s)}s.className=q>0?'nao':'';s.textContent=c?' · '+tr(q>0?(q===1?'falta 1 ficha':'faltam '+q+' fichas'):'dá para pagar'):'';
+ const b=$('screen').querySelector('.btns button');if(b)b.classList.toggle('semuso',!c||q>0)}
+renderPanel=(f=>function(){const r=f.apply(this,arguments);contaProvador();return r})(renderPanel);panelChange=(f=>function(){const r=f.apply(this,arguments);contaProvador();return r})(panelChange);
+
+/* ---- pausa ---- os itens usam o mesmo desenho da loja e do placar, e o descarregado aparece apagado */
+pauseInfo=(f=>function(){const r=f.apply(this,arguments),d=$('pinfo');if(!d)return r;const own=[...new Map(ITEMS.map(t=>[t.id,t])).values()].filter(t=>!t.cons&&has(t.id)),G=gs.gasto||{};let i=0;for(const s of d.querySelectorAll('p > svg')){const t=own[i++];if(!t||!VLOJA[t.id])continue;const c=hudPut(altIcone(t.id)),p=s.parentElement;s.replaceWith(c);if(G[t.id]){p.classList.add('gasto');p.title=tr('descarregado até o próximo poste')}}return r})(pauseInfo);
+
+{const st=document.createElement('style');st.id='telas62';st.textContent=`
+#game #screen .menu.slots button.cheio{text-align:left;padding:.7cqw 1.2cqw}
+#game #screen .menu.slots button.cheio em{display:inline;font-style:normal;color:#ffe08a}
+#game #screen .menu.slots button.cheio small{display:block;margin-top:.25cqw;font:400 max(14px,1.75cqw)/1.1 'VT323',monospace;text-transform:none;letter-spacing:0;color:#efe6ff}
+#game #screen .menu.slots button.vago:not(.sel){color:#b5a6d6}
+#opAjuda{margin:.7cqw auto 0;min-height:1.2em;font:400 max(13px,1.7cqw)/1.15 'VT323',monospace;color:#efe6ff;text-align:center;max-width:60cqw}
+#game #screen.opcoes{padding-top:2.2cqw;padding-bottom:2.2cqw}
+#stage:not(.cel) #screen.opcoes .row{padding-top:.1cqw;padding-bottom:.1cqw}#stage:not(.cel) #screen.opcoes .rows button{min-height:24px;padding-top:.1cqw;padding-bottom:.1cqw}
+#screen .rows.mais,#achScroll.mais{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),rgba(0,0,0,.25));mask-image:linear-gradient(#000 calc(100% - 26px),rgba(0,0,0,.25))}
+#screen.opcoes .rows.mais + #opAjuda::after{content:'▾';margin-left:.6em;color:#3df2d0}
+#achScroll > div{line-height:1.1}
+#achScroll b{font-weight:400;color:#d8cbf0}#achScroll .feita b{color:#ffd23d}
+#achScroll small{display:block;font-size:.88em;padding-left:1.35em;color:#c9bce6}#achScroll .feita small{color:#efe6ff}
+#game #screen.sucata .menu.shop b.caro{background:#3a2a44;color:#ffb8b0;box-shadow:0 var(--p) 0 0 #241832,calc(var(--p)*-1) 0 0 0 #1c1440,var(--p) 0 0 0 #1c1440,0 calc(var(--p)*-1) 0 0 #1c1440,0 calc(var(--p)*2) 0 0 #1c1440}
+#game #screen.sucata .menu.shop .med{display:grid;gap:.12cqw;margin:.5cqw auto 0;width:max-content;font-size:.82em;line-height:1}
+#game #screen.sucata .menu.shop .med > span{display:grid;grid-template-columns:4.4em auto .8em;align-items:center;gap:.5cqw;text-align:left}
+#game #screen.sucata .menu.shop .med u,#game #screen.sucata .menu.shop .med s,#game #screen.sucata .menu.shop .med q{text-decoration:none;quotes:none}
+#game #screen.sucata .menu.shop .med s{display:flex;gap:calc(var(--a)*1)}
+#game #screen.sucata .menu.shop .med i{display:block;height:calc(var(--a)*4);width:calc(var(--a)*4);margin:0;background:#1c1440}
+#game #screen.sucata .menu.shop .med i.on{background:#ffd23d}
+#game #screen.sucata .menu.shop .med q{font-size:.8em}.med q.sobe{color:#7ff0b8}.med q.desce{color:#ffb8b0}
+#stage.cel #screen.sucata .menu.shop .med{margin-top:.8cqw}#stage.cel #screen.sucata .menu.shop .it:has(.med) small{display:none!important}
+#tfalta{color:#7ff0d8}#tfalta.nao{color:#ffb8b0}
+#game #screen.provador .btns button.semuso{opacity:.6}
+#pinfo p.gasto{opacity:.55}
+`;document.head.appendChild(st)}
 window.__z={get view(){return view},get SC(){return SC},levelDone,prologue,anuncioScene,marketScene,get A(){return {ac,musBus,initAudio,playMusic,setE:v=>{musGoal=null;musE=v},reset:()=>{mus=null}}},get gsItems(){return gs.items},genLevel,LEVELS,makeBG,press:k=>{prs[k]=true},step:n=>{for(let i=0;i<n;i++){update();prs={}}},touchWall,gs,get P(){return P},get lv(){return lv},get state(){return state},startLevel,keys,credits,PUZ,render,BOSSES,startBoss,set skipBoss(v){SKIPBOSS=v},creep:()=>creep,CREEP,startIntro,boot,SPR:{VELLO,PIP,WS,PS},get introT(){return introT},set introT(v){introT=v},slotMenu,slotLoad,get curSlot(){return curSlot},set curSlot(v){curSlot=v},winBoss:()=>{const B=lv&&lv.boss;if(B&&!B.won&&state==='level'){B.hp=0;B.won=true;bossWon(B)}else if(B&&B.won&&state==='level'&&lv.elv&&lv.elv.ph==='ready'){P.x=ELV.x+ELV.w/2-5;P.y=FLOORY-P.h;P.onGround=true;lv.elv.ph='ride';lv.elv.t=0;busy=true}},get camY(){return camY},get CH(){return CH},openTailor,nearStall,tailorCost,get EDLIM(){return EDLIM},editor,shop,ev:c=>window.__ZDEV?eval(c):null,startTutorial,get hitStop(){return hitStop}};
 }
 </script>

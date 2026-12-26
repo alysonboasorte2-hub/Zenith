@@ -3,3 +3,7 @@
 - Os puzzles dos alçapões ganham um passo novo cada vez que voltam.
 - A Draga, o Olho e a Duquesa têm golpes novos no meio da luta.
 - A máscara, as luvas isolantes e o capacete seguram um golpe e recarregam a cada poste novo.
+- O menu inicial ganhou Continuar, que leva direto à partida mais recente, e os espaços salvos ficaram mais fáceis de ler.
+- A loja da Mira mostra quanto falta para cada compra, compara as armas e avisa antes de vender um troféu, porque a Odete deixa de contar aquela história.
+- Dá para trocar de arma durante a fase com T, e entre arco e escudo com G. No controle, LT e RT.
+- As opções explicam o que cada uma faz, e as conquistas dizem como ganhar cada uma.
