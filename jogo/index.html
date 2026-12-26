@@ -227,7 +227,7 @@ select{font:inherit;font-size:16px;background:#1a1520;color:var(--ink);border:1p
 <script>
 {
 let KID16=false;
-const VERSION='0.61';
+const VERSION='0.62';
 let OPT={mus:7,sfx:8,hints:true,assist:false,tspd:1};try{Object.assign(OPT,JSON.parse(localStorage.getItem('zenith-opt')||'{}'))}catch(e){}
 const W=320,H=180,T=16,MAXH=3,LW=30;
 const cv=document.getElementById('c');let ctx=cv.getContext('2d');
@@ -250,6 +250,54 @@ const PAL={
 };
 
 /* ---------- fases (escritas de baixo para cima) ---------- */
+/* ---------- 0.62: trechos montados à mão, a ideia própria de cada camada em quatro passos ----------
+   passo 0: na primeira tela, sem risco · 1: a mesma coisa com risco · 2: muda de uso · 3: junta com outra coisa. Dois desenhos por passo; cada um pode sair espelhado.
+   p: plataformas na ordem da subida, [altura em blocos a partir do piso do trecho, coluna inicial, coluna final, tipo].
+      '=' comum · 'B' desmorona · '>' '<' esteira · 'i' esteira que inverte · 'b' ponte do sino · 'v' ponte do silêncio
+   vento: saltos levados pelo vento [de qual plataforma, para qual] · contra: saltos com vento contra
+   som: sombras que dormem [altura, coluna] · leve: as que acordam com um toque · gongo [altura, coluna] · cano: ronca de tempos em tempos
+   luz: holofote [altura do piso, de, até, velocidade] · toldo [altura do piso, de, até]
+   folha [altura, coluna, murcha?] · feixe [altura do piso, coluna, atraso; -1 = fixo, só a lente apaga] · lente [altura, coluna]
+   x: fio [altura, coluna] · espinho [altura, coluna] */
+const TRECHOS=[
+ /* Fosso: o vento */
+ [[{p:[[3,4,6],[3,15,18],[6,20,23],[9,14,17]],vento:[[0,1]]},{p:[[3,22,25],[4,11,14],[7,6,9],[9,12,15]],vento:[[0,1]]}],
+  [{p:[[3,3,8],[6,11,13],[6,16,18],[9,21,24],[12,15,18]],contra:[[1,2],[2,3]]},{p:[[3,18,24],[6,13,15],[7,8,10],[10,3,5],[12,8,11]],contra:[[0,1],[1,2]]}],
+  [{p:[[3,2,4],[4,12,15],[7,18,21],[10,23,26],[11,12,15],[14,8,10]],vento:[[0,1],[3,4]]},{p:[[3,24,26],[4,13,16],[7,8,10],[10,3,5],[11,13,16],[14,19,22]],vento:[[0,1],[3,4]]}],
+  [{p:[[3,2,4],[4,12,13,'B'],[7,16,18],[10,20,21,'B'],[13,15,18],[14,5,7],[17,1,3]],vento:[[0,1],[4,5]]},{p:[[3,23,26],[6,19,21],[7,9,11],[10,6,7,'B'],[13,2,4],[14,12,14,'B'],[17,16,19]],vento:[[1,2],[4,5]]}]],
+ /* Fábricas: as esteiras */
+ [[{p:[[3,5,12,'>'],[6,15,22,'<'],[9,5,12,'>'],[12,15,19]]},{p:[[3,14,23,'<'],[6,5,11,'>'],[9,14,20,'>'],[12,23,26]]}],
+  [{p:[[3,3,6],[5,9,18,'<'],[8,21,24],[10,9,18,'>'],[13,4,7]]},{p:[[3,22,26],[6,10,19,'>'],[9,3,7],[11,10,19,'<'],[14,22,25]]}],
+  [{p:[[3,4,11,'i'],[6,14,21,'i'],[9,6,11,'i'],[12,14,17]],x:[[6,17],[6,18]]},{p:[[3,17,24,'i'],[6,7,14,'i'],[9,17,24,'i'],[12,11,14]],x:[[6,10],[6,11]]}],
+  [{p:[[3,3,8,'i'],[6,11,12,'B'],[8,15,22,'i'],[11,25,27],[14,15,22,'<'],[17,10,12]],x:[[8,18],[8,19]]},{p:[[3,20,26,'i'],[6,16,17,'B'],[9,6,13,'i'],[12,2,3,'B'],[14,6,13,'>'],[17,16,19]],x:[[9,9],[9,10]]}]],
+ /* Cisterna: o silêncio */
+ [[{p:[[3,4,13],[6,16,19],[9,8,13]],som:[[3,9]]},{p:[[3,15,25],[6,9,12],[9,15,20]],som:[[3,19]]}],
+  [{p:[[3,3,9],[6,12,18],[9,21,25],[12,12,18],[15,6,9]],som:[[3,6],[6,16]]},{p:[[3,18,26],[6,9,15],[9,3,6],[12,9,13]],som:[[3,22],[6,11]]}],
+  [{p:[[3,3,14],[6,17,26],[9,10,14],[12,17,20]],leve:[[3,12]],som:[[6,21]],gongo:[[3,4]]},{p:[[3,13,25],[6,8,10],[9,13,23],[12,26,28],[15,20,23]],leve:[[3,16],[9,20]],gongo:[[3,24],[9,14]]}],
+  [{p:[[3,3,10],[6,13,14,'B'],[8,17,25],[11,13,14,'B'],[14,4,10],[17,13,16]],som:[[3,7],[8,20]],leve:[[14,7]],cano:1},{p:[[3,19,26],[6,15,16,'B'],[9,5,12],[12,15,16,'B'],[15,19,26],[18,13,16]],som:[[3,22],[9,8]],leve:[[15,23]],cano:1}]],
+ /* Janelas: os holofotes */
+ [[{p:[[3,4,14],[6,17,20],[9,9,14]],luz:[[3,5,14,.4]]},{p:[[3,13,24],[6,7,10],[9,13,17]],luz:[[3,13,23,.4]]}],
+  [{p:[[3,3,8],[6,11,20],[9,23,26],[12,11,20],[15,5,8]],luz:[[6,11,20,.6],[12,11,20,.75]]},{p:[[3,20,26],[6,10,17],[9,4,7],[12,10,16]],luz:[[3,20,26,.55],[6,10,17,.7]]}],
+  [{p:[[3,3,5],[6,8,23],[9,26,28],[12,11,23],[15,5,8]],luz:[[6,9,16,.8],[6,16,23,.7],[12,11,23,1]],toldo:[[6,13,14],[6,19,20],[12,16,17]]},{p:[[3,23,26],[6,5,20],[9,1,2],[12,5,17],[15,20,23]],luz:[[6,13,20,.8],[6,5,12,.7],[12,5,17,1]],toldo:[[6,14,15],[6,9,10],[12,11,12]]}],
+  [{p:[[3,3,5],[6,8,9,'B'],[8,12,22],[11,25,27],[14,21,22,'B'],[17,15,18]],luz:[[8,12,22,1],[8,12,22,.7]],toldo:[[8,17,18]]},{p:[[3,22,25],[6,18,19,'B'],[9,5,15],[12,2,3,'B'],[15,6,9]],luz:[[9,5,15,1],[9,5,15,.7]],toldo:[[9,10,11]]}]],
+ /* Jardins: as folhas */
+ [[{p:[[3,6,10],[9,12,17],[12,20,23]],folha:[[3,9]]},{p:[[3,17,22],[9,10,15],[12,5,7]],folha:[[3,18]]}],
+  [{p:[[3,3,8],[9,10,17],[15,19,23]],folha:[[3,7],[9,16]],espinho:[[9,13]]},{p:[[3,20,25],[9,11,18],[15,5,9]],folha:[[3,21],[9,12]],espinho:[[9,15]]}],
+  [{p:[[3,4,7],[9,9,10],[15,12,13],[18,16,19]],folha:[[3,6,1],[9,10,1]]},{p:[[3,21,25],[9,18,19],[15,15,16],[18,10,13]],folha:[[3,22,1],[9,18,1]]}],
+  [{p:[[3,3,7],[9,9,10,'B'],[12,13,19],[18,21,24]],folha:[[3,6],[12,18,1]],espinho:[[12,15]]},{p:[[3,20,26],[9,17,18,'B'],[12,8,14],[18,3,6]],folha:[[3,21],[12,9,1]],espinho:[[12,12]]}]],
+ /* Relicário: o sino e o silêncio */
+ [[{p:[[3,6,9],[6,12,16,'b'],[9,19,22]]},{p:[[3,19,23],[6,12,16,'b'],[9,6,9]]}],
+  [{p:[[3,3,5],[6,8,10,'b'],[8,13,15],[11,18,20,'b'],[14,23,26]]},{p:[[3,22,25],[6,17,19,'b'],[8,12,14,'b'],[11,7,9],[14,12,14]]}],
+  [{p:[[3,4,6],[6,9,12,'v'],[9,15,18],[12,9,12,'b'],[15,15,18]]},{p:[[3,22,24],[6,16,19,'v'],[9,11,13],[12,16,19,'b'],[15,22,25]]}],
+  [{p:[[3,3,5],[5,8,11,'b'],[7,14,17,'v'],[10,20,23],[12,14,17,'v'],[14,8,11,'b'],[17,3,5]]},{p:[[3,23,26],[5,17,20,'v'],[7,11,14,'b'],[10,5,8],[12,11,14,'b'],[14,17,20,'v'],[17,23,25]]}]],
+ /* Coroa: os feixes */
+ [[{p:[[3,5,16],[6,19,22],[9,12,16]],feixe:[[3,10,0]]},{p:[[3,13,24],[6,7,10],[9,13,17]],feixe:[[3,18,0]]}],
+  [{p:[[3,3,6],[6,9,20],[9,23,26],[12,14,20]],feixe:[[6,12,0],[6,16,90],[12,17,40]]},{p:[[3,21,25],[6,7,18],[9,2,4],[12,7,12],[15,15,18]],feixe:[[6,15,0],[6,11,90],[12,10,40]]}],
+  [{p:[[3,3,9],[6,12,20],[9,23,26],[12,14,20],[15,9,11]],lente:[[3,5],[12,20]],feixe:[[6,15,-1],[12,17,-1]]},{p:[[3,19,26],[6,8,16],[9,3,5],[12,8,16],[15,19,22]],lente:[[3,24],[12,8]],feixe:[[6,12,-1],[12,12,-1]]}],
+  [{p:[[3,3,8],[6,11,12,'B'],[8,15,23],[11,26,27,'B'],[14,15,23],[17,10,12]],lente:[[3,5]],feixe:[[8,17,-1],[8,20,0],[14,21,0],[14,18,90]]},{p:[[3,20,26],[6,16,17,'B'],[9,5,13],[12,1,2],[15,5,13],[18,16,18]],lente:[[3,24]],feixe:[[9,11,-1],[9,8,0],[15,7,0],[15,10,90]]}]]];
+/* espelha um trecho: a coluna 1 vira a 28, e tudo o que tem lado troca de lado */
+function viraTrecho(t,esp){if(!esp)return t;const c=x=>LW-1-x,o={...t,virado:1};o.p=t.p.map(([r,a,b,k='='])=>[r,c(b),c(a),k==='>'?'<':k==='<'?'>':k]);
+ for(const k of ['som','leve','gongo','lente','x','espinho'])if(t[k])o[k]=t[k].map(([r,x])=>[r,c(x)]);for(const k of ['folha','feixe'])if(t[k])o[k]=t[k].map(([r,x,z])=>[r,c(x),z]);for(const k of ['luz','toldo'])if(t[k])o[k]=t[k].map(([r,a,b,v])=>[r,c(b),c(a),v]);return o}
 /* ---------- gerador de fases ---------- */
 const LEVELS=[
  {num:1,name:'O Fosso',pal:PAL.fosso,target:52,f:{vent:1,ladW:1,floorSpk:1},mus:[.05,.3]},
@@ -307,8 +355,17 @@ function genLevel(num,seed){
   const hc=ri(6,LW-7);for(let c=1;c<LW-1;c++)set(P0+6,c,'#');for(let r=P0+1;r<=P0+5;r++)set(r,hc,'H');set(P0+6,hc,K);
   cps.push(land);lastCp=P0;if(K==='K')pat={r:P0,c:hc};else if(K==='J')pat2={r:P0,c:hc};else pat3={r:P0,c:hc};route.push({t:'ladder',from:land,c:hc,top:P0+6});
   cur={r:P0+6,a:1,b:LW-2,ch:'#',floor:true};plats.push(cur);since=0;force=0}
+ /* trecho montado à mão: piso largo com poste embaixo (o primeiro usa o chão da camada) e a subida desenhada em 002z */
+ const salas=[];
+ function trecho(k){const t=viraTrecho(pick(TRECHOS[num-1][k]),R()<.5);let r0=cur.r,de=cur;
+  if(k){r0=cur.r+3;const land=place(r0,1,LW-2,'-');land.base=true;route.push({t:'step',from:cur,to:land});cps.push(land);lastCp=r0;de=land}
+  const V=[...(t.vento||[])].map(q=>q[1]),F=(t.folha||[]).map(([r,c])=>t.p.findIndex(p=>p[0]===r&&c>=p[1]&&c<=p[2])+1);de={...de,floor:true};let ult=null;
+  t.p.forEach(([r,a,b,ch='='],i)=>{const m=ch==='v'?'b':'<>i'.includes(ch)?'=':ch,to=place(r0+r,a,b,m);to.base=true;to.sala=true;const q=ch==='='?to:{...to,ch:'B'};route.push({t:V.includes(i)?'vento':F.includes(i)?'folha':'step',from:de,to:q,sala:true});de=to;ult=to});
+  for(const [r,c] of t.x||[])set(r0+r+1,c,'x');for(const [r,c] of t.espinho||[])set(r0+r+1,c,'^');
+  salas.push({k,r:r0,t,h:ult.r-r0});cur=ult;since=0;force=0}
  const midR=Math.floor(target*.3),midR2=Math.floor(target*.56),midR3=Math.floor(target*.82);
  while(cur.r<target){
+  {const k=salas.length,q=[0,.13,.41,.67][k];if(k<4&&(k?!cur.floor&&cur.r>=target*q&&(k<2||(k<3?pat:pat2)):true)){trecho(k);continue}}
   if(!pat&&cur.r>=midR&&!cur.floor){patamar('K');continue}
   if(pat&&!pat2&&cur.r>=midR2&&!cur.floor){patamar('J');continue}
   if(pat2&&!pat3&&cur.r>=midR3&&!cur.floor){patamar('Q');continue}
@@ -326,18 +383,21 @@ function genLevel(num,seed){
  if(dcols.length)set(H2-1,pick(dcols),'D');set(H2-1,ri(2,LW-3),'D');
  // atalho do elevador de serviço (fase 2): coluna de escada que só funciona com o passe
  if(F.lift){let best=null;
-  for(let c=1;c<=LW-2;c++)for(let rb=0;rb<H2-8;rb++){const t=get(rb,c);if(!'#=-'.includes(t)||get(rb+1,c)!=='.')continue;let rt=rb+1;while(rt<H2-1&&get(rt,c)==='.')rt++;
+  for(let c=1;c<=LW-2;c++)for(let rb=0;rb<H2-8;rb++){const t=get(rb,c);if(!'#=-'.includes(t)||get(rb+1,c)!=='.'||salas.some(q=>rb>=q.r-6&&rb<=q.r+q.h))continue;let rt=rb+1;while(rt<H2-1&&get(rt,c)==='.')rt++;
    const tt=get(rt,c);if((tt==='='||tt==='-')&&rt-rb-1>=6&&rt-rb<=18&&(!best||rt-rb>best.len)&&rt<H2-2)best={c,rb,rt,len:rt-rb}}
   if(best){for(let r=best.rb+1;r<best.rt;r++)set(r,best.c,'G');let a=best.c,b=best.c;while(get(best.rt,a-1)==='='||get(best.rt,a-1)==='-')a--;while(get(best.rt,b+1)==='='||get(best.rt,b+1)==='-')b++;for(let c=a;c<=b;c++)set(best.rt,c,'-')}}
  const free=(r,c)=>get(r,c)==='.';
  // vapor
- if(F.vent){const vc=ri(6,LW-8);set(0,vc,'~')}
+ const p0=salas[0]&&plats.find(p=>p.sala),longe0=c=>!p0||c<p0.a-3||c>p0.b+3;
+ if(F.vent){const vc=ri(6,LW-8);if(longe0(vc))set(0,vc,'~')}
  for(const p of plats){if(p.floor||p.base||p.b-p.a<3||p.ch==='B'||R()>(F.vent?(F.crumb?.3:.22):0))continue;const c=ri(p.a+1,p.b-1);if(get(p.r,c)!=='='&&get(p.r,c)!=='-')continue;if(free(p.r+1,c)&&free(p.r+2,c)&&free(p.r+3,c)&&!'GHR'.includes(get(p.r-1,c))){set(p.r,c,'~')}}
+ // os trechos à mão tomam o lugar de parte das plataformas sorteadas: toda camada com vapor continua com perto da mesma quantidade de respiros no caminho
+ if(F.vent){const V=plats.filter(p=>!p.floor&&!p.base&&p.b-p.a>=3&&p.ch!=='B');let n=V.filter(p=>{for(let c=p.a;c<=p.b;c++)if(get(p.r,c)==='~')return true;return false}).length;while(n<({1:5,4:5,5:8}[num]||4)&&V.length){const p=V.splice(ri(0,V.length-1),1)[0],c=ri(p.a+1,p.b-1);if('=-'.includes(get(p.r,c))&&free(p.r+1,c)&&free(p.r+2,c)&&free(p.r+3,c)&&!'GHR'.includes(get(p.r-1,c))){set(p.r,c,'~');n++}}}
  // espinhos
  for(const p of plats){if(p.floor||p.base||p.b-p.a<4||R()>.35)continue;const m=Math.floor((p.a+p.b)/2),cells=p.b-p.a>=5?[m,m+1]:[m];if(cells.every(c=>free(p.r+1,c)&&'=-'.includes(get(p.r,c))&&!'GHR'.includes(get(p.r-1,c))))cells.forEach(c=>set(p.r+1,c,'^'))}
- if(F.floorSpk){const sc=ri(12,LW-5);if(free(1,sc)&&free(1,sc+1)&&get(0,sc)==='#'&&get(0,sc+1)==='#'){set(1,sc,'^');set(1,sc+1,'^')}}
+ if(F.floorSpk){const sc=ri(12,LW-5);if(longe0(sc)&&longe0(sc+1)&&free(1,sc)&&free(1,sc+1)&&get(0,sc)==='#'&&get(0,sc+1)==='#'){set(1,sc,'^');set(1,sc+1,'^')}}
  // fios no caminho do pulo (fase 2)
- if(F.wire)for(const s of route){if(s.t!=='step'||s.from.floor||R()>.45)continue;const f=s.from,t=s.to,wr=f.r+2;let a,b;if(t.a>f.b){a=f.b-1;b=t.a-1}else if(t.b<f.a){a=t.b+1;b=f.a+1}else continue;if(b-a<1)continue;let ok=true;for(let c=a;c<=b;c++)if(!free(wr,c))ok=false;if(ok)for(let c=a;c<=b;c++)set(wr,c,'x')}
+ if(F.wire)for(const s of route){if(s.t!=='step'||s.sala||s.from.floor||R()>.45)continue;const f=s.from,t=s.to,wr=f.r+2;let a,b;if(t.a>f.b){a=f.b-1;b=t.a-1}else if(t.b<f.a){a=t.b+1;b=f.a+1}else continue;if(b-a<1)continue;let ok=true;for(let c=a;c<=b;c++)if(!free(wr,c))ok=false;if(ok)for(let c=a;c<=b;c++)set(wr,c,'x')}
  // postes
  const cpPos=[];for(const p of cps){for(const c of[p.a,p.b,p.a+1,p.b-1])if(c>=1&&c<=LW-2&&free(p.r+1,c)&&!'~^'.includes(get(p.r,c))){set(p.r+1,c,'C');cpPos.push(p.r);break}}
  // fichas
@@ -351,8 +411,8 @@ function genLevel(num,seed){
   if(best&&best[1]-best[0]>=1)spots.push({r:p.r,a:best[0],b:best[1]})}
  const npcs=[];const nN=(LORE[num-1]||[]).length,FR=nN===1?[.45]:nN===2?[.38,.8]:nN===3?[.3,.55,.82]:[];for(const fr of FR){let bs=null;const sc=q=>Math.abs(q.r-fr*topR)+(q.b-q.a<3?12:0);for(const q of spots)if(!npcs.some(o=>Math.abs(o.r-q.r)<8)&&(!bs||sc(q)<sc(bs)))bs=q;if(bs)npcs.push(bs)}
  {let bl=null,bs=-1;for(const q of spots){if(npcs.includes(q))continue;const hr=q.r/topR;if(hr<.3||hr>.9)continue;const sc=Math.abs(hr-.62)*-20+(q.b-q.a)*.2+R();if(sc>bs){bs=sc;bl=q}}if(bl){const c=bl.a+Math.floor((bl.b-bl.a)/2);if(free(bl.r+1,c))set(bl.r+1,c,'L')}}
- const rows=g.slice(0,H2).map(r=>r.join('')).reverse();
- return {rows,route,npcs,h:H2,spots,pat,pat2,pat3};
+ const rows=g.slice(0,H2).map(r=>r.join('')).reverse();rows.salas=salas; /* os trechos andam junto com as linhas do mapa */
+ return {rows,route,npcs,h:H2,spots,pat,pat2,pat3,salas};
 }
 function newRun(){LEVELS.forEach(L=>{L.seed=(Math.random()*1e9)|0;const o=genLevel(L.num,L.seed);L.rows=o.rows;L.route=o.route;L.npcSpots=o.npcs;L.spots=o.spots;L.pat=o.pat;L.pat2=o.pat2;L.pat3=o.pat3;L.bg=makeBG(L)})}
 
@@ -749,7 +809,7 @@ function updPlayer(){
  let dir=(R?1:0)-(L?1:0);
  if(P.drop>0)P.drop--;
  if(!P.climb&&lc>=0&&(U||(D&&!P.onGround))&&!(U&&P.vy<-2))P.climb=true;
- if(!P.climb&&D&&P.onGround){const cx=Math.floor((P.x+P.w/2)/T),fy=Math.floor((P.y+P.h)/T);if(isLad(tile(cx,fy))){P.climb=true;P.y+=2}else if(tile(cx,fy)==='-'){P.drop=10;P.onGround=false}}
+ if(!P.climb&&D&&P.onGround){const cx=Math.floor((P.x+P.w/2)/T),fy=Math.floor((P.y+P.h)/T);if(isLad(tile(cx,fy))){P.climb=true;P.y+=2}else if(tile(cx,fy)==='-'&&!(dir&&lvIdx===2&&lv.perto>0&&lv.perto<12*T)){P.drop=10;P.onGround=false}}
  if(P.climb){
   if(lc<0)P.climb=false;
   else{
@@ -803,7 +863,7 @@ function hurt(soft){
 function updWorld(){
  for(const k in lv.crumb){const c=lv.crumb[k];c.t--;if(c.t<=0){if(c.s==='shake'){c.s='gone';c.t=200;const[x,y]=k.split(',').map(Number);for(let i=0;i<6;i++)parts.push({x:x*T+Math.random()*16,y:y*T+8,vx:(Math.random()-.5)*1.5,vy:Math.random()*-1,l:40,c:lv.pal.hi,g:1})}else{const[x,y]=k.split(',').map(Number);if(!ov(P,{x:x*T,y:y*T,w:T,h:T}))delete lv.crumb[k];else c.t=10}}}
  for(const d of lv.drops){const ph=(lv.time+d.x*29)%130;if(ph===0)lv.rocks.push({x:d.x*T+5,y:(d.y+1)*T,vy:0});if(ph>105&&ph%5===0)parts.push({x:d.x*T+4+Math.random()*8,y:(d.y+1)*T,vx:0,vy:.5,l:30,c:'#8a7a70',g:1})}
- for(let i=lv.rocks.length-1;i>=0;i--){const r=lv.rocks[i];r.vy=Math.min(r.vy+.22,4.5);r.y+=r.vy;const tx=Math.floor((r.x+3)/T),ty=Math.floor((r.y+6)/T);if(solidAt(tx,ty)||platAt(tx,ty)&&tile(tx,ty)!=='H'){for(let k=0;k<6;k++)parts.push({x:r.x+3,y:r.y+5,vx:(Math.random()-.5)*2.4,vy:-Math.random()*2,l:24,c:'#6d625c',g:1});lv.rocks.splice(i,1);continue}if(ov({x:P.x+1,y:P.y+1,w:P.w-2,h:P.h-2},{x:r.x,y:r.y,w:6,h:6})){lv.rocks.splice(i,1);if(has('capacete')){SFX.crumble();for(let k=0;k<5;k++)parts.push({x:r.x+3,y:r.y,vx:(Math.random()-.5)*2,vy:-Math.random()*2,l:20,c:'#6d625c',g:1})}else hurt()}}
+ for(let i=lv.rocks.length-1;i>=0;i--){const r=lv.rocks[i];r.vy=Math.min(r.vy+.22,4.5);r.y+=r.vy;const tx=Math.floor((r.x+3)/T),ty=Math.floor((r.y+6)/T);if(solidAt(tx,ty)||platAt(tx,ty)&&tile(tx,ty)!=='H'){for(let k=0;k<6;k++)parts.push({x:r.x+3,y:r.y+5,vx:(Math.random()-.5)*2.4,vy:-Math.random()*2,l:24,c:'#6d625c',g:1});lv.rocks.splice(i,1);continue}if(ov({x:P.x+1,y:P.y+1,w:P.w-2,h:P.h-2},{x:r.x,y:r.y,w:6,h:6})){lv.rocks.splice(i,1);if(!(P.inv>0)&&itemSegura('capacete')){SFX.crumble();for(let k=0;k<5;k++)parts.push({x:r.x+3,y:r.y,vx:(Math.random()-.5)*2,vy:-Math.random()*2,l:20,c:'#6d625c',g:1})}else hurt()}}
  updSteam();
 }
 function checks(){
@@ -812,9 +872,9 @@ function checks(){
  const y0=Math.floor(hb.y/T),y1=Math.floor((hb.y+hb.h)/T),x0=Math.floor(hb.x/T),x1=Math.floor((hb.x+hb.w)/T);
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const c=tile(x,y);
   if(c==='^'&&ov(hb,{x:x*T+1,y:y*T+9,w:14,h:7}))return hurt();
-  if(c==='x'&&wireOn()&&ov(hb,{x:x*T,y:y*T+3,w:16,h:10})){if(!has('isolante'))return hurt();if(!lv.gloveTip){lv.gloveTip=1;toast('As luvas isolantes seguram o choque.')}}
+  if(c==='x'&&wireOn()&&ov(hb,{x:x*T,y:y*T+3,w:16,h:10})){if(P.inv>0)return;if(!itemSegura('isolante'))return hurt()}
  }
- if(!noJardim())for(const v of lv.vents)if(ventOn(v)&&ov(hb,{x:v.x*T+1,y:(v.y-3.5)*T,w:14,h:3.5*T})){if(!has('mascara'))return hurt();if(!lv.maskTip){lv.maskTip=1;toast('A máscara de filtro segura o vapor.')}}
+ if(!noJardim())for(const v of lv.vents)if(ventOn(v)&&ov(hb,{x:v.x*T+1,y:(v.y-3.5)*T,w:14,h:3.5*T})){if(P.inv>0)return;if(!itemSegura('mascara'))return hurt()}
  for(const t of lv.tokens)if(!t.got&&Math.abs(P.x+5-(t.x*T+8))<10&&Math.abs(P.y+7-(t.y*T+8))<12){t.got=true;gs.tokens++;lv.got++;SFX.coin();for(let i=0;i<8;i++)parts.push({x:t.x*T+8,y:t.y*T+8,vx:(Math.random()-.5)*2,vy:(Math.random()-.5)*2,l:20,c:'#ffd23d'})}
  for(const c of lv.cps)if(!c.on&&!c.used&&ov(hb,{x:c.x*T,y:c.y*T-8,w:T,h:24})){lv.cps.forEach(o=>o.on=false);c.on=true;c.used=true;lv.spawn=c;P.hp=maxH();SFX.cp();toast('Poste aceso. Você volta aqui se cair.')}
  if(lv.log&&ov(hb,{x:lv.log.x*T+2,y:lv.log.y*T,w:12,h:16})){gs.logs.push(lv.L.num);gs.ver++;lv.log=null;SFX.cp();hideBub();say(P,'Diário de bordo · '+gs.logs.length+'/7',LOGS[lv.L.num-1],'','#ffd23d');bub.hold=500}
@@ -1916,16 +1976,16 @@ let creditsSkip=null;
 /* ---------- combate leve: o protagonista é frágil, ele se defende ---------- */
 const ENEMY=[
  {n:'Catador',col:'#6a4a30',hd:'#c9a07a',sp:.32,steal:1},
- {n:'Capataz',col:'#2e3a6a',hd:'#d9b48a',sp:.42,cap:1},
- {n:'Sombra de pó',col:'#16302a',hd:'#2f5a4c',sp:.24,ghost:1},
- {n:'Polido',col:'#b09878',hd:'#e8d8c0',sp:.3,smile:1},
- {n:'Guarda',col:'#24503a',hd:'#d9a982',sp:.46,cap:1},
- {n:'Guarda do templo',col:'#dcd8cc',hd:'#c9a05a',sp:.46,cap:1},
- {n:'Sentinela',col:'#bcb6a8',hd:'#3df2d0',sp:.5,synth:1}];
+ {n:'Capataz',ia:'golpe',av:42,bote:2.9,perto:36,col:'#2e3a6a',hd:'#d9b48a',sp:.42,cap:1},
+ {n:'Sombra de pó',ia:'ouve',av:30,bote:1.8,perto:34,col:'#16302a',hd:'#2f5a4c',sp:.24,ghost:1},
+ {n:'Polido',ia:'costas',av:20,bote:2.3,perto:28,col:'#b09878',hd:'#e8d8c0',sp:.3,smile:1},
+ {n:'Guarda',ia:'escudo',av:34,bote:2.3,perto:32,col:'#24503a',hd:'#d9a982',sp:.46,cap:1},
+ {n:'Guarda do templo',ia:'escudo',av:28,bote:2.6,perto:34,col:'#dcd8cc',hd:'#c9a05a',sp:.46,cap:1},
+ {n:'Sentinela',ia:'golpe',av:46,bote:3.7,perto:58,col:'#bcb6a8',hd:'#3df2d0',sp:.5,synth:1}];
 const ENEMY_N=[5,6,5,6,6,7,7];
-const ENEMY_VAR=[{n:'Rato-gente',col:'#4a3a2a',hd:'#a08060',sp:.55,steal:1},{n:'Vigia de esteira',col:'#3a2a5a',hd:'#ff3d9a',sp:.6,cap:1},{n:'Afogado',col:'#0e2a2a',hd:'#5dff9a',sp:.34,ghost:1},{n:'Vizinho dedo-duro',col:'#7a6650',hd:'#e2cba8',sp:.4,smile:1},{n:'Podador',col:'#3a5a2a',hd:'#ffd76a',sp:.55,cap:1},{n:'Coroinha',col:'#efe9da',hd:'#e8c860',sp:.5,smile:1},{n:'Drone de serviço',col:'#9aa6c0',hd:'#ffc94a',sp:.7,synth:1}];
+const ENEMY_VAR=[{n:'Rato-gente',ia:'ladrao',av:22,bote:2.5,perto:34,col:'#4a3a2a',hd:'#a08060',sp:.55,steal:1},{n:'Vigia de esteira',ia:'vigia',av:52,grito:'PEGA!',col:'#3a2a5a',hd:'#ff3d9a',sp:.6,cap:1},{n:'Afogado',ia:'ouve',av:44,bote:2.9,perto:48,col:'#0e2a2a',hd:'#5dff9a',sp:.34,ghost:1},{n:'Vizinho dedo-duro',ia:'vigia',av:52,grito:'EU VI!',col:'#7a6650',hd:'#e2cba8',sp:.4,smile:1},{n:'Podador',ia:'duplo',av:28,bote:2.4,perto:32,col:'#3a5a2a',hd:'#ffd76a',sp:.55,cap:1},{n:'Coroinha',ia:'vigia',av:52,grito:'INTRUSO!',col:'#efe9da',hd:'#e8c860',sp:.5,smile:1},{n:'Drone de serviço',ia:'voador',av:34,bote:3.1,perto:92,col:'#9aa6c0',hd:'#ffc94a',sp:.7,synth:1}];
 function setupEnemies(L){lv.foes=[];const used=new Set((L.npcSpots||[]).map(s=>s.r));[L.pat,L.pat2,L.pat3].forEach(t=>{if(t){used.add(t.r);used.add(t.r+1)}});let sp=(L.spots||[]).filter(q=>q.r>4&&q.r<lv.h-8&&(q.b-q.a)>=3&&!used.has(q.r));if(sp.length<(ENEMY_N[lvIdx]||2))sp=(L.spots||[]).filter(q=>q.r>4&&q.r<lv.h-7&&(q.b-q.a)>=2&&!used.has(q.r));sp.sort((a,b)=>a.r-b.r);if(!sp.length)return;
- const n=Math.min(ENEMY_N[lvIdx]||2,sp.length);for(let k=0;k<n;k++){const q=sp[Math.floor((k+.5)/n*sp.length)];const min=q.a*T+1,max=(q.b+1)*T-11;lv.foes.push({x:min+(max-min)*Math.random(),y:(lv.h-1-q.r)*T-14,min,max,dir:Math.random()<.5?-1:1,st:0,stun0:0,spared:0,t:Math.random()*100|0,dead:0,gone:0,hold:0,leave:0,type:(k%3===2&&ENEMY_VAR[lvIdx])||ENEMY[lvIdx]||ENEMY[0]})}}
+ const n=Math.min(ENEMY_N[lvIdx]||2,sp.length);for(let k=0;k<n;k++){const q=sp[Math.floor((k+.5)/n*sp.length)];const min=q.a*T+1,max=(q.b+1)*T-11;lv.foes.push({x:min+(max-min)*Math.random(),y:(lv.h-1-q.r)*T-14,min,max,dir:Math.random()<.5?-1:1,st:0,stun0:0,spared:0,t:Math.random()*100|0,dead:0,gone:0,hold:0,leave:0,type:(k%2===1&&ENEMY_VAR[lvIdx])||ENEMY[lvIdx]||ENEMY[0]})}}
 function enemyHit(e){if(P.inv>0||busy)return;const d=Math.sign(P.x-e.x)||1;if(OPT.assist){P.vx=2.4*d;P.vy=-2;P.inv=60;SFX.wall();return}
  if(P.hp<=1){P.inv=0;hurt();return}P.hp--;gs.hits=(gs.hits||0)+1;P.vx=2.4*d;P.vy=-2.2;P.inv=80;SFX.hurt();shake=8;
  for(let i=0;i<8;i++)parts.push({x:P.x+5,y:P.y+7,vx:(Math.random()-.5)*2.4,vy:-Math.random()*2,l:24,c:'#3df2d0'});
@@ -1935,7 +1995,7 @@ const SPAREC=['Vai. Vai embora.','Não hoje.','Levanta. Some daqui.'];
 function updFoes(){if(!lv.foes)return;const hb={x:P.x+2,y:P.y+2,w:P.w-4,h:P.h-3};
  if(P.swing>0)P.swing--;if(P.swingCd>0)P.swingCd--;
  if(prs.hit&&!(P.swingCd>0)&&!busy){P.swing=12;P.swingCd=24;whoosh();const box={x:P.face>0?P.x+6:P.x-16,y:P.y-2,w:20,h:18};P.swingBox=box;P.swingT=lv.time;
-  for(const e of lv.foes)if(!e.gone&&!e.dead&&!e.leave&&e.st<=0&&ov(box,{x:e.x,y:e.y,w:10,h:14})){e.st=e.type.ghost?150:210;e.stun0=e.st;e.wind=e.lunge=e.rec=0;e.kbv=P.face*2.8;e.flash=10;hitStop=Math.max(hitStop,4);clangHit();SFX.thud();shake=5;P.vx-=P.face*.5;floatTxt(e.x+5,e.y-4,e.type.ghost?'DESFEZ!':'ATORDOADO!','#fff1a8');hitRing(e.x+5,e.y+6);for(let i=0;i<6;i++)parts.push({x:e.x+5,y:e.y+4,vx:(Math.random()-.5)*2,vy:-Math.random()*1.5,l:18,c:'#fff1a8'});if(!gs.heard.firstStun){gs.heard.firstStun=1;setTimeout(()=>{if(state==='level'&&!bub)say(P,charName(),'Ele caiu. Eu posso passar. Ou...','Sael')},500)}}}
+  for(const e of lv.foes)if(!e.gone&&!e.dead&&!e.leave&&e.st<=0&&ov(box,{x:e.x,y:e.y,w:10,h:14})&&!aparou(e,P.face)){e.st=e.type.ghost?150:210;e.stun0=e.st;e.wind=e.lunge=e.rec=0;e.kbv=P.face*2.8;e.flash=10;hitStop=Math.max(hitStop,4);clangHit();SFX.thud();shake=5;P.vx-=P.face*.5;floatTxt(e.x+5,e.y-4,e.type.ghost?'DESFEZ!':'ATORDOADO!','#fff1a8');hitRing(e.x+5,e.y+6);for(let i=0;i<6;i++)parts.push({x:e.x+5,y:e.y+4,vx:(Math.random()-.5)*2,vy:-Math.random()*1.5,l:18,c:'#fff1a8'});if(!gs.heard.firstStun){gs.heard.firstStun=1;setTimeout(()=>{if(state==='level'&&!bub)say(P,charName(),'Ele caiu. Eu posso passar. Ou...','Sael')},500)}}}
  for(const e of lv.foes){if(e.gone)continue;e.t++;
   if(e.dead){e.dead++;if(e.dead>70)e.gone=1;continue}
   if(e.leave){e.leave++;e.x+=e.dir*.6;if(e.leave>120)e.gone=1;continue}
@@ -1944,19 +2004,20 @@ function updFoes(){if(!lv.foes)return;const hb={x:P.x+2,y:P.y+2,w:P.w-4,h:P.h-3}
    if(near&&keys.hit&&!busy){e.hold++;if(e.hold>=60){e.dead=1;gs.kills=(gs.kills||0)+1;gs.mer--;if(gs.kills%2===0)gs.trust=(gs.trust||0)-1;SFX.thud();hudKey='';for(let i=0;i<16;i++)parts.push({x:e.x+5,y:e.y+7,vx:(Math.random()-.5)*1.6,vy:-Math.random()*1.2,l:40,c:`rgba(${lv.pal.dust},.7)`});setTimeout(()=>{if(state==='level')say(P,charName(),KILLC[Math.min(gs.kills-1,KILLC.length-1)],'Sael','#ff6a7a')},700)}}else e.hold=Math.max(0,e.hold-2);
    if(e.st===0&&!e.dead){const so=e.sozinho;e.sozinho=0;e.hold=0;if(!so)e.spared++;if(!so&&e.spared>=2){e.leave=1;e.dir=P.x<e.x?1:-1;gs.spared=(gs.spared||0)+1;if(gs.spared<=2)gs.mer++;if(!bub)say(P,charName(),SPAREC[(gs.spared-1)%SPAREC.length],'Sael')}}
    continue}
+  if(e.salto)saltaFoe(e);else if(IAS[e.type.ia])IAS[e.type.ia](e);else{
   const aggro=Math.abs(P.y-e.y)<18&&Math.abs(P.x-e.x)<(has('sapatos')?48:72)&&!busy;
   if(e.wind>0){e.wind--;if(e.wind===0){e.lunge=16;SFX.wall()}}
   else if(e.lunge>0){e.lunge--;e.x+=e.dir*(e.type.ghost?1.6:2.1);if(e.lunge===0)e.rec=45}
   else if(e.rec>0){e.rec--;e.x-=e.dir*.25}
   else{if(aggro)e.dir=Math.sign(P.x-e.x)||e.dir;
    if(aggro&&Math.abs(P.x-e.x)<30&&!(P.inv>0)){e.wind=OPT.assist?50:30;e.dir=Math.sign(P.x-e.x)||e.dir}
-   else e.x+=e.dir*e.type.sp*(aggro?1.5:1)}if(e.x<e.min){e.x=e.min;e.dir=1}if(e.x>e.max){e.x=e.max;e.dir=-1}
+   else e.x+=e.dir*e.type.sp*(aggro?1.5:1)}}if(e.x<e.min){e.x=e.min;e.dir=1}if(e.x>e.max){e.x=e.max;e.dir=-1}
   const eb={x:e.x+1,y:e.y+1,w:8,h:13};
   for(const v of lv.vents)if(ventOn(v)&&ov(eb,{x:v.x*T+3,y:(v.y-3)*T,w:10,h:3*T})){e.st=e.stun0=200;e.sozinho=1;break}
   if(wireOn()){const tx=Math.floor((e.x+5)/T),ty=Math.floor((e.y+8)/T);if(tile(tx,ty)==='x'||tile(tx,ty+1)==='x'){e.st=e.stun0=200;e.sozinho=1}}
   for(const r of lv.rocks)if(ov(eb,{x:r.x,y:r.y,w:6,h:6})){e.st=e.stun0=220;e.sozinho=1}
   if(e.st>0){e.wind=e.lunge=e.rec=0;SFX.thud();continue}
-  if(ov(hb,eb)&&!(e.rec>0))enemyHit(e)}}
+  if(ov(hb,eb)&&!(e.rec>0)&&!e.salto&&!(TOQUE[e.type.ia]&&TOQUE[e.type.ia](e)))enemyHit(e)}}
 function drawFoeSpr(e,x,y,f,step){const ty=e.type,c=ty.col,dk=shade(c,.62),lt=shade(c,1.25),O='#0a0810',w=e.wind>0,lu=e.lunge>0;
  const crouch=w?1:0;y+=crouch;
  // contorno
@@ -2467,7 +2528,7 @@ function patProp(k,t,p){ctx.save();
  ctx.restore()}
 
 /* ---------- perigos novos da metade de cima de cada camada ---------- */
-const upperHalf=()=>lv.pat&&P&&P.y<lv.pat.ky*T;
+const upperHalf=()=>lv.pat&&P&&(P.y<lv.pat.ky*T||!!naSala());
 function setupHaz(){lv.gust=null;lv.conv=null;lv.convAt=null;lv.water=null;if(lv.arena||!lv.pat)return;const ky=lv.pat.ky;
  if(lvIdx===0)lv.gust={phase:'calm',t:0,len:420,dir:1,said:false};
  if(lvIdx===1){lv.conv=[];lv.convAt={};const R=rng((lv.L.seed^0x3c3c)>>>0);
@@ -2574,10 +2635,12 @@ hazHint=function(){const h=_hazHint0();if(h)return h;
 /* ---------- pontes do sino (Relicário), feixes de luz (Coroa) e a fuga do último trecho ---------- */
 const RISER={0:['200,140,90','Uma nuvem de pó sobe pelo poço. Se ela me pegar, eu viro parte dela.','A nuvem de pó está subindo. Não pare.'],1:['225,230,255','A caldeira estourou. O vapor tá subindo atrás de mim!','O vapor quente está subindo. Suba!'],3:['8,6,16','Estão apagando as luzes do prédio, andar por andar. Atrás de mim.','O apagão está subindo. Fique na luz: suba!'],4:['30,80,36','Os cipós estão crescendo. Rápido demais.','Os cipós estão subindo. Não deixe que te alcancem.'],5:['235,232,220','O pó branco do Relicário tá vindo. Tem rosto nele.','O pó branco está subindo. Suba sem olhar pra trás.'],6:['255,250,230','A Luz está descendo pelo casco e queimando o caminho de baixo.','A luz queima o caminho de baixo. Suba!']};
 const bellOn=()=>{const k=lv.time%240;return k<150};
+/* a ponte do silêncio firma um instante antes de o sino calar, para dar tempo de trocar de uma para a outra */
+const calado=()=>{const k=lv.time%240;return k>=138||k<8};
 const bellWarn=()=>{const k=lv.time%240;return k>=120&&k<150};
-const beamPhase=b=>{const k=(lv.time+b.off)%260;return k<150?'off':k<190?'warn':'on'};
+const beamPhase=b=>{if(b.fixo)return lv.lente>40?'off':lv.lente>0?'warn':'on';const k=(lv.time+b.off)%260;return k<150?'off':k<190?'warn':'on'};
 const _solidAt0=solidAt,_platAt0=platAt;
-solidAt=function(x,y){const c=tile(x,y);if(c==='b')return bellOn();return _solidAt0(x,y)};
+solidAt=function(x,y){const c=tile(x,y);if(c==='b')return lv.binv&&lv.binv[x+','+y]?calado():bellOn();return _solidAt0(x,y)};
 const _setupHaz1=setupHaz,_updHaz1=updHaz,_drawHaz1=drawHaz,_hazHint1=hazHint;
 const thirdPart=()=>lv.pat2&&P&&P.y<lv.pat2.ky*T;
 setupHaz=function(){_setupHaz1();lv.bells=null;lv.beams=null;lv.riser=null;if(lv.arena||!lv.pat)return;const ky=lv.pat.ky,R=rng((lv.L.seed^0x1f1f)>>>0);
@@ -3490,7 +3553,7 @@ const KNAMES={Space:'Espaço',ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',Arr
 function keyName(c){if(!c)return '—';if(KNAMES[c])return KNAMES[c];if(c.startsWith('Key'))return c.slice(3);if(c.startsWith('Digit'))return c.slice(5);if(c.startsWith('Numpad'))return 'Num '+c.slice(6);return c}
 let kn=a=>keyName(BIND[a]&&BIND[a][0]);
 const PADN=['A','B','X','Y','LB','RB','LT','RT','Select','Start','L3','R3','↑','↓','←','→','Guia'];
-const padName=i=>PADN[i]||('botão '+i);
+let padName=i=>PADN[i]||('botão '+i);
 const KTOK={X:'hit',F:'act',C:'book',R:'reset','↑':'up','↓':'down',Z:'jump','Espaço':'jump',P:'esc'};
 function keyTxt(s){return typeof s!=='string'?s:s.replace(/\[(X|F|C|R|↑|↓|Z|Espaço)\]/g,(m,t)=>'['+kn(KTOK[t])+']')}
 toast=(f=>function(s,...a){return f(keyTxt(s),...a)})(toast);
@@ -3651,7 +3714,7 @@ updFoes=(f=>function(){const W=wNow();gsw();
  if(W!==WEAPONS.cano&&lv.foes&&!busy){
   const press=prs.hit&&!(P.swingCd>0),auto=W.auto&&keys.hit&&!(P.autoCd>0)&&!press;
   if(press){prs.hit=false;P.swing=W.sw;P.swingSw=W.sw;P.swingCd=W.cd;whoosh();const box=W.box(P.face);P.swingBox=box;P.swingT=lv.time;
-   for(const e of lv.foes)if(!e.gone&&!e.dead&&!e.leave&&e.st<=0&&ov(box,{x:e.x,y:e.y,w:10,h:14}))stunFoe(e,W.stun,P.face*(W===WEAPONS.lanca?3.4:2.4));
+   for(const e of lv.foes)if(!e.gone&&!e.dead&&!e.leave&&e.st<=0&&ov(box,{x:e.x,y:e.y,w:10,h:14})&&!aparou(e,P.face))stunFoe(e,W.stun,P.face*(W===WEAPONS.lanca?3.4:2.4));
    if(W.shoot==='flecha'){if(gs.arrows>0){gs.arrows--;fireShot('flecha');hudKey='';if(gs.arrows===0)toast('Acabaram as flechas. A Mira vende mais.')}else if(!lv.noArrowSaid){lv.noArrowSaid=1;toast('Sem flechas. O arco só bate de perto.')}}
    if(W.shoot==='bala'){fireShot('bala');P.autoCd=W.auto}}
   else if(auto){fireShot('bala');P.autoCd=W.auto;P.swing=Math.max(P.swing,3);P.swingSw=W.sw}}
@@ -3661,7 +3724,7 @@ updFoes=(f=>function(){const W=wNow();gsw();
  // tiros
  const S=lv.shots;if(S)for(let i=S.length-1;i>=0;i--){const s=S[i];s.t++;s.x+=s.vx;s.y+=s.vy;if(s.kind==='flecha')s.vy+=.03;let hit=false;
   if(s.t>100||s.x<0||s.x>LW*T||solidAt(Math.floor(s.x/T),Math.floor(s.y/T))){for(let k=0;k<4;k++)parts.push({x:s.x,y:s.y,vx:-s.vx*.1+(Math.random()-.5),vy:-Math.random(),l:10,c:s.kind==='bala'?'#ffd23d':'#c8a070'});S.splice(i,1);continue}
-  if(lv.foes)for(const e of lv.foes)if(!e.gone&&!e.dead&&!e.leave&&e.st<=0&&ov({x:s.x-2,y:s.y-1,w:4,h:3},{x:e.x,y:e.y,w:10,h:14})){stunFoe(e,WEAPONS[s.kind==='bala'?'ak':'arco'].stun,s.f*1.6);hit=true;break}
+  if(lv.foes)for(const e of lv.foes)if(!e.gone&&!e.dead&&!e.leave&&e.st<=0&&ov({x:s.x-2,y:s.y-1,w:4,h:3},{x:e.x,y:e.y,w:10,h:14})){if(!aparou(e,s.f))stunFoe(e,WEAPONS[s.kind==='bala'?'ak':'arco'].stun,s.f*1.6);hit=true;break}
   if(hit)S.splice(i,1)}
  // orelhas e as súplicas do Sael
  if(lv.foes)lv.foes.forEach((e,i)=>{if(e.dead&&!before[i]&&!e.earT){e.earT=1;gs.ears=(gs.ears||0)+1;floatTxt(e.x+5,e.y-6,'+1 orelha','#e8c0a0');onKill()}})})(updFoes);
@@ -4023,6 +4086,7 @@ function drawFg(){if(!lv||lv.arena||lv.tut||!lv.map)return;const [col,kind]=FGK[
 drawPlayer=(f=>function(){f();try{drawFg()}catch(e){}})(drawPlayer);
 /* ---------- 0.33: clicar na versão procura atualização e mostra o que mudou ---------- */
 const CHANGELOG=[
+ ["0.62",["Cada camada tem uma ideia própria desde o começo: vento no Fosso, esteiras que mudam de lado nas Fábricas, silêncio na Cisterna, holofotes nas Janelas, folhas nos Jardins, pontes de sino no Relicário e feixes de luz na Coroa.", "Os inimigos agora se comportam de jeitos diferentes: tem quem roube fichas e fuja, quem se proteja com escudo, quem chame ajuda e quem ataque do ar.", "Os puzzles dos alçapões ganham um passo novo cada vez que voltam.", "A Draga, o Olho e a Duquesa têm golpes novos no meio da luta.", "A máscara, as luvas isolantes e o capacete seguram um golpe e recarregam a cada poste novo.", "O menu inicial ganhou Continuar, que leva direto à partida mais recente, e os espaços salvos ficaram mais fáceis de ler.", "A loja da Mira mostra quanto falta para cada compra, compara as armas e avisa antes de vender um troféu, porque a Odete deixa de contar aquela história.", "Dá para trocar de arma durante a fase com T, e entre arco e escudo com G. No controle, LT e RT.", "As opções explicam o que cada uma faz, e as conquistas dizem como ganhar cada uma."]],
  ["0.61",["Cabeça dos personagens um pouco menor.", "Ninguém muda mais de tamanho nas conversas nem no fim dos chefões.", "Armas e objetos na mão redesenhados.", "Capa e ícone atualizados com o desenho novo do Sael.", "Toda partida agora tem folhas-trampolim nos Jardins."]],
  ["0.60",["O arco e o escudo agora são vendidos na loja da Mira. Você leva um dos dois, além da arma de mão, e pode trocar na pausa. Quem já jogava continua com o que tinha.", "Cachecol redesenhado, que assenta na roupa e passa por baixo da barba e do cabelo, e rostos com o queixo mais marcado.", "Os personagens não mudam mais de tamanho ao atacar, pular, andar e cair.", "Quem mostra, entrega ou recebe algo usa o próprio braço, e a arma fica guardada nas conversas.", "Sael aparece com o visual atual na introdução e na cena da Raiz. Capa e ícone do jogo refeitos.", "Os baús foram redesenhados com o material de cada camada, e aparece um aviso de [F] por vez.", "As legendas das falas ficaram mais altas na tela, com letra maior e fundo mais escuro.", "O Pip devolve as cinco fichas uma vez só.", "Na pausa, o botão do caderno de pistas combina com os outros. No celular, o caderno não perde mais o toque logo depois de virar a folha arrastando."]],
  ["0.59",["Os braços, as pernas e o andar de todos os personagens foram corrigidos em todos os movimentos.", "Personalização mais simples: roupas redesenhadas, acessórios que combinam com elas e um cachecol que faz parte da roupa. Quem já joga continua com a aparência mais parecida.", "O visual das cenas, telas e fases foi revisado: nada mais aparece cortado ou solto, e fichas e enfeites não ficam na frente de outros itens.", "No celular, as escolhas não cobrem mais os personagens. No fim dos chefões, os avisos esperam a cena acabar."]],
@@ -5070,7 +5134,7 @@ D.draw=function(B){const p=lv.pal,t=lv.time;
 /* ---------- 0.42: toda fumaça quente das grades machuca (a máscara protege) ---------- */
 function steamHurt(){if(!lv||busy||state!=='level'||!P||P.inv>0||P.dead||P.respawn)return;const S=lv.steam||[];if(!S.length)return;
  const hb={x:P.x+2,y:P.y+2,w:P.w-4,h:P.h-3};
- for(const p of S){if(p.w)continue;const f=p.l/p.L;if(f>.8)continue;const r=Math.max(2,p.r*.8);if(ov(hb,{x:p.x-r,y:p.y-r,w:r*2,h:r*2})){if(has('mascara')){if(!lv.maskTip){lv.maskTip=1;toast('A máscara de filtro segura o vapor.')}return}hurt();return}}}
+ for(const p of S){if(p.w)continue;const f=p.l/p.L;if(f>.8)continue;const r=Math.max(2,p.r*.8);if(ov(hb,{x:p.x-r,y:p.y-r,w:r*2,h:r*2})){if(!itemSegura('mascara'))hurt();return}}}
 updSteam=(f=>function(){f();try{steamHurt()}catch(e){}})(updSteam);
 /* ---------- 0.42: o objeto de cada patamar fica embaixo do F (centralizado), e o piso de vidro do Baile aparece na fase ---------- */
 const PROPCX={6:215,7:194,8:190,9:190,10:192,12:195,13:197,14:199,15:203,16:220,18:204,20:158};
@@ -8472,6 +8536,8 @@ Object.assign(I18N,{"Cada chefão tem agora a sua cena de fim: Sael derruba a ca
 /* novidades da 0.56 em inglês */
 Object.assign(I18N,{"As falas durante a fase agora aparecem como legenda de filme, embaixo da tela e com o nome de quem fala, e somem bem mais rápido. As falas curtas de Sael também ficaram mais claras.": "Lines spoken during a level now show as film-style subtitles at the bottom of the screen, with the speaker's name, and clear much sooner. Sael's short lines are clearer too.", "Lúmen e orelhas agora aparecem na tela, ao lado das fichas, e o jogo explica para que serve cada um.": "Lumen and ears now show on screen next to your tokens, and the game explains what each one is for.", "Sael agora usa as mãos: puxa alavancas, empurra caixas, gira válvulas e aperta painéis. A arma vai na mão, e nas costas quando ele precisa das duas.": "Sael now uses his hands: he pulls levers, pushes crates, turns valves and presses panels. The weapon stays in his hand, and goes on his back when he needs both.", "As sombras da Cisterna agora podem ser finalizadas, e cada uma se desfaz do seu jeito na água.": "The Cistern's shadows can now be finished, and each one comes apart in the water in its own way.", "Cada escolha no Mercado da Escada agora é uma cena animada, e Ione percebe quando você está com o cartão de ponto dela.": "Every choice at the Stair Market now plays out as an animated scene, and Ione notices when you're carrying her time card.", "A Odete agora tem a própria banca no mercado, em todas as visitas, e a loja da Mira ganhou visual novo.": "Odete now has her own stall at the market on every visit, and Mira's shop has a new look.", "O caderno de Sael agora parece um caderno de verdade: anotações à mão, setas e rabiscos.": "Sael's notebook now looks like a real one, with handwritten notes, arrows and doodles.", "Armadilhas, painéis dos puzzles, postes, alavancas, caixas e enfeites foram redesenhados com o material de cada camada. As armadilhas avisam melhor quando vão ligar.": "Traps, puzzle panels, lampposts, levers, crates and decorations were redrawn in the materials of each layer. Traps now warn you more clearly before they switch on.", "Várias cenas ganharam cenários e objetos novos, como a oficina da Ione e a sala de descanso, e os cartazes de procurado agora ficam nas paredes dos prédios.": "Several story scenes have new sets and objects, such as Ione's workshop and the break room, and wanted posters now sit on building walls."});
 
+/* novidades da 0.62 em inglês */
+Object.assign(I18N,{"Cada camada tem uma ideia própria desde o começo: vento no Fosso, esteiras que mudam de lado nas Fábricas, silêncio na Cisterna, holofotes nas Janelas, folhas nos Jardins, pontes de sino no Relicário e feixes de luz na Coroa.": "Every layer now has its own idea from the start: wind in the Pit, belts that switch direction in the Factories, silence in the Cistern, searchlights in the Windows, leaves in the Gardens, bell bridges in the Reliquary and light beams in the Crown.", "Os inimigos agora se comportam de jeitos diferentes: tem quem roube fichas e fuja, quem se proteja com escudo, quem chame ajuda e quem ataque do ar.": "Enemies now behave in different ways: some steal tokens and run, some hide behind a shield, some call for help and some attack from the air.", "Os puzzles dos alçapões ganham um passo novo cada vez que voltam.": "Hatch puzzles gain a new step each time they return.", "A Draga, o Olho e a Duquesa têm golpes novos no meio da luta.": "The Dredge, the Eye and the Duchess have new attacks in the middle of the fight.", "A máscara, as luvas isolantes e o capacete seguram um golpe e recarregam a cada poste novo.": "The mask, the insulated gloves and the helmet block one hit and recharge at every new lamp post."});
 /* novidades da 0.61 em inglês */
 Object.assign(I18N,{"Cabeça dos personagens um pouco menor.": "Characters have slightly smaller heads.", "Ninguém muda mais de tamanho nas conversas nem no fim dos chefões.": "No one changes size during conversations or boss endings anymore.", "Armas e objetos na mão redesenhados.": "Weapons and held objects redrawn.", "Capa e ícone atualizados com o desenho novo do Sael.": "Cover art and icon updated with Sael's new look.", "Toda partida agora tem folhas-trampolim nos Jardins.": "The Gardens now have springy leaves in every playthrough."});
 /* novidades da 0.60 em inglês */
@@ -8500,6 +8566,8 @@ Object.assign(I18N,{"Todos os personagens redesenhados em pixel, de Sael aos che
 "O jogo ficou mais leve no celular.": "The game runs lighter on phones."});
 /* novidades da 0.57 em inglês */
 Object.assign(I18N,{"Todos os personagens foram redesenhados no mesmo estilo ilustrado, de Sael aos chefões.": "Every character has been redrawn in the same illustrated style, from Sael to the bosses.", "Movimentos, golpes e finalizações com mais peso: cada inimigo e cada chefão se prepara, ataca e se recompõe do seu jeito.": "Weightier movement, attacks and finishers: every enemy and every boss winds up, strikes and recovers in its own way.", "Armas novas, bem presas à mão de Sael.": "New weapon art that sits properly in Sael's hand.", "Editor de personagem inteiro no estilo novo: cabelos, barbas, raças, roupas e acessórios.": "The whole character editor in the new style: hair, beards, races, outfits and accessories.", "Introdução repintada: o planeta, o deserto, a Agulha, a Luz e o despertar de Sael. O jogo também tem capa e ícone novos.": "Repainted introduction: the planet, the desert, the Needle, the Light and Sael's awakening. The game also has new cover art and a new icon."});
+/* novidades da 0.62: loja, menus e HUD */
+Object.assign(I18N,{"O menu inicial ganhou Continuar, que leva direto à partida mais recente, e os espaços salvos ficaram mais fáceis de ler.": "The title screen now has Continue, which takes you straight to your latest game, and save slots are easier to read.", "A loja da Mira mostra quanto falta para cada compra, compara as armas e avisa antes de vender um troféu, porque a Odete deixa de contar aquela história.": "Mira's shop shows how many tokens you're short, compares weapons and warns you before you sell a trophy, because Odete can no longer tell that story.", "Dá para trocar de arma durante a fase com T, e entre arco e escudo com G. No controle, LT e RT.": "You can switch weapons during a level with T, and between bow and shield with G. On a controller, LT and RT.", "As opções explicam o que cada uma faz, e as conquistas dizem como ganhar cada uma.": "Each option now explains what it does, and achievements say how to earn them."});
 /* ---------- 0.56: poste e alavanca feitos do material de cada camada ----------
    Só desenho: lugar, tamanho de toque e regras não mudam. Medidas em pixels de arte (2 por pixel do jogo).
    Vermelho = apagado / ainda não puxada. Ciano = aceso / puxada.
@@ -8744,8 +8812,7 @@ function updBolhas(){const S=lv.bolhas||(lv.bolhas=[]);
   b.y-=BOLHA.vel;b.x=b.x0+Math.sin(b.l*.16+b.k*6)*1.5;if(b.y-b.r<=b.topo)b.pop=1}}
 function bolhaMachuca(){if(busy||state!=='level'||!P||P.inv>0||P.dead||P.respawn||P.climb)return;const hb={x:P.x+2,y:P.y+2,w:P.w-4,h:P.h-3};
  for(const b of lv.bolhas){if(b.pop||b.aviso)continue;const r=b.r*.75;if(!ov(hb,{x:b.x-r,y:b.y-r,w:r*2,h:r*2}))continue;
-  if(has('mascara')){if(!lv.maskTip){lv.maskTip=1;toast('A máscara de filtro segura o vapor.')}b.pop=1;continue}
-  b.pop=1;hurt();return}}
+  b.pop=1;if(!itemSegura('mascara'))hurt();return}}
 /* desenho guardado por tamanho e tom: contorno fino, borda furta-cor, miolo transparente e brilho */
 const BOLHAS16={},FURTA=[['#ff7cc4','#ffd070','#fff3c4','#ff5fae'],['#c79bff','#ff9ad2','#ffe2f4','#a778f0']];
 function bolha16(r,tom){const id=r*2+tom;if(BOLHAS16[id])return BOLHAS16[id];const n=r*2+3,m=r+1,[c,g]=mk16(n,n),F=FURTA[tom];
@@ -12443,18 +12510,20 @@ function ocupados55(){const O=[],bl=(x,y,l=0)=>O.push([x-l,x+l,y+1]),px=(a,b,y)=
 const enfeite55=o=>[Math.floor((o.x-2)/T),Math.floor((o.x+(o.w||12))/T),o.hang?Math.round((o.y+1)/T)-1:Math.round(o.y/T)];
 function repoeRachados(){if(window.__ZDEV&&window.__SEMFIRMA)return 0;if(!lv||lv.arena||lv.tut||!lv.map||!lv.racha0)return 0;
  const M=(x,y)=>(lv.map[y]||[])[x]||'#',conta=()=>lv.map.reduce((n,r)=>n+r.filter(c=>c==='B').length,0),O=ocupados55(),V=(lv.life||[]).map(enfeite55),sd=(lv.L&&lv.L.seed)||0,andar=new Set(lv.wpRows||[]),C=[],
+  TS=((lv.L&&lv.L.rows.salas)||[]).flatMap(q=>q.t.p.map(([r,a,b,k])=>[lv.h-1-q.r-r,a,b,k])),salaY=new Set(TS.map(q=>q[0])),// trechos à mão: os blocos deles são os desenhados em 002z
   ficha=(a,b,y)=>(lv.tokens||[]).some(q=>q.y===y-1&&q.x>=a&&q.x<=b),aberto=k=>k<1||k>LW-2,toca=(L,a,b,y)=>L.some(q=>q[2]===y&&q[0]<=b&&q[1]>=a),
   G=lv.L&&lv.L.racha&&lv.L.racha.seed===sd?lv.L.racha.l:[];// os trechos desta mesma camada antes de recomeçar
  // trecho a..b do piso y: nada em cima, embaixo nem em volta
- const tenta=(a,b,y,inteira)=>{for(let k=a;k<=b;k++)for(const j of [y-2,y-1,y+1])if(M(k,j)!=='.')return;const ja=G.some(q=>q.a===a&&q.b===b&&q.y===y);if(toca(O,a,b,y)||!ja&&toca(V,a,b,y))return;C.push({a,b,y,ja,n:b-a+1,o:(ja?-9:ficha(a,b,y)?2:0)+(inteira?0:1)+hash(a+sd%977,y)/4294967296})};
- for(let y=4;y<lv.h-4;y++){if(andar.has(y))continue;for(let x=1;x<LW-1;x++){if(M(x,y)!=='='||M(x-1,y)==='=')continue;let b=x;while(M(b+1,y)==='=')b++;const n=b-x+1,l=aberto(x-1)||M(x-1,y)==='.',r=aberto(b+1)||M(b+1,y)==='.';
+ const tenta=(a,b,y,inteira)=>{for(let k=a;k<=b;k++)for(const j of [y-2,y-1,y+1])if(M(k,j)!=='.')return;const ja=G.some(q=>q.a===a&&q.b===b&&q.y===y);if(toca(O,a,b,y))return;const enf=toca(V,a,b,y);// com enfeite só em último caso: aí o enfeite sai
+  C.push({a,b,y,ja,n:b-a+1,o:(ja?-9:ficha(a,b,y)?2:0)+(inteira?0:1)+(!ja&&enf?4:0)+hash(a+sd%977,y)/4294967296})};
+ for(let y=4;y<lv.h-4;y++){if(andar.has(y)||salaY.has(y))continue;for(let x=1;x<LW-1;x++){if(M(x,y)!=='='||M(x-1,y)==='=')continue;let b=x;while(M(b+1,y)==='=')b++;const n=b-x+1,l=aberto(x-1)||M(x-1,y)==='.',r=aberto(b+1)||M(b+1,y)==='.';
    if(n>1&&n<=RACHA.max){if(l&&r)tenta(x,b,y,true)}
    for(const w of [3,2])if(n-w>=RACHA.firme){if(l)tenta(x,x+w-1,y);if(r)tenta(b-w+1,b,y)}}}
- C.sort((p,q)=>p.o-q.o||p.y-q.y||p.a-q.a||p.b-q.b);let falta=lv.racha0-conta(),t=0;const F=[];if(G.length)falta=Math.min(falta,G.reduce((n,q)=>n+q.b-q.a+1,0));// recomeçar não põe trecho a mais
+ C.sort((p,q)=>p.o-q.o||p.y-q.y||p.a-q.a||p.b-q.b);let falta=lv.racha0-conta()-TS.reduce((n,[y,a,b,k])=>{if(k==='B')for(let x=a;x<=b;x++)n+=M(x,y)!=='B';return n},0),t=0;const F=[];if(G.length)falta=Math.min(falta,G.reduce((n,q)=>n+q.b-q.a+1,0));// recomeçar não põe trecho a mais
 
  for(const d of RACHA.longe)for(const c of C){if(falta<1)break;if(c.n>falta+1)continue;let perto=false;for(let j=c.y-d;j<=c.y+d&&!perto;j++)perto=j>=0&&j<lv.h&&lv.map[j].includes('B');if(perto&&!c.ja||M(c.a,c.y)==='B'||M(c.b,c.y)==='B')continue;
   for(let k=c.a;k<=c.b;k++)lv.map[c.y][k]='B';falta-=c.n;t+=c.n;F.push(c);
-  if(c.ja&&lv.life)lv.life=lv.life.filter(o=>!toca([enfeite55(o)],c.a,c.b,c.y));// ao recomeçar, os enfeites são sorteados de novo: o que caiu aqui sai, o trecho fica
+  if(lv.life)lv.life=lv.life.filter(o=>!toca([enfeite55(o)],c.a,c.b,c.y));// ao recomeçar, os enfeites são sorteados de novo: o que caiu aqui sai, o trecho fica
   // os Calados mudam de lugar quando ninguém olha: nenhum fica nem para em cima deste trecho
   if(lv.calSpots)lv.calSpots=lv.calSpots.map(q=>lv.h-1-q.r!==c.y||q.a>c.b||q.b<c.a?q:q.a<c.a?{...q,b:c.a-1}:{...q,a:c.b+1}).filter(q=>q.b>q.a)}
  if(lv.L)lv.L.racha={seed:sd,l:F.map(c=>({a:c.a,b:c.b,y:c.y}))};
@@ -14147,7 +14216,7 @@ fist16=function(hx,hy,u,tone,flip){const c=(TONES[tone]||{}).c||tone,cor=!TONES[
   const G=[];if(F>=8){if(ag){if(F<30)for(let i=0;i<5;i++)G.push([-12+i*6,-al-2-((F*1.1+i*5)%9),1]);if(F>=36&&F<54)for(let i=0;i<11;i++){const t=(F-36)/18,vx=(i-3)*2.7,h=9+(i*7)%9;G.push([16+vx*t*1.6,-4-h*4*t*(1-t)*1.5-(1-t)*4,i%3?1:1.6])}}
    else{if(F<34)for(let i=0;i<10;i++){const a=f*2+i*.63,r=lin(17,7,cl((F-8)/21));G.push([C(a)*r,-3-i*3.6+S(a)*1.6,i%3?.8:1.3])}if(F>=36&&F<56)for(let i=0;i<13;i++){const t=(F-36)/20,a=i*.483;G.push([15+C(a)*(6+t*15),-13+S(a)*(6+t*10)-t*3,1.7*(1-t)+.3])}}}
   return G.length||!ag?t=>{const c=ag?['#c8fff0','#5fd8c0']:['#a8b4e4','#6c7ab8'];if(!G.length)for(let i=0;i<4;i++)G.push([-8+i*5+S(f+i*2)*2,-2-((q*.9+i*4)%10),.6]);for(const [x,y,r] of G)for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)if(i*i+j*j<=r*r&&y+j<0&&!t.tem(x+i,y+j))t.px(x+i,y+j,c[j<0?0:1])}:0}
- ghost16=function(e,x,y,fl){const ty=e.type,ag=ty.hd==='#5dff9a',s=ag?'agua':'po',t=e.t,at=e.wind>0||e.lunge>0,q=(t>>2)%12,zz=e.st>0||e.dead||e.leave,ol=zz?'c':e.flash>0||e.rec>25?'o':t%170<8&&!at?'c':P.dor&&!at?'f':'',E=at?'#ff5a6e':ag?'#8affc0':'#c8e0ff',T0=zz?-1:tique(e),F=T0<0?-1:Math.round(T0*.8)/.8,boia=ag||at?0:Math.round(S(t*.07)*1.4)*.5;
+ ghost16=function(e,x,y,fl){const ty=e.type,ag=ty.hd==='#5dff9a',s=ag?'agua':'po',t=e.t,at=e.wind>0||e.lunge>0,q=(t>>2)%12,zz=e.st>0||e.dead||e.leave||e.dorme,ol=zz?'c':e.flash>0||e.rec>25?'o':t%170<8&&!at?'c':P.dor&&!at?'f':'',E=at?'#ff5a6e':ag?'#8affc0':'#c8e0ff',T0=zz?-1:tique(e),F=T0<0?-1:Math.round(T0*.8)/.8,boia=ag||at?0:Math.round(S(t*.07)*1.4)*.5;
   PXO.poe(['mt',s,at,q,ol,F].join(),x+5,y+13.5-boia,fl,T=>sombra(T,s,q,F,E,ol,at),[80,62,34,54])};
  /* ---- Leas ---- pequeno, na altura do joelho do Sael. modos: a anda, g corre, s senta, c coça, p de pé, m deitado, b boceja, d dorme */
  function leas(T,modo,f,r,v){const PE='#d98a48',CR='#f6e2bc',PT='#6e3c2a',TQ='#2fd8c0',w=f/12*TT,an=modo==='a'||modo==='g',gal=modo==='g',tri=v==='triste';
@@ -14692,6 +14761,570 @@ drawAtor=(f=>function(a){PIXB.leva=a&&a.spr==='Sael'&&SC&&!SC.fx.noScarf&&gs&&gs
  /* a pessoa é arredondada para pontos inteiros; o objeto, a mão, a sombra e o rosto dela seguem a mesma medida, presos ao mesmo pé */
  drawAtor=(f=>function(a){if(!a||a.draw||!SC)return f.apply(this,arguments);const T=ctx.getTransform(),u=(a.s||2)/2,e=Math.hypot(T.a,T.b)*u,[Q,z]=PX.medida(e),r=Q*z/e;if(Math.abs(r-1)<.002)return f.apply(this,arguments);
   const x=a.x+10*u,y=a.gy||138;ctx.save();ctx.translate(x,y);ctx.scale(r,r);ctx.translate(-x,-y);try{return f.apply(this,arguments)}finally{ctx.restore()}})(drawAtor)}
+/* ---------- 0.62: cada inimigo luta de um jeito ----------
+   Até a 0.61 os 14 inimigos avisavam, avançavam e descansavam nos mesmos tempos. Agora o tipo (037) traz ia, av (quadros de aviso),
+   bote (velocidade do avanço) e perto (distância em que ataca). O aviso continua sempre antes do golpe, e o descanso depois dele.
+   Aviso, avanço (16) e descanso (até 45) usam wind, lunge e rec como antes: é deles que o desenho tira a pose.
+   IAS decide o que o inimigo faz no quadro; TOQUE diz o que acontece quando ele encosta em Sael (true = não machuca). */
+const LUNGE=16,REC=45;
+const visto=(e,d=72,h=18)=>!busy&&Math.abs(P.y-e.y)<h&&Math.abs(P.x-e.x)<(e.alerta>0?Math.max(150,d):has('sapatos')?d*.66:d);
+const ladoP=e=>Math.sign(P.x-e.x)||e.dir;
+const avisoDe=(e,n)=>Math.round((n||e.type.av||30)*(OPT.assist?1.6:1));
+const passeia=(e,k=1)=>{e.x+=e.dir*e.type.sp*k};
+/* aviso, avanço e descanso; fim(e) roda quando o avanço acaba. Devolve true enquanto o golpe está em curso */
+function golpeFoe(e,fim){if(e.alerta>0)e.alerta--;
+ if(e.wind>0){if(--e.wind===0){e.lunge=LUNGE;SFX.wall()}return true}
+ if(e.lunge>0){e.lunge--;e.x+=e.dir*e.type.bote;if(!e.lunge){e.rec=REC;fim&&fim(e)}return true}
+ if(e.rec>0){e.rec--;e.x-=e.dir*.2;return true}return false}
+const armaFoe=(e,n)=>{e.dir=ladoP(e);e.wind=avisoDe(e,n)};
+/* Sael comenta cada jeito de lutar uma vez só por partida */
+function falaIA(e,k){const q=FALAIA[k];if(!q||gs.heard['ia:'+k]||bub||busy)return;gs.heard['ia:'+k]=1;say(P,charName(),q,'Sael')}
+const FALAIA={ladrao:'Ei! Minhas fichas! Ele não corre tanto assim.',escudo:'Escudo. Pela frente não vai. Pelas costas, ou quando ele errar.',vigia:'Esse não bate. Ele chama quem bate. Melhor calar ele antes do grito.',voador:'Aquele ali voa. Ele para no ar um instante antes de descer.',costas:'Ele sorri enquanto eu olho pra ele. Então eu vou olhar.',duplo:'Dois golpes seguidos. Não comemora no primeiro.'};
+const DICAIA={ladrao:e=>e.furto?'Ele está com as suas fichas. Alcance-o para pegar de volta.':'Rato-gente: ele quer as suas fichas, não você.',escudo:()=>'O escudo segura a frente. Acerte pelas costas ou logo depois de ele errar.',vigia:()=>'Ele não bate, mas chama outro. Derrube-o antes do grito.',voador:()=>'Quando ele parar no ar, saia de baixo. Ele cai se for atingido.',costas:()=>'Ele só ataca quem vira as costas.',duplo:()=>'Este ataca duas vezes seguidas.',ouve:e=>e.dorme?'Ela não enxerga. Só escuta. Passe sem fazer barulho.':'Ela ouviu você. Saia de perto e fique em silêncio.'};
+Object.assign(I18N,{
+ 'Ei! Minhas fichas! Ele não corre tanto assim.':"Hey! My tokens! He's not that fast.",
+ 'Escudo. Pela frente não vai. Pelas costas, ou quando ele errar.':"A shield. Not from the front. From behind, or when he misses.",
+ 'Esse não bate. Ele chama quem bate. Melhor calar ele antes do grito.':"That one doesn't hit. He calls the ones who do. Better quiet him before he shouts.",
+ 'Aquele ali voa. Ele para no ar um instante antes de descer.':'That one flies. It hangs still for a moment before it dives.',
+ 'Ele sorri enquanto eu olho pra ele. Então eu vou olhar.':"He smiles as long as I look at him. So I'll keep looking.",
+ 'Dois golpes seguidos. Não comemora no primeiro.':"Two swings in a row. Don't celebrate after the first.",
+ 'Ele está com as suas fichas. Alcance-o para pegar de volta.':'He has your tokens. Catch him to get them back.',
+ 'Rato-gente: ele quer as suas fichas, não você.':'Ratfolk: he wants your tokens, not you.',
+ 'O escudo segura a frente. Acerte pelas costas ou logo depois de ele errar.':'The shield covers the front. Hit from behind or right after he misses.',
+ 'Ele não bate, mas chama outro. Derrube-o antes do grito.':"He won't hit you, but he calls another. Drop him before he shouts.",
+ 'Quando ele parar no ar, saia de baixo. Ele cai se for atingido.':'When it stops in midair, get out from under it. It falls if hit.',
+ 'Ele só ataca quem vira as costas.':'He only attacks people who turn their back.','Este ataca duas vezes seguidas.':'This one attacks twice in a row.',
+ 'Ela não enxerga. Só escuta. Passe sem fazer barulho.':"It can't see. It only listens. Pass without making noise.",
+ 'Ela ouviu você. Saia de perto e fique em silêncio.':'It heard you. Get away and stay quiet.',
+ 'O Rato-gente levou # fichas. Corra atrás dele!':'The Ratfolk took # tokens. Chase him!','O Rato-gente levou # ficha. Corra atrás dele!':'The Ratfolk took # token. Chase him!',
+ 'BLOQUEOU':'BLOCKED','PEGA!':'GET HIM!','EU VI!':'I SAW YOU!','INTRUSO!':'INTRUDER!','ninguém veio':'nobody came'});
+for(const k of ['O Rato-gente levou # fichas. Corra atrás dele!','O Rato-gente levou # ficha. Corra atrás dele!'])I18NN[k]=I18N[k];
+
+/* ---- salto de um piso a outro ---- quem foge e quem é chamado usam o mesmo arco */
+const linhaY=q=>lv.h-1-q.r;
+function pisoLivre(q,x){const y=linhaY(q);return x>=q.a&&x<=q.b&&'=-#'.includes(tile(x,y))&&!solidAt(x,y-1)&&!'^x~'.includes(tile(x,y-1))}
+function comecaSalto(e,x1,y1,min,max,n=34){e.salto={x0:e.x,y0:e.y,x1,y1,t:0,n,min,max};e.min=-1e4;e.max=1e4;e.dir=Math.sign(x1-e.x)||e.dir;e.wind=e.lunge=e.rec=0}
+function saltaFoe(e){const s=e.salto;s.t++;const k=s.t/s.n,alto=Math.max(18,(s.y0-s.y1)*.35+18);e.x=s.x0+(s.x1-s.x0)*k;e.y=s.y0+(s.y1-s.y0)*k-Math.sin(k*Math.PI)*alto;
+ if(s.t>=s.n){e.x=s.x1;e.y=s.y1;e.min=s.min;e.max=s.max;e.salto=null;e.rec=e.furto?0:30;puff(e.x+5,e.y+14,4)}}
+/* piso vizinho para onde o ladrão pula: de preferência para cima, que é para onde Sael já vai */
+function pisoFuga(e){const cx=(e.x+5)/T,cy=(e.y+14)/T,ps=pats47().filter(Boolean);let m=null,v=1e9;
+ for(const q of lv.L.spots||[]){const y=linhaY(q),dy=cy-y;if(q.b-q.a<2||Math.abs(dy)>7||Math.abs(dy)<2||ps.some(p=>y>=p.ky-1&&y<=p.ly+1))continue;const x=clamp(Math.round(cx+e.dir*3),q.a,q.b),d=Math.abs(x-cx);
+  if(d>11||!pisoLivre(q,x)||!pisoLivre(q,q.a)||!pisoLivre(q,q.b)||lv.foes.some(o=>o!==e&&!o.gone&&Math.abs(o.y+14-y*T)<4&&o.x>q.a*T-8&&o.x<(q.b+1)*T))continue;
+  const c=d+(dy<0?9:0)+Math.abs(dy-3);if(c<v){v=c;m={x:x*T+3,y:y*T-14,min:q.a*T+1,max:(q.b+1)*T-11}}}return m}
+
+/* ---- escudo ---- segura golpe e flecha pela frente; abre ao avançar, ao descansar e nas costas */
+function aparou(e,dir){if(e.salto)return true;if(e.type.ia!=='escudo'||e.lunge>0||e.rec>0||e.st>0||dir===e.dir)return false;
+ e.apara=14;e.x=clamp(e.x+dir*3,e.min,e.max);P.vx=-dir*1.7;P.lock=Math.max(P.lock||0,8);hitStop=Math.max(hitStop,3);fx('pedra',1.6,.07,.06);floatTxt(e.x+5,e.y-4,'BLOQUEOU','#c8d0e0');for(let i=0;i<5;i++)parts.push({x:e.x+5-dir*7,y:e.y+6,vx:-dir*(1+Math.random()*1.5),vy:-Math.random()*1.4,l:14,c:'#fff1a8'});falaIA(e,'escudo');return true}
+
+const IAS={
+ /* golpe simples, com tempo e força próprios: o Capataz ergue o braço por mais tempo e bate forte; a Sentinela atravessa a plataforma */
+ golpe(e){if(golpeFoe(e))return;const a=visto(e,84);if(a)e.dir=ladoP(e);if(a&&Math.abs(P.x-e.x)<e.type.perto&&!(P.inv>0))armaFoe(e);else passeia(e,a?1.4:1)},
+ /* dois golpes: o segundo vem logo, para o lado em que Sael estiver */
+ duplo(e){if(golpeFoe(e,q=>{if(!q.seg){q.seg=1;q.rec=0;q.dir=ladoP(q);q.wind=avisoDe(q,16);falaIA(q,'duplo')}else q.seg=0}))return;e.seg=0;const a=visto(e,84);if(a)e.dir=ladoP(e);if(a&&Math.abs(P.x-e.x)<e.type.perto&&!(P.inv>0))armaFoe(e);else passeia(e,a?1.6:1)},
+ /* vira devagar: dá tempo de pular por cima e chegar às costas */
+ escudo(e){if(e.apara>0)e.apara--;if(golpeFoe(e)){e.vira=0;return}const a=visto(e,84);
+  if(!a){e.vira=0;passeia(e);return}
+  if(ladoP(e)!==e.dir&&Math.abs(P.x-e.x)>3){e.vira=(e.vira||0)+1;if(e.vira>(OPT.assist?52:34)){e.dir=-e.dir;e.vira=0}return}
+  e.vira=0;if(Math.abs(P.x-e.x)<e.type.perto&&!(P.inv>0)&&!(e.apara>0))armaFoe(e);else passeia(e,1.1)},
+ /* pega fichas e foge aos pulos. Cansa depois de três */
+ ladrao(e){if(e.furto){e.fuga=(e.fuga||0)+1;const d=Math.abs(P.x-e.x),longe=d>110||Math.abs(P.y-e.y)>60;
+   if(e.pulos>=3){e.dir=-ladoP(e);return}if(longe){e.dir=ladoP(e);return}
+   e.dir=e.corre||(e.corre=-ladoP(e));e.x+=e.dir*1.45;if(lv.time%7===0)puff(e.x+5,e.y+14,1);
+   if(e.x<=e.min+1||e.x>=e.max-1){e.corre=0;if(d<64&&e.fuga>20){const q=pisoFuga(e);e.pulos=(e.pulos||0)+1;if(q)comecaSalto(e,q.x,q.y,q.min,q.max);else e.pulos=3}else e.x=clamp(e.x,e.min+1,e.max-1)}return}
+  if(golpeFoe(e))return;const a=visto(e,96);if(a)e.dir=ladoP(e);if(a&&Math.abs(P.x-e.x)<e.type.perto&&!(P.inv>0))armaFoe(e);else passeia(e,a?1.7:1)},
+ /* não bate: enche o peito, grita e traz o inimigo livre mais próximo */
+ vigia(e){if(e.cd>0)e.cd--;if(e.alerta>0)e.alerta--;if(e.wind>0){if(--e.wind===0){e.cd=600;chamaFoe(e)}return}
+  const a=visto(e,100,26);if(a&&!(e.cd>0)){armaFoe(e);falaIA(e,'vigia');return}
+  if(a){e.dir=-ladoP(e);passeia(e,1.8)}else passeia(e)},
+ /* encarado, fica parado sorrindo; de costas para ele, chega depressa */
+ costas(e){if(golpeFoe(e))return;const a=visto(e,96),olha=a&&P.face===Math.sign(e.x-P.x);e.olhado=olha;if(!a){passeia(e);return}e.dir=ladoP(e);
+  if(olha){falaIA(e,'costas');return}if(Math.abs(P.x-e.x)<e.type.perto&&!(P.inv>0))armaFoe(e);else passeia(e,2.6)},
+ /* patrulha o vão; para, mira e mergulha no lugar onde Sael estava */
+ voador(e){if(!e.rota)rotaVoo(e);const R=e.rota;if(e.alerta>0)e.alerta--;e.min=R.a;e.max=R.b;
+  if(e.wind>0){e.dir=ladoP(e);if(--e.wind===0){const dx=P.x-e.x,dy=P.y+2-e.y,m=Math.hypot(dx,dy)||1;e.vai=[dx/m*e.type.bote,dy/m*e.type.bote];e.lunge=LUNGE;SFX.wall()}return}
+  if(e.lunge>0){e.lunge--;const nx=e.x+e.vai[0],ny=e.y+e.vai[1];if(vooLivre(nx,ny,1)){e.x=nx;e.y=ny}else e.lunge=0;if(!e.lunge)e.rec=REC;return}
+  e.y+=clamp(R.y+Math.sin(e.t*.06)*4-e.y,-1.1,1.1);if(e.rec>0){e.rec--;return}
+  const d=Math.hypot(P.x-e.x,P.y-e.y);if(!busy&&d<e.type.perto&&Math.abs(P.y-e.y)<70&&!(P.inv>0)&&Math.abs(e.y-R.y)<9){armaFoe(e);falaIA(e,'voador')}else passeia(e,1.15)},
+ /* sombras da Cisterna: dormem de pé até ouvir. O barulho de Sael é medido em 0t50 */
+ ouve(e){if(e.atrai>0){e.atrai--;e.dorme=0;e.wind=e.lunge=e.rec=0;const d=e.sino-e.x;if(Math.abs(d)>6){e.dir=Math.sign(d);passeia(e,2.6)}return}
+  if(e.acorda>0)e.acorda--;e.dorme=!(e.acorda>0||e.wind>0||e.lunge>0||e.rec>0);if(e.dorme)return;if(golpeFoe(e))return;
+  const a=visto(e,130,22);if(a){e.dir=ladoP(e);if(Math.abs(P.x-e.x)<e.type.perto&&!(P.inv>0)){armaFoe(e);return}}passeia(e,a?2.2:1)}};
+const TOQUE={
+ ladrao(e){if(e.furto){if(e.fuga>40&&!busy){devolveFichas(e);stunFoe(e,120,0);e.sozinho=1}return true}
+  if(P.inv>0||busy)return true;if(P.guard>0||gs.tokens<1||OPT.assist)return false;
+  const n=Math.min(3,gs.tokens);gs.tokens-=n;hudKey='';e.furto=n;e.fuga=0;e.pulos=0;e.corre=0;e.wind=e.lunge=e.rec=0;P.inv=40;P.vx=ladoP(e)*1.6;SFX.hurt();toast('O Rato-gente levou '+n+(n>1?' fichas':' ficha')+'. Corra atrás dele!');falaIA(e,'ladrao');return true},
+ vigia:()=>true,
+ voador:e=>!(e.lunge>0),
+ costas:e=>!!e.olhado&&!(e.lunge>0),
+ ouve(e){if(e.atrai>0)return true;if(!e.dorme)return false;if(!e.leve&&Math.abs(P.vx)<1.02)return true;e.acorda=260;e.dorme=0;armaFoe(e);return true}};
+function devolveFichas(e){const n=e.furto;if(!n)return;e.furto=0;e.pulos=0;gs.tokens+=n;hudKey='';SFX.coin();for(let i=0;i<n;i++)JUICE.fly.push({x:e.x+5,y:e.y,t:-i*5});floatTxt(e.x+5,e.y-14,'+'+n+(n===1?' ficha':' fichas'),'#ffd23d')}
+
+/* ---- o grito ---- */
+function chamaFoe(e){floatTxt(e.x+5,e.y-8,e.type.grito,'#ff8a9a',true);fx('apito',1,.12,.1);shake=Math.max(shake,2);hitRing(e.x+5,e.y+3,'255,138,154');
+ const L=lv.foes.filter(o=>o!==e&&!o.gone&&!o.dead&&!o.leave&&!o.salto&&!(o.st>0)&&!o.furto&&!['vigia','voador','ouve'].includes(o.type.ia)&&Math.abs(o.y-e.y)<15*T).sort((a,b)=>Math.abs(a.y-e.y)-Math.abs(b.y-e.y)),o=L[0];
+ if(!o){floatTxt(e.x+5,e.y-20,'ninguém veio','#c8d0e0');return}
+ o.alerta=360;if(Math.abs(o.y-e.y)<4&&o.min<=e.max&&o.max>=e.min)return;
+ // chega do lado oposto ao de Sael, nunca em cima dele
+ const mn=Math.min(e.min,e.max),mx=Math.max(e.min,e.max),x=Math.abs(P.x-mn)>Math.abs(P.x-mx)?mn+2:mx-2;if(Math.abs(x-P.x)<30)return;comecaSalto(o,x,e.y,mn,mx,46)}
+
+/* ---- voo ---- a rota fica no vão acima do piso onde o drone nasceu */
+function vooLivre(x,y,mole){for(let j=Math.floor((y+1)/T);j<=Math.floor((y+12)/T);j++)for(let i=Math.floor((x+1)/T);i<=Math.floor((x+9)/T);i++){const c=tile(i,j);if(solidAt(i,j)||!mole&&c!=='.')return false}return true}
+function rotaVoo(e){const chao=e.y,cx=(e.min+e.max)/2;let y=chao-30;for(const d of [34,30,26,22])if(vooLivre(cx,chao-d)&&vooLivre(cx,chao-d-6)){y=chao-d;break}
+ let a=cx,b=cx;while(a>T+4&&cx-a<7*T&&vooLivre(a-4,y)&&vooLivre(a-4,y-6)&&vooLivre(a-4,y+5))a-=4;while(b<(LW-2)*T&&b-cx<7*T&&vooLivre(b+4,y)&&vooLivre(b+4,y-6)&&vooLivre(b+4,y+5))b+=4;
+ if(b-a<24){a=Math.min(a,e.min);b=Math.max(b,e.max)}e.rota={y,a,b};e.y=y;e.x=clamp(e.x,a,b)}
+/* atingido, cai no piso de baixo e fica ali enquanto estiver tonto; desistindo, fica no chão */
+function caiVoador(e){if(!(e.st>0||e.dead||e.leave)){e.vq=0;return}const cx=Math.floor((e.x+5)/T);let y=Math.floor((e.y+14)/T),n=0;while(n++<14&&!solidAt(cx,y)&&!platAt(cx,y))y++;const al=y*T-14;
+ if(e.y<al){e.vq=Math.min(5,(e.vq||0)+.3);e.y=Math.min(al,e.y+e.vq);if(e.y===al){puff(e.x+5,al+14,5);fx('pedra',1.2,.08,.05);let a=cx,b=cx;const ok=x=>(solidAt(x,y)||platAt(x,y))&&!solidAt(x,y-1);while(ok(a-1))a--;while(ok(b+1))b++;e.min=a*T+1;e.max=(b+1)*T-11;e.x=clamp(e.x,e.min,e.max)}}}
+
+updFoes=(f=>function(){const r=f.apply(this,arguments);if(lv&&lv.foes)for(const e of lv.foes){if(e.gone)continue;if(e.type.ia==='voador')caiVoador(e);if(e.furto&&(e.st>0||e.dead))devolveFichas(e);if(e.salto&&(e.st>0||e.dead))e.salto=null}return r})(updFoes);
+foeHint=(f=>function(){if(lv&&lv.foes&&!lv.tut){let m=null,v=74;for(const e of lv.foes)if(!e.gone&&!e.dead&&!e.leave&&!(e.st>0)&&DICAIA[e.type.ia]&&Math.abs(P.y-e.y)<(e.type.ia==='voador'?60:20)&&Math.abs(P.x-e.x)<v){v=Math.abs(P.x-e.x);m=e}if(m&&!lv.foes.some(e=>(e.st>0||e.sat)&&!e.gone&&!e.dead&&Math.abs(P.x-e.x)<26&&Math.abs(P.y-e.y)<16))return DICAIA[m.type.ia](m)}return f.apply(this,arguments)})(foeHint);
+
+/* ---- desenho ---- escudo de quem defende, saco com as fichas do ladrão e as ondas do grito */
+const CORESC={'Guarda':['#2f6a48','#d83a50'],'Guarda do templo':['#d8a83c','#6a4ad0']};
+function escudoFoe(e,x,y,fl){const [c,d]=CORESC[e.type.n]||['#5a6488','#ffd257'],K=tons16(c),f=fl?-1:1,aberto=e.lunge>0||e.rec>0,hx=x+5+f*(aberto?5:8)-(e.apara>0?f*Math.min(3,e.apara*.3):0),hy=y+(aberto?6.5:1.5),X=hx-2,w=8,R=(a,b,p,q,k)=>U(fl?X+4-(a+p)/2:X+a/2,hy+b/2,p,q,k);
+ R(0,1,w,20,INK16);R(1,0,w-2,22,INK16);R(1,1,w-2,20,K[2]);R(1,1,2,20,K[1]);R(w-3,2,2,18,K[3]);R(2,1,w-4,1,K[4]);R(2,9,4,4,INK16);R(3,10,2,2,d);R(2,18,w-4,1,K[0])}
+const TONS16=new Map(),tons16=c=>{let k=TONS16.get(c);if(!k)TONS16.set(c,k=[.45,.7,1,1.22,1.5].map(v=>shade(c,v)));return k};
+drawFoeSpr=(f=>function(e,x,y,fl){const r=f.apply(this,arguments);if(e.type.ia==='escudo')escudoFoe(e,x,y,fl);
+ if(e.furto){const by=y-13+Math.round(Math.sin(e.t*.2)*2)/2;ctx.drawImage(HUDK.coin,x+2,by,6.5,6.5)}
+ if(e.type.ia==='ouve'&&e.dorme){const q=(e.t>>4)%4;for(let i=0;i<2;i++){const k=(q+i*2)%4;U(x+10+k*1.5,y-4-k*2.5,4,1,'#c8f0e0');U(x+11-.5+k*1.5,y-3.5-k*2.5,2,1,'#c8f0e0');U(x+10+k*1.5,y-3-k*2.5,4,1,'#c8f0e0')}}
+ if(e.type.ia==='vigia'&&e.wind>0){const k=1-e.wind/avisoDe(e),d=fl?-1:1;for(let i=0;i<3;i++)if(k>i*.3)for(let j=-2-i;j<=2+i;j++)U(x+5+d*(8+i*3)-Math.abs(j)*d*.5,y+3+j*1.5,1,2,'#ff8a9a')}
+ return r})(drawFoeSpr);
+/* ---------- 0.62: máscara, luvas isolantes e capacete seguram um golpe e recarregam ----------
+   Antes cada um apagava um perigo para o resto do jogo. Agora o item recebe o golpe no lugar do coração, descarrega,
+   e volta a valer no próximo poste que Sael acender (ou ao começar a camada). gs.gasto = {id:1} para o que está descarregado. */
+const SEGURA={mascara:['A máscara de filtro segurou o vapor. Ela recarrega no próximo poste.','#c8d0e0'],isolante:['As luvas isolantes seguraram o choque. Elas recarregam no próximo poste.','#3de0ff'],capacete:['O capacete segurou o entulho. Ele recarrega no próximo poste.','#ffb070']};
+function itemSegura(id){if(!has(id))return false;const G=gs.gasto||(gs.gasto={});if(G[id])return false;G[id]=1;P.inv=Math.max(P.inv||0,OPT.assist?110:75);
+ fx('pedra',1.8,.08,.07);fx('sino',330,.25,.04);shake=Math.max(shake,3);hitRing(P.x+5,P.y+6,'200,224,255');floatTxt(P.x+5,P.y-8,'SEGUROU!',SEGURA[id][1]);
+ for(let i=0;i<10;i++)parts.push({x:P.x+5,y:P.y+5,vx:(Math.random()-.5)*2.6,vy:-Math.random()*2,l:20,c:SEGURA[id][1]});
+ gs.heard.segura=gs.heard.segura||{};if(!gs.heard.segura[id]){gs.heard.segura[id]=1;toast(SEGURA[id][0])}return true}
+function itensVoltam(){const G=gs.gasto||{},L=Object.keys(SEGURA).filter(id=>G[id]&&has(id));gs.gasto={};if(!L.length)return;
+ L.forEach((id,i)=>floatTxt(P.x+5,P.y-18-i*9,{mascara:'máscara pronta',isolante:'luvas prontas',capacete:'capacete pronto'}[id],SEGURA[id][1]));fx('harpa',392,.4,.07);fx('harpa',523,.4,.06,{at:.08})}
+checks=(f=>function(){const n=lv&&lv.cps?lv.cps.filter(c=>c.used).length:0,l=lv,r=f.apply(this,arguments);if(lv===l&&lv&&lv.cps&&lv.cps.filter(c=>c.used).length>n)itensVoltam();return r})(checks);
+loadLevel=(f=>function(){if(gs)gs.gasto={};return f.apply(this,arguments)})(loadLevel);
+for(const [id,d] of [['mascara','Segura um jato de vapor. Recarrega em cada poste novo.'],['isolante','Segura um choque de fio. Recarrega em cada poste novo.'],['capacete','Segura uma pancada do teto. Recarrega em cada poste novo.']]){const t=ITEMS.find(q=>q.id===id);if(t)t.d=d}
+/* no placar: um ícone por item, apagado enquanto está descarregado */
+drawHUD=(f=>function(){const r=f.apply(this,arguments),A=$('arms');if(!A)return r;const L=lv&&lv.tut?[]:Object.keys(SEGURA).filter(has),G=gs.gasto||{},k=L.map(id=>id+(G[id]?0:1)).join();
+ if(A.dataset.seg===k&&A.querySelectorAll('.seg').length===L.length)return r;A.dataset.seg=k;A.querySelectorAll('.seg').forEach(e=>e.remove());
+ for(const id of L){const e=hudGroup(hudPut(altIcone(id),G[id]?'':'pop'));e.classList.add('seg');if(G[id])e.classList.add('zero');e.dataset.k=id;e.setAttribute('role','img');e.setAttribute('aria-label',tr(ITEMS.find(t=>t.id===id).n)+': '+tr(G[id]?'descarregado':'pronto'));A.append(e)}return r})(drawHUD);
+Object.assign(I18N,{'SEGUROU!':'BLOCKED IT!','máscara pronta':'mask ready','luvas prontas':'gloves ready','capacete pronto':'helmet ready','descarregado':'spent','pronto':'ready',
+ 'A máscara de filtro segurou o vapor. Ela recarrega no próximo poste.':'The filter mask took the steam. It recharges at the next lamp post.',
+ 'As luvas isolantes seguraram o choque. Elas recarregam no próximo poste.':'The insulated gloves took the shock. They recharge at the next lamp post.',
+ 'O capacete segurou o entulho. Ele recarrega no próximo poste.':'The helmet took the rubble. It recharges at the next lamp post.',
+ 'Segura um jato de vapor. Recarrega em cada poste novo.':'Blocks one steam jet. Recharges at every new lamp post.','Segura um choque de fio. Recarrega em cada poste novo.':'Blocks one wire shock. Recharges at every new lamp post.','Segura uma pancada do teto. Recarrega em cada poste novo.':'Blocks one hit from the ceiling. Recharges at every new lamp post.'});
+/* ---------- 0.62: um golpe novo por fase para a Draga, o Olho e a Duquesa ----------
+   Entram quando o chefão perde o primeiro coração, sempre com aviso, e apertam no último.
+   Draga: arrasta a garra pelo chão. Olho: acende a luz de ronda. Duquesa: quebra o estrado com o bote e espalha espinhos. */
+const pJ=()=>({x:P.x+2,y:P.y+2,w:P.w-4,h:P.h-3});
+const avisaGolpe=(B,k,txt)=>{gs.heard.golpe=gs.heard.golpe||{};if(B['disse'+k])return;B['disse'+k]=1;if(!bub)say(P,charName(),txt,'Sael')};
+
+/* 1 · Draga: a cada duas subidas, a garra vai para um canto, avisa e varre o chão */
+{const D=BOSSES[0],up=D.update,dr=D.draw0,hi=D.hint,Y=FLOORY-26;
+ D.hint=function(B){return B.mode==='mira'||B.mode==='varre'?'A garra vai arrastar pelo chão. Pule por cima ou suba.':hi.call(this,B)};
+ D.update=function(B){const a=OPT.assist,md=B.mode;
+  if(!['vai','desce','mira','varre'].includes(md)){up.call(this,B);if(md==='up'&&B.mode==='track'&&B.hp<3&&B.hp>0){B.subidas=(B.subidas||0)+1;if(B.subidas%2===1){B.mode='vai';B.t=0;B.lado=P.x+5>160?-1:1;B.volta=B.hp<2}}return}
+  B.t++;const alvo=B.lado<0?34:286;
+  if(md==='vai'){B.x+=clamp(alvo-B.x,-3,3);if(B.x===alvo){B.mode='desce';B.t=0}}
+  else if(md==='desce'){B.y=Math.min(Y,B.y+3.2);if(B.y===Y){SFX.thud();shake=5;bossBurst(B.x,FLOORY-2,`rgba(${lv.pal.dust},.8)`,8);B.mode='mira';B.t=0;avisaGolpe(B,0,'Ela vai arrastar a garra. Por cima!')}}
+  else if(md==='mira'){if(B.t>(a?80:B.jaFoi?34:50)){B.mode='varre';B.t=0;SFX.wall()}}
+  else{B.x-=B.lado*(a?2.1:3.1);if(B.t%4===0)bossBurst(B.x-B.lado*10,FLOORY-3,B.t%8?`rgba(${lv.pal.dust},.8)`:'#ffe28a',2);
+   const fim=B.lado<0?B.x>=286:B.x<=34;if(fim){B.x=B.lado<0?286:34;shake=6;SFX.thud();if(B.volta){B.volta=0;B.jaFoi=1;B.lado*=-1;B.mode='mira'}else{B.jaFoi=0;B.mode='up'}B.t=0}}
+  if((B.mode==='varre'||B.mode==='desce')&&ov(pJ(),{x:B.x-11,y:B.y+3,w:22,h:23}))bossHitP(B.mode==='varre'?-B.lado:P.x+5<B.x?-1:1);
+  B.hx=B.x;B.hy=B.y};
+ D.draw0=function(B){if(!B.hidden&&!B.fimMaq){if(B.mode==='mira'){const k=Math.min(1,B.t/30);warn16(B.lado<0?B.x+14:Math.max(18,B.x-14-268*k),268*k*.98)}}
+  dr.call(this,B);
+  if(B.mode==='varre'&&!B.fimMaq)for(const [y,l] of [[-20,30],[-12,44],[-5,24]])for(let i=0;i<l;i+=6)U(B.x+B.lado*(14+i)-2,FLOORY+y,8,1,'#ffe2a8')}}
+
+/* 4 · Olho: uma segunda luz, menor, que faz ronda sozinha. Ver Sael nela também dispara o alarme; no espelho ela se apaga por um tempo */
+{const D=BOSSES[3],up=D.update,dr=D.draw0,hi=D.hint,R=15;
+ D.hint=function(B){const q=B.ronda;return q&&!q.off&&Math.hypot(P.x+5-q.x,P.y+P.h-q.y)<60?'A luz de ronda não segue você. Espere ela passar.':hi.call(this,B)};
+ D.update=function(B){up.call(this,B);if(B.hp>2||B.hp<=0||B.won)return;const a=OPT.assist,q=B.ronda||(B.ronda={x:P.x>160?30:290,y:FLOORY,d:P.x>160?1:-1,alto:0,off:90});
+  if(q.off>0){q.off--;if(!q.off){SFX.pick();avisaGolpe(B,3,'Duas luzes agora. Essa outra não me segue, só anda.')}return}
+  q.x+=q.d*(a?.6:B.hp<2?1.25:.95);if(q.x<26||q.x>294){q.x=clamp(q.x,26,294);q.d*=-1;q.alto=1-q.alto}
+  q.y+=clamp((q.alto?7*T:FLOORY)-q.y,-1.4,1.4);if(B.blind>0)return;
+  if(Math.hypot(P.x+5-q.x,P.y+P.h-q.y)<R&&Math.hypot(P.x+5-B.bx,P.y+P.h-B.by)>=20)B.seen+=3;
+  for(const m of B.mir)if(m.ok&&m.up>0&&Math.hypot(m.x-q.x,m.y-q.y)<12){m.up=0;q.off=a?700:420;SFX.pick();bossBurst(m.x,m.y-12,'#9fe8ff',10);floatTxt(m.x,m.y-26,'RONDA APAGADA','#9fe8ff');break}};
+ D.draw0=function(B){const q=B.ronda;if(q&&!q.off&&!(B.blind>0)&&!B.hidden&&!B.fimOlho&&B.hp>0){const ex=183,ey=33;for(const [w,k] of [[R,.16],[R*.6,.16]]){ctx.fillStyle='rgba(130,220,255,'+k+')';ctx.beginPath();ctx.moveTo(ex-2,ey);ctx.lineTo(ex+2,ey);ctx.lineTo(q.x+w,q.y);ctx.lineTo(q.x-w,q.y);ctx.fill()}ctx.fillStyle='#9fe8ff';for(let i=-R;i<R;i+=5)ctx.fillRect(Math.round(q.x+i),Math.round(q.y)-1,3,1)}
+  dr.call(this,B)}}
+
+/* 5 · Duquesa: o bote passa a quebrar o estrado onde cai (volta a brotar, e sempre sobra um) e solta espinhos rentes ao chão */
+{const D=BOSSES[4],up=D.update,dr=D.draw0,hi=D.hint,PL=[[4,8],[11,15]],LY=8;
+ const poe=(i,c)=>{const m=lv.map.map(r=>r.slice());for(let x=PL[i][0];x<=PL[i][1];x++)m[LY][x]=c;lv.map=m;lv.spk=null};
+ D.hint=function(B){return B.ondas&&B.ondas.length?'Espinhos no chão. Pule.':B.m==='leapwarn'&&B.hp<3?'Ela vai cair em cima do estrado. Saia dele.':hi.call(this,B)};
+ D.update=function(B){const a=OPT.assist,m0=B.m,Q=B.queb||(B.queb=[0,0]),O=B.ondas||(B.ondas=[]);
+  up.call(this,B);
+  for(let i=0;i<2;i++)if(Q[i]>0&&(--Q[i]===0||B.hp<=0)){Q[i]=0;poe(i,lv.rowsDuq||'-');for(let x=PL[i][0];x<=PL[i][1];x++)bossBurst(x*T+8,LY*T+2,'#5ac070',2)}
+  if(B.hp>=3||B.hp<=0){O.length=0;return}
+  if(B.m==='walk'&&B.onPlat>(a?300:150)){B.onPlat=(a?361:241)}
+  if(B.m==='leapwarn'&&m0!=='leapwarn')avisaGolpe(B,4,'Ela mirou aqui em cima. Não posso ficar parado.');
+  if(m0==='leap'&&B.m==='walk'){const i=PL.findIndex(([p,q])=>B.lx>p*T-10&&B.lx<(q+1)*T+10);
+   if(i>=0&&!Q[i]&&!Q[1-i]){Q[i]=a?260:480;lv.rowsDuq=lv.map[LY][PL[i][0]];poe(i,'.');SFX.crumble();shake=10;for(let x=PL[i][0];x<=PL[i][1];x++)bossBurst(x*T+8,LY*T+4,x%2?'#3f8a50':'#e0c8a0',5)}
+   for(const s of [-1,1])O.push({x:B.x+s*24,d:s,t:0})}
+  for(let i=O.length-1;i>=0;i--){const o=O[i];o.t++;o.x+=o.d*(a?1.2:1.9);if(o.t>(B.hp<2?90:58)||o.x<20||o.x>300){O.splice(i,1);continue}if(Math.abs(P.x+5-o.x)<6&&P.y+P.h>FLOORY-7)bossHitP(o.d)}};
+ D.draw0=function(B){dr.call(this,B);if(B.hidden||B.fimDuq||B.hp<=0)return;
+  for(const o of B.ondas||[]){const k=Math.min(1,o.t/6);for(let i=0;i<4;i++){const h=Math.round((10-i*2)*k),x=o.x-o.d*i*3.5;U(x-1.5,FLOORY-h-1,6,h*2+2,INK16);U(x-1,FLOORY-h,4,h*2,i?'#2f8a4c':'#5ac070');U(x-.5,FLOORY-h-1.5,2,4,'#f0e6d0')}}
+  if(B.m==='leapwarn'&&B.hp<3){const i=PL.findIndex(([p,q])=>B.lx>p*T-10&&B.lx<(q+1)*T+10);if(i>=0&&!B.queb[i]&&!B.queb[1-i])for(let x=PL[i][0]*T;x<(PL[i][1]+1)*T;x+=4)U(x,LY*T-1.5,5,3,(lv.time>>2)%2?'#ff4f6d':'#ffd257')}
+  (B.queb||[]).forEach((q,i)=>{if(q>0&&q<90&&(q>>2)%2)for(let x=PL[i][0]*T;x<(PL[i][1]+1)*T;x+=8)U(x,LY*T,10,2,'#5ac070')})}}
+
+Object.assign(I18N,{'A garra vai arrastar pelo chão. Pule por cima ou suba.':'The claw is going to drag along the floor. Jump over it or climb up.','Ela vai arrastar a garra. Por cima!':'It’s going to drag the claw. Over it!',
+ 'A luz de ronda não segue você. Espere ela passar.':'The patrol light doesn’t follow you. Let it pass.','Duas luzes agora. Essa outra não me segue, só anda.':'Two lights now. That one doesn’t follow me, it just walks.','RONDA APAGADA':'PATROL LIGHT OUT',
+ 'Espinhos no chão. Pule.':'Thorns on the floor. Jump.','Ela vai cair em cima do estrado. Saia dele.':'She’s going to land on the platform. Get off it.','Ela mirou aqui em cima. Não posso ficar parado.':'She’s aiming up here. I can’t stand still.'});
+/* ---------- 0.62: os puzzles dos alçapões crescem cada vez que voltam ----------
+   w.nv = quantas vezes esse tipo já apareceu na subida, contando esta. O primeiro encontro é o de sempre; cada volta traz uma regra nova,
+   e as últimas juntam duas. Tudo continua sorteado e sempre com solução.
+   placas:   2 falta uma caixa (Sael também pesa) · 3 encaixe largo pede dois pesos · 4 um encaixe tem de ficar vazio · 5 largo + vazio
+   sinos:    2 repetir de trás para a frente · 3 dois versos · 4 um sino rachado, que se pula · 5 dois versos, o segundo ao contrário, com o rachado
+   alavanca: 2 duas · 3 o alçapão abre e fecha · 4 três · 5 duas + abre e fecha · 6 três + abre e fecha
+   espelhos: 2 um olho de luz antes do alçapão · 3 dois · 4 dois, que se apagam com o tempo · 5 dois na ordem certa, e se apagam */
+const wpNivel=(tipo,i)=>{let n=0;for(let k=0;k<=i;k++)if((WP_BY[k]||[]).includes(tipo))n++;return n};
+const REGRA62={
+ placas:[null,['Falta uma caixa. Mas eu também peso alguma coisa.','Há menos caixas do que encaixes. Suba você mesmo no que sobrar.'],['Esse encaixe largo quer peso em dobro.','O encaixe largo precisa de dois pesos. Você também conta.'],['Um deles está aceso ao contrário. Esse eu não posso apertar.','O encaixe de luz vermelha precisa ficar vazio. Tire a caixa dele e pese nos outros.'],['Um largo, um que tem de ficar vazio, e eu no meio.','Dois pesos no largo, nada no de luz vermelha. Você também conta.']],
+ sinos:[null,['A corda dessa caixinha gira ao contrário.','Bata na caixinha para ouvir e toque a canção de trás para a frente.'],['Essa canção tem dois versos.','São dois versos. Toque o primeiro, ouça o segundo e toque também.'],['Um dos sinos está rachado. Na canção, ele só faz barulho.','Repita a canção pulando o sino rachado.'],['Dois versos, e um sino rachado no meio.','Pule o sino rachado. O segundo verso é de trás para a frente.']],
+ alavanca:[null,['Duas alavancas, uma de cada lado.','Puxe as duas alavancas antes que o tempo acabe e corra ao alçapão.'],['A trava desse alçapão bate feito porta no vento.','Depois da alavanca, o alçapão abre e fecha. Suba quando ele abrir.'],['Três alavancas. Melhor pensar no caminho antes.','Puxe as três alavancas antes que o tempo acabe. Escolha bem por onde começar.'],['Duas alavancas, e a trava bate de novo.','Puxe as duas, e suba quando o alçapão abrir.'],['Três alavancas e uma trava solta. Uma volta só.','Puxe as três, e suba quando o alçapão abrir.']],
+ espelhos:[null,['Tem outro olho de luz na parede.','Leve a luz ao olho da parede primeiro. Só depois o alçapão escuta.'],['Dois olhos de luz antes do alçapão.','Acenda os dois olhos de luz e então mande a luz ao alçapão.'],['Esses olhos se apagam sozinhos. Vou ter que ser rápido.','Acenda os dois olhos e chegue ao alçapão antes que se apaguem.'],['Os olhos têm marcas: um risco, dois riscos.','Acenda os olhos na ordem dos riscos, e o alçapão por último, antes que se apaguem.']]};
+{const E={'Falta uma caixa. Mas eu também peso alguma coisa.':'One crate short. But I weigh something too.','Há menos caixas do que encaixes. Suba você mesmo no que sobrar.':'There are fewer crates than plates. Stand on the last one yourself.','Esse encaixe largo quer peso em dobro.':'That wide plate wants double the weight.','O encaixe largo precisa de dois pesos. Você também conta.':'The wide plate needs two weights. You count too.','Um deles está aceso ao contrário. Esse eu não posso apertar.':'One of them is lit the wrong way round. I can’t press that one.','O encaixe de luz vermelha precisa ficar vazio. Tire a caixa dele e pese nos outros.':'The red-lit plate has to stay empty. Clear its crate and weigh down the others.','Um largo, um que tem de ficar vazio, e eu no meio.':'A wide one, one that must stay empty, and me in the middle.','Dois pesos no largo, nada no de luz vermelha. Você também conta.':'Two weights on the wide one, nothing on the red-lit one. You count too.',
+ 'A corda dessa caixinha gira ao contrário.':'This music box winds backwards.','Bata na caixinha para ouvir e toque a canção de trás para a frente.':'Hit the music box to listen, then play the song backwards.','Essa canção tem dois versos.':'This song has two verses.','São dois versos. Toque o primeiro, ouça o segundo e toque também.':'There are two verses. Play the first, listen to the second, and play it too.','Um dos sinos está rachado. Na canção, ele só faz barulho.':'One of the bells is cracked. In the song it’s just noise.','Repita a canção pulando o sino rachado.':'Repeat the song, skipping the cracked bell.','Dois versos, e um sino rachado no meio.':'Two verses, and a cracked bell in the middle.','Pule o sino rachado. O segundo verso é de trás para a frente.':'Skip the cracked bell. The second verse goes backwards.',
+ 'Duas alavancas, uma de cada lado.':'Two levers, one on each side.','Puxe as duas alavancas antes que o tempo acabe e corra ao alçapão.':'Pull both levers before time runs out, then run to the hatch.','A trava desse alçapão bate feito porta no vento.':'This hatch’s latch bangs like a door in the wind.','Depois da alavanca, o alçapão abre e fecha. Suba quando ele abrir.':'After the lever, the hatch opens and shuts. Climb when it opens.','Três alavancas. Melhor pensar no caminho antes.':'Three levers. Better plan the route first.','Puxe as três alavancas antes que o tempo acabe. Escolha bem por onde começar.':'Pull all three levers before time runs out. Choose where to start.','Duas alavancas, e a trava bate de novo.':'Two levers, and the latch is banging again.','Puxe as duas, e suba quando o alçapão abrir.':'Pull both, and climb when the hatch opens.','Três alavancas e uma trava solta. Uma volta só.':'Three levers and a loose latch. One lap.','Puxe as três, e suba quando o alçapão abrir.':'Pull all three, and climb when the hatch opens.',
+ 'Tem outro olho de luz na parede.':'There’s another light eye on the wall.','Leve a luz ao olho da parede primeiro. Só depois o alçapão escuta.':'Send the light to the eye on the wall first. Only then will the hatch listen.','Dois olhos de luz antes do alçapão.':'Two light eyes before the hatch.','Acenda os dois olhos de luz e então mande a luz ao alçapão.':'Light both eyes, then send the light to the hatch.','Esses olhos se apagam sozinhos. Vou ter que ser rápido.':'These eyes go dark on their own. I’ll have to be quick.','Acenda os dois olhos e chegue ao alçapão antes que se apaguem.':'Light both eyes and reach the hatch before they go dark.','Os olhos têm marcas: um risco, dois riscos.':'The eyes have marks: one notch, two notches.','Acenda os olhos na ordem dos riscos, e o alçapão por último, antes que se apaguem.':'Light the eyes in the order of the notches, the hatch last, before they go dark.',
+ 'Primeiro verso certo. Agora o segundo.':'First verse right. Now the second.','Faltam as outras alavancas. Corra!':'The other levers are left. Run!','Falta a outra alavanca. Corra!':'The other lever is left. Run!','O alçapão ainda não escuta a luz. Faltam os olhos.':'The hatch isn’t listening to the light yet. The eyes come first.','Os olhos se apagaram. De novo.':'The eyes went dark. Again.','Fora de ordem. Primeiro o de um risco.':'Out of order. The one with one notch goes first.'};Object.assign(I18N,E)}
+
+/* ---- sorteio ---- */
+const MAKE61={...WP_MAKE};
+WP_MAKE.placas=(pt,r)=>{const nv=wpNivel('placas',lvIdx),w=MAKE61.placas(pt,r);w.nv=nv;if(nv<2)return w;w.hold2=0;const P0=w.plates,c0=w.crates[0]||{x:0,y:floorY(pt)-14,w:14,h:14,vx:0};
+ const n=nv===4?4:nv===5?3:nv===3?2:Math.max(2,P0.length);while(P0.length<n)P0.push({x:(P0.length*6+2)*T,w:T});P0.length=n;for(const p of P0)p.n=1;
+ if(nv===3||nv===5){P0[0].w=2*T;P0[0].n=2}if(nv>=4)P0[n-1].n=0;
+ const nc=nv===2?n-1:2;while(w.crates.length<nc)w.crates.push({...c0,x:(w.crates.length*7+4)*T+1});w.crates.length=nc;return w};
+WP_MAKE.sinos=(pt,r)=>{const nv=wpNivel('sinos',lvIdx),w=MAKE61.sinos(pt,r);w.nv=nv;w.rach=nv>=4?Math.floor(r()*w.bells.length):-1;
+ const verso=n=>{for(let g=0;g<200;g++){const s=[];while(s.length<n){const b=Math.floor(r()*w.bells.length);if(s.length&&s[s.length-1]===b)continue;s.push(b)}if(w.rach<0||s.filter(b=>b===w.rach).length>=1&&s.filter(b=>b!==w.rach).length>=n-2)return s}return[0,1,2]};
+ w.versos=nv===2?[[verso(4),1]]:nv===3?[[verso(4),0],[verso(4),0]]:nv===4?[[verso(6),0]]:nv>=5?[[verso(5),0],[verso(5),1]]:[[w.seq,0]];w.v=0;poeVerso(w);return w};
+function poeVerso(w){const [s,tras]=w.versos[w.v];w.seq=s;w.alvo=s.filter(b=>b!==w.rach);if(tras)w.alvo.reverse();w.tras=tras;w.i=0}
+WP_MAKE.alavanca=(pt,r)=>{const nv=wpNivel('alavanca',lvIdx),w=MAKE61.alavanca(pt,r),n=nv===4||nv===6?3:nv===2||nv===5?2:1;w.nv=nv;w.pulsa=nv===3||nv>=5;w.plates=[];
+ for(let i=1;i<n;i++)w.plates.push({x:(i===1?(w.lever.x>14*T?2:27):2+Math.floor(r()*26))*T+3,y:w.lever.y,w:10,h:14,k:0});w.levers=[w.lever,...w.plates];for(const L of w.levers){L.k=0;L.q=0}return w};
+WP_MAKE.espelhos=(pt,r)=>{const nv=wpNivel('espelhos',lvIdx);let w;for(let g=0;g<80;g++){w=MAKE61.espelhos(pt,r);if(nv<2||w.emit.r===pt.ly-3)break}w.nv=nv;return w};
+
+/* ---- lugar das peças novas ---- */
+afastaPecas=(f=>function(){const r=f.apply(this,arguments);if(!lv||lv.arena||lv.tut)return r;for(const w of lv.wps||[]){const hc=w.pt.hc,o=colunasCheias(w.k-1);
+ if(w.type==='placas'&&w.nv>1){const G=w.plates.find(p=>p.w>T),I=w.plates.find(p=>p.n===0),solta=I?w.crates[0]:null;
+  if(G){const fixas=w.plates.filter(q=>q!==G),soltas=w.crates.filter(q=>q!==solta),de=Math.floor(G.x/T),tenta=L=>{const u=new Set([hc-1,hc,hc+1]);for(const q of L)toma54(u,Math.floor(q.x/T),1);let v=Infinity,m=null;for(let c=2;c<=26;c++){if(u.has(c)||u.has(c+1))continue;const q=o[c]+o[c+1]+Math.abs(c-de)*6;if(q<v){v=q;m=c}}return[v,m]};
+   // sem vaga dupla fora da sala, o encaixe largo escolhe primeiro e as caixas procuram outro canto
+   let [v,m]=tenta([...fixas,...soltas]);if(v>=2000){const q=tenta(fixas);if(q[0]<v){[v,m]=q;const u=new Set([hc-1,hc,hc+1,m,m+1]);for(const z of fixas)u.add(Math.floor(z.x/T));for(const z of soltas){const c=vaga54(o,Math.floor(z.x/T),u,2,27);if(c!=null){z.x=c*T+1;u.add(c)}}}}if(m!=null)G.x=m*T}
+  if(solta)solta.x=I.x+1}
+ if(w.type==='alavanca'&&w.levers.length>1){const u=new Set();toma54(u,hc,3);toma54(u,Math.floor(w.levers[0].x/T),4);for(const L of w.plates.slice()){let c=vaga54(o,Math.floor(L.x/T),u,2,27);if(c==null||o[c]>=2000){const u2=new Set([hc-1,hc,hc+1]);for(const q of w.levers)if(q!==L)toma54(u2,Math.floor(q.x/T),1);c=vaga54(o,Math.floor(L.x/T),u2,2,27)}
+   if(w.levers.length>2&&(c==null||o[c]>=2000)){w.plates=w.plates.filter(q=>q!==L);w.levers=w.levers.filter(q=>q!==L);continue}/* sala grande demais: ficam duas */if(c!=null){L.x=c*T+3;toma54(u,c,4)}}}
+ if(w.type==='alavanca'&&w.nv>1){const X=[hc*T,...w.levers.map(L=>L.x)],vao=Math.max(...X)-Math.min(...X);w.max=Math.round((vao*(w.levers.length>1?1.75:1)/1.3+w.levers.length*40+6*T/1.1+110+(w.pulsa?190:0))*(OPT.assist?1.5:1))}}return r})(afastaPecas);
+
+/* ---- regras ---- */
+const pesaP=p=>P.onGround&&!P.climb&&P.x+5>p.x&&P.x+5<p.x+p.w;
+WP_UP.placas=(f=>function(w){if(!(w.nv>1))return f.apply(this,arguments);const R=w.plates;w.plates=[{x:-99,w:1}];let r;try{r=f.apply(this,arguments)}finally{w.plates=R}
+ const chao=Math.abs(P.y+P.h-floorY(w.pt))<2;let all=true;
+ for(const p of R){const m=w.crates.filter(c=>c.x+c.w/2>p.x&&c.x+c.w/2<p.x+p.w).length+(chao&&pesaP(p)?1:0);p.m=m;p.on=p.n?m>=p.n:m>0;p.bom=p.n?p.on:!m;if(m!==p.ma&&p.ma!=null&&m>p.ma)beep(p.n?(p.on?330:262):140,.15,'triangle',.05);p.ma=m;if(!p.bom)all=false}
+ if(all){if(++w.hold2>30)wpSolve(w)}else w.hold2=0;return r})(WP_UP.placas);
+
+WP_UP.sinos=function(w){if(w.err>0)w.err--;for(const b of w.bells){if(b.fl>0)b.fl--;if(b.sh>0)b.sh--}
+ const som=b=>{if(b.note===w.rach){fx('pedra',2.2,.1,.09);beep(131,.12,'square',.025)}else beep(WPNOTE[b.note],.6,'triangle',.07)},ouvir=d=>{w.play=0;w.pt0=lv.time+d;w.i=0;w.heardOnce=1};
+ if(w.play<0&&!w.heardOnce&&P.onGround)ouvir(40);
+ if(wpSwingHit(w.box)){ouvir(10);SFX.pick()}
+ if(w.play>=0&&w.bells.some(b=>wpSwingHit(b)))w.play=-1;
+ if(w.play>=0){const k=Math.floor((lv.time-w.pt0)/34);if(lv.time>=w.pt0&&(lv.time-w.pt0)%34===0&&k<w.seq.length){const b=w.bells[w.seq[k]];b.fl=b.note===w.rach?0:20;b.sh=10;som(b)}if(k>=w.seq.length)w.play=-1;return}
+ for(const b of w.bells)if(wpSwingHit(b)){b.fl=b.note===w.rach?0:16;b.sh=12;som(b);
+  if(w.alvo[w.i]===b.note){if(++w.i>=w.alvo.length){if(w.v+1<w.versos.length){w.v++;poeVerso(w);w.play=0;w.pt0=lv.time+80;SFX.cp();toast('Primeiro verso certo. Agora o segundo.')}else{w.i=w.alvo.length;wpSolve(w)}return}}
+  else{w.i=0;w.err=40;beep(110,.35,'sawtooth',.04);toast('Nota errada. Ouça de novo.');w.play=0;w.pt0=lv.time+60}return}};
+
+/* w.lever é sempre a alavanca que se pode puxar agora: a mais perto ainda em repouso */
+WP_UP.alavanca=function(w){const pt=w.pt,L=w.levers,zera=()=>{for(const q of L)q.q=0;w.on=false;w.corre=false;wpSetHatch(w,false)};
+ if(!w.on&&!(ACAO&&ACAO.w===w)){const livres=L.filter(q=>!q.q);if(livres.length)w.lever=livres.reduce((a,b)=>Math.abs(b.x-P.x)<Math.abs(a.x-P.x)?b:a)}
+ const q=w.lever;if(!w.on&&!q.q&&(wpSwingHit(q)||(prs.act&&ov(P,{x:q.x-6,y:q.y,w:22,h:16})))){q.q=1;if(!w.corre){w.corre=true;w.open=w.max}const n=L.filter(q=>!q.q).length;SFX.door();
+  if(n)toast(n>1?'Faltam as outras alavancas. Corra!':'Falta a outra alavanca. Corra!');else{w.on=true;w.bate=0;wpSetHatch(w,true);toast('O alçapão abriu! Corra até ele.')}}
+ if(!w.corre)return;w.open--;if(lv.time%30===0)beep(w.open<90?1100:880,.04,'square',.03);
+ const dentro=Math.abs(P.x+5-(pt.hc*T+8))<12&&P.y<(pt.ky+2)*T;
+ if(w.on){if(P.y+P.h<pt.ky*T+2){w.on=false;w.corre=false;wpSolve(w);return}
+  if(w.pulsa){const a=OPT.assist?190:130,c=w.bate++%(a+60),ab=c<a||dentro;if(ab!==wpHatchOpen(w)){wpSetHatch(w,ab);beep(ab?440:180,.08,'square',.04);if(!ab)shake=Math.max(shake,2)}}}
+ if(w.open<=0&&!(w.on&&dentro)){zera();beep(160,.3,'square',.05);shake=3;toast('Fechou. Tente de novo.')}};
+wpUpdate=(f=>function(){if(lv.wps&&state==='level'&&!busy)for(const w of lv.wps){if(w.type==='alavanca'&&w.corre&&!w.on&&!w.solved&&!wpIn(w)){for(const q of w.levers)q.q=0;w.corre=false}
+  const g=w.nv>1&&REGRA62[w.type][w.nv-1];if(g&&!w.said&&!w.solved&&wpIn(w)&&P.onGround&&Math.floor((P.y+P.h)/T)===w.pt.ly){w.said=1;setTimeout(()=>{if(state==='level'&&!bub)say(P,charName(),g[0],'Sael')},900);setTimeout(()=>{if(state==='level'&&!w.solved&&wpIn(w))toast(g[1])},4200)}}
+ return f.apply(this,arguments)})(wpUpdate);
+updWorld=(f=>function(){const r=f.apply(this,arguments);if(lv&&lv.wps)for(const w of lv.wps)if(w.levers&&w.levers.length>1)for(const L of w.levers){if(ACAO&&ACAO.w===w&&w.lever===L&&ACAO.t>=0&&(!ACAO.feito||ACAO.t===ACAO.dur)){L.kk=L.k;continue}L.kk=clamp((L.kk||0)+(L.q||w.solved?.25:-.14),0,1);L.k=L.kk}return r})(updWorld);
+
+/* onde a luz morre em cada posição dos espelhos; os olhos ficam onde ela chega na parede e no teto */
+function trilha62(w,S){let c=w.emit.c,r=w.emit.r,d=w.emit.dir.slice();for(let s=0;s<80;s++){c+=d[0];r+=d[1];const i=w.ms.findIndex(m=>m.c===c&&m.r===r);if(i>=0){d=S[i]==='/'?[-d[1],-d[0]]:[d[1],d[0]];continue}if(r===w.pt.ky&&c===w.pt.hc)return[c,r,1];if(c<1||c>28||r<=w.pt.ky||r>=w.pt.ly)return[c,r,0]}return null}
+function olhos62(w){const n=w.nv===2?1:2,L=[];for(let k=0;k<8;k++){const e=trilha62(w,w.ms.map((m,i)=>k>>i&1?'/':'\\'));if(!e||e[2]||e[1]>=w.pt.ly||e[0]===w.emit.c+(w.emit.dir[0]>0?-1:1)&&e[1]===w.emit.r||L.some(q=>q.c===e[0]&&q.r===e[1]))continue;L.push({c:e[0],r:e[1],on:0,t:0})}
+ L.sort((a,b)=>(a.r<=w.pt.ky)-(b.r<=w.pt.ky));w.olhos=L.slice(0,n);if(w.nv>=5&&wpRand(w.k+40)()<.5)w.olhos.reverse();
+ // a luz não pode começar já em cima de um olho
+ for(let g=0;g<6;g++){const e=trilha62(w,w.ms.map(m=>m.s));if(e&&!e[2]&&!w.olhos.some(o=>o.c===e[0]&&o.r===e[1]))break;const m=w.ms[g%3];m.s=m.s==='/'?'\\':'/'}}
+WP_UP.espelhos=(f=>function(w){if(!(w.nv>1))return f.apply(this,arguments);if(!w.olhos)olhos62(w);const O=w.olhos,todos=O.every(o=>o.on),lit=w.lit;
+ if(!todos)w.lit=0;f.apply(this,arguments);if(w.solved)return;const e=w.path[w.path.length-1],MAXO=OPT.assist?1700:900;
+ if(!todos&&w.lit){w.lit=0;if(!w.surdo){w.surdo=1;toast('O alçapão ainda não escuta a luz. Faltam os olhos.')}}else if(!w.lit)w.surdo=0;
+ for(let i=0;i<O.length;i++){const o=O[i],bate=e&&o.c===e[0]&&o.r===e[1];o.luz=bate;
+  if(bate){if(o.on){o.on=MAXO;continue}if(w.nv>=5&&O.slice(0,i).some(q=>!q.on)){if(!o.nao){o.nao=1;beep(130,.3,'square',.04);toast('Fora de ordem. Primeiro o de um risco.')}continue}if(++o.t>18){o.on=MAXO;o.t=0;SFX.pick();beep(660+i*130,.4,'triangle',.06)}}
+  else{o.t=0;o.nao=0;if(o.on&&w.nv>=4&&!w.lit){o.on--;if(o.on<240&&o.on%30===0)beep(900,.04,'square',.025);if(!o.on){for(const q of O)q.on=0;toast('Os olhos se apagaram. De novo.');beep(160,.3,'square',.05)}}}}})(WP_UP.espelhos);
+
+/* dica do alçapão trancado: a da regra de agora */
+{const dica=f=>function(){const V={};for(const w of lv.wps||[])if(w.nv>1&&REGRA62[w.type][w.nv-1]){V[w.type]=WP_HINT[w.type];WP_HINT[w.type]=REGRA62[w.type][w.nv-1][1]}try{return f.apply(this,arguments)}finally{Object.assign(WP_HINT,V)}};openHatch=dica(openHatch);openHatch2=dica(openHatch2);openHatch3=dica(openHatch3)}
+
+/* ---- desenho ---- */
+WP_DRAW.placas=(f=>function(w,p,t){if(!(w.nv>1))return f.apply(this,arguments);const fy=floorY(w.pt);
+ for(const q of w.plates){for(let i=0;i<q.w/T;i++)ctx.drawImage(encaixe16(C16.n,q.on,(t>>5)%2),q.x-1+i*T,fy-3,18,7);if(q.n===2)U(q.x+T-1.5,fy-1,6,4,C16.steel[q.on?3:2]);
+  if(q.n===0){const c=q.bom?LUZ16.on:LUZ16.off;U(q.x+1,fy+(q.on?1.5:0)-1,28,3,INK16);U(q.x+1.5,fy+(q.on?1.5:0)-.5,26,1,q.bom?'#ff4f6d':(t>>2)%2?'#ffe0c0':'#ff4f6d');for(const x of [4,8,12])U(q.x+x-.5,fy-5.5-((t>>4)%2)*.5,2,1,'#ff7a6a'),U(q.x+x-1,fy-5-((t>>4)%2)*.5,4,1,'#ff7a6a')}
+  else if(q.on){ctx.save();ctx.globalCompositeOperation='lighter';glow(q.x+q.w/2,fy,14,'106,245,224',.3);ctx.restore()}
+  if(q.n===2)for(let i=0;i<2;i++)U(q.x+T-4+i*5,fy+5,5,3,q.m>i?'#6af5e0':'#4a4258')}
+ for(const c of w.crates)crateArt(c.x,c.y,p);wpLuzes(w,w.plates.length,w.plates.filter(x=>x.bom).length,p.acc)})(WP_DRAW.placas);
+WP_DRAW.sinos=(f=>function(w,p,t){const s=w.seq;w.seq=w.alvo;try{f.apply(this,arguments)}finally{w.seq=s}
+ const b=w.bells[w.rach];if(b){const x=b.x+6+(b.sh?Math.round(Math.sin(b.sh*1.3)*2):0),y=b.y;ctx.fillStyle='rgba(40,24,40,.42)';ctx.fillRect(x-4,y+3,8,7);for(const [a,h] of [[1,3],[0,4.5],[1,6],[-.5,7.5],[.5,9]])U(x+a,y+h,2,3,INK16);U(x-1.5,y+6,2,1,INK16)}
+ // o sentido da canção, na frente da caixinha: seta para trás quando gira ao contrário; um ponto por verso
+ const B=w.box;if(w.tras)for(let i=0;i<2;i++)for(const [a,h] of [[0,0],[1,-1],[1,1],[2,-2],[2,2]])U(B.x+1+i*4+a*.5-(t>>4)%2*.5,B.y-5+h*.5,1,1,'#ffd257');
+ if(w.versos.length>1)for(let i=0;i<w.versos.length;i++)U(B.x+2.5+i*4,B.y-9,4,4,i<w.v?'#6af5e0':i===w.v?'#ffd257':'#4a4258')})(WP_DRAW.sinos);
+WP_DRAW.alavanca=(f=>function(w,p,t){if(w.levers.length<2)return f.apply(this,arguments);const L=w.lever,on=w.on;for(const q of w.levers)if(q!==L){w.lever=q;w.on=!!q.q;drawAlavanca16(w)}w.lever=L;w.on=on||!!L.q;drawAlavanca16(w);w.on=on;
+ if(w.corre&&!w.solved)wpTempo(w,Math.max(0,w.open/w.max),w.open<90?'#ff4f6d':'#ffd257');if(!w.on)wpLuzes(w,w.levers.length,w.levers.filter(q=>q.q).length,p.acc)})(WP_DRAW.alavanca);
+WP_DRAW.espelhos=(f=>function(w,p,t){f.apply(this,arguments);if(!w.olhos)return;const S=C16.steel;w.olhos.forEach((o,i)=>{const teto=o.r<=w.pt.ky,on=!!o.on,c=on?'#fff1a8':o.luz?'#c8b070':'#5a3a4a',fim=on&&w.nv>=4&&o.on<240&&(t>>3)%2;let x,y;
+ if(teto){x=o.c*T+8;y=(w.pt.ky+1)*T;U(x-5,y-1,20,4,S[3]);U(x-4,y+1,16,4,S[2]);U(x-3,y,12,8,INK16);U(x-2.5,y+.5,10,6,fim?'#ff7a6a':c);U(x-2,y+1,3,1,on?'#ffffff':'#a07a80')}
+ else{const e=o.c<1;x=e?T:29*T;y=o.r*T+8;const X=(a,l)=>e?x+a:x-a-l/2;U(X(-1,4),y-5,4,20,S[3]);U(X(1,4),y-4,4,16,S[2]);U(X(0,8),y-3,8,12,INK16);U(X(.5,6),y-2.5,6,10,fim?'#ff7a6a':c);U(X(2,1),y-2,1,3,on?'#ffffff':'#a07a80')}
+ if(w.nv>=5)for(let k=0;k<=i;k++)teto?U(x+7+k*2,y+.5,2,5,'#ffd257'):U((o.c<1?x+1:x-3.5)+k*2,y-9,2,5,'#ffd257');
+ if(on||o.luz){ctx.save();ctx.globalCompositeOperation='lighter';glow(x,y+2,12,'255,240,190',.4);ctx.restore()}});
+ if(w.olhos.some(o=>!o.on)&&!wpHatchOpen(w)){const sx=w.pt.hc*T+8,sy=w.pt.ky*T+12;U(sx-3,sy+1,12,8,INK16);U(sx-2.5,sy+2.5,10,2,S[2])}})(WP_DRAW.espelhos);
+/* ---------- 0.62: a ideia própria de cada camada, da primeira tela ao fim ----------
+   Os trechos são desenhados em 002z e postos no mapa por genLevel (L.rows.salas). Aqui eles ganham vida: vento, esteira que inverte, silêncio,
+   holofote com toldo, folha que murcha, ponte do silêncio e feixe com lente. */
+function naSala(){if(!lv||!lv.salas||!P)return null;const y=P.y+P.h;return lv.salas.find(s=>y<=s.y0+2&&y>s.y1-5*T)||null}
+const VENTO={on:170,off:90},CONTRA={on:110,off:140},RONCO=420;
+const soprando=v=>{const c=v.contra?CONTRA:VENTO;return(lv.time+v.f)%(c.on+c.off)<c.on},vaiSoprar=v=>{const c=v.contra?CONTRA:VENTO;return(lv.time+v.f)%(c.on+c.off)>c.on+c.off-35};
+const ronca=()=>lv.time%RONCO>200,invEst=()=>lv.time%220;
+
+function setupSalas(){lv.salas=[];lv.ventos=[];lv.gongos=[];lv.canos=[];lv.toldos=[];lv.lentes=[];lv.murchas=[];lv.binv=null;lv.som=0;lv.lente=0;const L=lv.L;if(lv.arena||lv.tut||!L||!L.rows.salas)return;
+ const lin=(s,r)=>lv.h-1-s.r-r,fora=y=>!lv.salas.some(s=>y<=s.l0&&y>=s.l1-1);
+ for(const s of L.rows.salas)lv.salas.push({k:s.k,t:s.t,r:s.r,h:s.h,l0:lin(s,0),l1:lin(s,s.h),y0:lin(s,0)*T,y1:lin(s,s.h)*T});
+ // o que foi sorteado ali dentro sai: no trecho só vale o desenhado
+ if(lv.conv)lv.conv=lv.conv.filter(c=>{if(fora(c.y))return true;for(let x=c.a;x<=c.b;x++)delete lv.convAt[x+','+c.y];return false});
+ if(lv.lights)lv.lights=lv.lights.filter(q=>fora(q.y)&&fora(q.y+4));if(lv.beams)lv.beams=lv.beams.filter(q=>fora(q.y)&&fora(q.y+q.len));
+ if(lv.bounce)lv.bounce=lv.bounce.filter(b=>{if(fora(b.y))return true;delete lv.bounceAt[b.x+','+b.y];return false});
+ if(lv.bells)lv.bells=lv.bells.filter(b=>{if(fora(b.y))return true;for(let x=b.a;x<=b.b;x++)lv.map[b.y][x]='=';return false});
+ for(const s of L.rows.salas){const t=s.t,Y=r=>lin(s,r);
+  for(const [r,a,b,k='='] of t.p){const y=Y(r);
+   if('<>i'.includes(k)&&lv.conv){const c={y,a,b,dir:k==='<'?-1:k==='>'?1:t.virado?-1:1,inv:k==='i'};c.d0=c.dir;lv.conv.push(c);for(let x=a;x<=b;x++)lv.convAt[x+','+y]=c.dir}
+   if((k==='b'||k==='v')&&lv.bells){lv.bells.push({y,a,b,inv:k==='v'});for(let x=a;x<=b;x++){lv.map[y][x]='b';if(k==='v')(lv.binv||(lv.binv={}))[x+','+y]=1}}}
+  for(const q of ['vento','contra'])for(const [i,j] of t[q]||[]){const A=t.p[i],B=t.p[j],d=B[1]>A[2]?1:-1,x0=(d>0?A[2]-1:B[2]-1)*T,x1=(d>0?B[1]+2:A[1]+2)*T;lv.ventos.push({x0,x1,y0:Y(Math.max(A[0],B[0])+6)*T,y1:Y(Math.min(A[0],B[0]))*T,dir:q==='contra'?-d:d,contra:q==='contra',f:i*47,px:(d>0?A[1]:A[2])*T+8,py:Y(A[0])*T})}
+  for(const [q,leve] of [['som',0],['leve',1]])for(const [r,c] of t[q]||[]){const p=t.p.find(p=>p[0]===r&&c>=p[1]&&c<=p[2]),ty=[...ENEMY,...ENEMY_VAR].find(e=>e.n==='Sombra de pó')||[...ENEMY,...ENEMY_VAR].find(e=>e.ia==='ouve');if(lv.foes&&p&&ty)lv.foes.push({x:c*T+3,y:Y(r)*T-14,min:p[1]*T+1,max:(p[2]+1)*T-11,dir:-1,st:0,stun0:0,spared:0,t:c*13,dead:0,gone:0,hold:0,leave:0,dorme:1,leve,trecho:1,type:ty})}
+  for(const [r,c] of t.gongo||[])lv.gongos.push({x:c*T+8,y:Y(r)*T,b:0});
+  if(t.cano){const c=t.virado?18:11;lv.canos.push({x:c*T+8,y:lin(s,0)*T,s:lv.salas.find(q=>q.r===s.r)})}
+  (t.luz||[]).forEach(([r,a,b,v],i,A)=>{if(!lv.lights)return;const par=A.findIndex(q=>q[0]===r&&q[1]===a)!==i;lv.lights.push({y:Y(r)-4,a:a*T+8,b:b*T+8,x:(par?b:a)*T+8,dir:par?-1:1,sp:v*(OPT.assist?.75:1),seen:0,trecho:1})});
+  for(const [r,a,b] of t.toldo||[])lv.toldos.push({x0:a*T,x1:(b+1)*T,y:Y(r)*T});
+  for(const [r,c,m] of t.folha||[])if(lv.bounce){const b={x:c,y:Y(r),sq:0,forte:1,murcha:!!m};lv.bounce.push(b);lv.bounceAt[c+','+b.y]=b}
+  for(const [r,c,o] of t.feixe||[])if(lv.beams)lv.beams.push({x:c,y:Y(r)-5,len:5,off:Math.max(0,o),fixo:o<0,trecho:1});
+  for(const [r,c] of t.lente||[])lv.lentes.push({x:c*T+8,y:Y(r)*T,b:0})}
+ lv.spk=null;lv.tcache=null}
+setupHaz=(f=>function(){f.apply(this,arguments);setupSalas()})(setupHaz);
+
+/* depois de todas as arrumações do mapa, o caminho desenhado volta a ser o desenhado */
+function confereSalas(){if(!lv||lv.arena||lv.tut||!lv.L||!lv.L.rows.salas||!lv.salas||!lv.salas.length)return 0;let n=0;const poe=(x,y,c)=>{if(lv.map[y]&&lv.map[y][x]!==c&&!'HRG'.includes(lv.map[y][x])){lv.map[y][x]=c;n++}};
+ for(const s of lv.L.rows.salas)for(const [r,a,b,k='='] of s.t.p){const y=lv.h-1-s.r-r,pe=k==='B'&&[...(lv.murals||[]),lv.egg].some(q=>q&&(q.y===y-1||q.y===y-2)&&q.x>=a&&q.x<=b),c=k==='b'||k==='v'?'b':k==='B'&&!pe?'B':'=';for(let x=a;x<=b;x++)poe(x,y,c);if(c==='b'&&!lv.bells.some(q=>q.y===y&&q.a===a))lv.bells.push({y,a,b,inv:k==='v'});if('<>i'.includes(k)&&!lv.conv.some(q=>q.y===y&&q.a===a)){const d=k==='<'?-1:k==='>'?1:s.t.virado?-1:1;lv.conv.push({y,a,b,dir:d,d0:d,inv:k==='i'});for(let x=a;x<=b;x++)lv.convAt[x+','+y]=d}
+  if(s.t.folha)for(const [fr,c,m] of s.t.folha)if(fr===r&&!lv.bounceAt[c+','+y]){const q={x:c,y,sq:0,forte:1,murcha:!!m};lv.bounce.push(q);lv.bounceAt[c+','+y]=q}}
+ // lápide que caiu no lugar de uma peça do trecho muda para o piso livre mais perto, longe de armadilha
+ {const V=vizinhos54(),bate=(v,x,y)=>x*T-2<v[2]&&x*T+18>v[0]&&y*T-18<v[3]&&y*T+16>v[1],M=(x,y)=>(lv.map[y]||[])[x]||'#';
+  for(const q of [...(lv.murals||[]),lv.egg])if(q&&V.some(v=>(v[4]==='trecho'||v[4]==='cano')&&bate(v,q.x,q.y))){const O=V.filter(v=>!(v[4]==='lápide'&&v[0]===q.x*T-2&&v[1]===q.y*T-18));let b=null,bd=1e9;
+   for(let y=6;y<lv.h-2;y++)for(let x=2;x<LW-2;x++){const d=Math.abs(y-q.y)*2+Math.abs(x-q.x);if(d>=bd||![x-1,x,x+1].every(k=>'=-'.includes(M(k,y+1))&&M(k,y)==='.'&&M(k,y-1)==='.')||O.some(v=>bate(v,x,y))||(lv.conv||[]).some(c=>c.y===y+1&&x>=c.a-1&&x<=c.b+1)||(lv.bounce||[]).some(c=>c.y===y+1&&Math.abs(c.x-x)<3)||[lv.pat,lv.pat2,lv.pat3].some(p=>p&&y>=p.ky-1&&y<=p.ly+1))continue;
+    let mal=false;for(let j=y-4;j<=y+2&&!mal;j++)for(let k=x-4;k<=x+4;k++)if('~^xD'.includes(M(k,j)))mal=true;if(!mal){b=[x,y];bd=d}}
+   if(b){q.x=b[0];q.y=b[1]}}}
+ // enfeite sorteado não fica na frente do que o trecho tem de especial
+ if(lv.life){const V=vizinhos54().filter(v=>v[4]==='trecho'||v[4]==='cano');lv.life=lv.life.filter(o=>{const g=LARG47[o.t]||[0,8],a=o.x+g[0],b=o.x+Math.max(g[1],o.w||0);return!V.some(v=>a<v[2]&&b>v[0]&&o.y-12<v[3]&&o.y+(o.hang?16:0)>v[1])})}
+ if(n){lv.spk=null;lv.tcache=null}return n}
+for(const k of ['startLevel','restartLayer']){const f=k==='startLevel'?startLevel:restartLayer,g=function(){const r=f.apply(this,arguments);try{confereSalas()}catch(e){if(window.__ZDEV)throw e}return r};if(k==='startLevel')startLevel=g;else restartLayer=g}
+/* os objetos da história não nascem em cima do que se move */
+vizinhos54=(f=>function(){const V=f.apply(this,arguments);if(lv.L&&lv.L.rows.salas&&lv.salas)for(const s of lv.L.rows.salas)for(const [i,[r,a,b,k='=']] of s.t.p.entries()){const t=s.t,y=(lv.h-1-s.r-r)*T;if(k==='='&&!['vento','contra'].some(q=>(t[q]||[]).some(v=>v[0]===i))&&!['som','leve','gongo','luz','toldo','folha','feixe','lente','x','espinho'].some(q=>(t[q]||[]).some(v=>v[0]===r&&(typeof v[2]==='number'&&(q==='luz'||q==='toldo')?v[1]<=b&&v[2]>=a:v[1]>=a-1&&v[1]<=b+1))))continue;V.push([a*T-4,y-30,(b+1)*T+4,y+2,'trecho'])}for(const c of lv.canos||[])V.push([c.x-12,c.y-26,c.x+12,c.y,'cano']);return V})(vizinhos54);
+
+/* ---- regras ---- */
+const FALA62=[['O ar aqui tem mão. Se eu pular junto, ele me leva.',0,'Desse lado ele empurra contra. Melhor esperar ele cansar.','Daqui ninguém pula. Só com o vento.','Vento e chão podre. Um de cada vez, Sael.'],
+ ['O chão anda. Pelo menos dessa vez ele vai pro meu lado.',0,'Agora ele anda contra mim.','Essa muda de ideia. Olha a luzinha piscando antes.','Muda de ideia e ainda solta faísca.'],
+ ['Tem alguém dormindo de pé. (sussurrando) Devagar.',0,'São dois. Se eu correr, eles ouvem.','Esse acorda com um sopro. Aquele gongo chama ele pra longe.','Quando o cano ronca, ninguém me ouve.'],
+ ['Uma luz que anda sozinha. Alguém paga alguém pra isso.',0,'Mais rápida. Eles já sabem que eu existo.','Embaixo do toldo ela não me acha.','Duas luzes se cruzando. Conta, respira, vai.'],
+ ['Essa folha me aguenta. E me joga pra cima.',0,'De folha em folha. Sem pisar no espinho.','Essa murcha depois do pulo. Uma chance de cada vez.','Folha, chão podre, folha. Não para.'],
+ ['O sino toca e a ponte aparece. Ele cala e ela some.',0,'Duas pontes no mesmo toque.','Essa é ao contrário. Só existe no silêncio.','Som, silêncio, som. Eu ando na música.'],
+ ['A luz avisa antes de queimar. Quanta educação.',0,'Uma depois da outra. Tem um ritmo aí.','Essa não apaga nunca. Aquela lente deve ter a ver com isso.','A lente apaga uma. A outra é comigo.']];
+const EN62=['The air has hands here. If I jump with it, it carries me.','On this side it pushes against me. Better wait till it tires.','Nobody makes that jump. Only with the wind.','Wind and rotten floor. One at a time, Sael.',
+ 'The floor moves. At least this time it’s going my way.','Now it’s moving against me.','This one changes its mind. Watch the little light blink first.','Changes its mind, and spits sparks too.',
+ 'Someone’s asleep standing up. (whispering) Slowly.','There are two. If I run, they’ll hear.','That one wakes at a breath. The gong will call it away.','When the pipe roars, nobody can hear me.',
+ 'A light walking by itself. Somebody pays somebody for that.','Faster. They already know I exist.','Under the awning it can’t find me.','Two lights crossing. Count, breathe, go.',
+ 'This leaf holds me. And throws me up.','Leaf to leaf. Mind the thorns.','This one wilts after the jump. One chance at a time.','Leaf, rotten floor, leaf. Don’t stop.',
+ 'The bell rings and the bridge appears. It stops, and it’s gone.','Two bridges on one ring.','This one’s the other way round. It only exists in silence.','Sound, silence, sound. I walk on the music.',
+ 'The light warns before it burns. How polite.','One after another. There’s a rhythm to it.','This one never goes out. That lens must have something to do with it.','The lens puts out one. The other is up to me.'];
+FALA62.forEach((q,l)=>{q.splice(1,1);q.forEach((s,k)=>I18N[s]=EN62[l*4+k])});
+const sobToldo=()=>lv.toldos.some(q=>P.x+5>q.x0&&P.x+5<q.x1&&P.y+P.h<=q.y+3&&P.y+P.h>q.y-14);
+const bateCano=(x,y,w=16,h=18)=>P.swingT===lv.time&&P.swingBox&&ov(P.swingBox,{x:x-w/2,y:y-h,w,h});
+updHaz=(f=>function(){if(!lv||!lv.salas||!lv.salas.length||busy||state!=='level')return f.apply(this,arguments);const s=naSala(),G=lv.gust;
+ if(s&&G){G.phase='calm';G.t=0;G.len=300}
+ // esteiras que invertem
+ for(const c of lv.conv||[])if(c.inv){const d=lv.time%440<220?c.d0:-c.d0;if(d!==c.dir){c.dir=d;for(let x=c.a;x<=c.b;x++)lv.convAt[x+','+c.y]=d;if(s&&Math.abs(c.y*T-P.y)<6*T)fx('pedra',1.4,.12,.04)}}
+ if(lv.lente>0){lv.lente--;for(const b of lv.beams||[])if(b.fixo&&lv.lente<=40&&lv.lente>0)b.off=((190-lv.lente-lv.time)%260+260)%260;if(s&&lv.lente>40&&lv.lente%30===0)beep(lv.lente<130?1100:880,.04,'square',.02)}
+ const m0=lv.memA,t=s&&lv.toldos.length&&sobToldo();if(t)lv.memA=1;try{f.apply(this,arguments)}finally{if(t)lv.memA=m0}
+ if(state!=='level'||busy)return;
+ for(const v of lv.ventos)if(soprando(v)&&P.x+5>v.x0&&P.x+5<v.x1&&P.y+P.h>v.y0&&P.y+P.h<v.y1+6&&!P.climb&&!P.wall){const k=v.contra&&OPT.assist?.5:1;pushP(v.dir,(P.onGround?v.contra?.3:0:.75)*k)}
+ for(const q of lv.gongos){if(q.b>0)q.b--;if(bateCano(q.x,q.y,18,24)){q.b=50;lv.som=0;fx('sino',131,1.6,.12);fx('sino',98,1.8,.08);shake=Math.max(shake,3);hitRing(q.x,q.y-12,'255,214,120');for(const e of lv.foes)if(e.type.ia==='ouve'&&!e.dead&&!e.gone&&Math.abs(e.y-q.y)<5*T){e.atrai=OPT.assist?420:300;e.sino=clamp(q.x-5,e.min,e.max);e.acorda=0}}}
+ for(const q of lv.lentes){if(q.b>0)q.b--;if(bateCano(q.x,q.y,16,20)){q.b=20;lv.lente=OPT.assist?640:430;SFX.pick();fx('sino',784,.8,.07);hitRing(q.x,q.y-10,'255,226,122')}}
+ for(let i=lv.murchas.length-1;i>=0;i--){const b=lv.murchas[i];if(--b.m<=0){lv.murchas.splice(i,1);b.sq=0;lv.bounce.push(b);lv.bounceAt[b.x+','+b.y]=b}}
+ barulho();
+ if(s&&!s.dito&&P.onGround&&P.y+P.h<s.y0+2&&!bub&&(s.k||lv.time>420)){s.dito=1;gs.heard.ideia=gs.heard.ideia||{};const id=lvIdx+'.'+s.k;if(!gs.heard.ideia[id]){gs.heard.ideia[id]=1;say(P,charName(),FALA62[lvIdx][s.k],'Sael')}}})(updHaz);
+/* a folha dos trechos joga mais alto; a que murcha some depois do pulo e volta sozinha */
+updPlayer=(f=>function(){const b0=lv&&lv.bounce&&P&&P.onGround&&!P.climb?folhaSob():null,g0=P&&P.onGround,v0=P?P.vy:0;const r=f.apply(this,arguments);if(!P||!lv)return r;
+ if(b0&&b0.forte&&!P.onGround&&P.vy<=FOLHA.pulo+.01){P.vy=-7.95;if(b0.murcha){lv.bounce=lv.bounce.filter(q=>q!==b0);delete lv.bounceAt[b0.x+','+b0.y];b0.m=OPT.assist?110:200;lv.murchas.push(b0)}}
+ // na ponta dos pés: segurar para baixo na Cisterna
+ if(lvIdx===2&&!lv.arena&&!lv.tut&&keys.down&&P.onGround&&!P.climb)P.vx=clamp(P.vx,-.72,.72);
+ if(!g0&&P.onGround&&v0>2.6)P.pousou=1;return r})(updPlayer);
+/* o barulho de Sael: correr, cair, bater e disparar enchem a barra; andar devagar ou parar esvazia */
+function barulho(){const E=(lv.foes||[]).filter(e=>e.type.ia==='ouve'&&!e.gone&&!e.dead&&Math.abs(e.y-P.y)<7*T);if(!E.length){lv.som=0;lv.perto=0;P.pousou=0;return}lv.perto=Math.min(...E.map(e=>Math.abs(e.x-P.x)));
+ const c=lv.canos.find(c=>P.y+P.h<=c.s.y0+2&&P.y+P.h>c.s.y1-4*T),k=(OPT.assist?.6:1)*(has('sapatos')?.6:1);lv.abafa=!!c&&ronca();
+ let q=0;if(P.onGround&&Math.abs(P.vx)>1.05)q+=1.35;if(P.pousou)q+=18;if(P.swingT===lv.time)q+=34;if(P.dash>0||P.dashT>0)q+=3;P.pousou=0;
+ if(lv.abafa)lv.som=Math.max(0,lv.som-3);else lv.som=q?Math.min(100,lv.som+q*k):Math.max(0,lv.som-1);
+ let acordou=0;for(const e of E)if(e.dorme&&!(e.atrai>0)&&Math.abs(e.x-P.x)<15*T&&lv.som>=(e.leve?55:99)){e.acorda=260;e.dorme=0;acordou=1;floatTxt(e.x+5,e.y-10,'!','#ff8a9a',true)}
+ if(acordou){SFX.wall();lv.som=30}}
+hazHint=(f=>function(){const s=lv&&lv.salas&&lv.salas.length?naSala():null,cx=P.x+5,cy=P.y+P.h,perto=(x,y,d=60)=>Math.abs(cx-x)<d&&Math.abs(cy-y)<44;
+ if(lvIdx===2&&!lv.arena&&(lv.foes||[]).some(e=>e.type.ia==='ouve'&&e.dorme&&!e.gone&&perto(e.x,e.y+14,90))){if(lv.gongos.some(q=>perto(q.x,q.y,46)))return 'Gongo: bata nele e as sombras vêm para cá. Passe por elas no caminho.';if(lv.abafa)return 'O cano está roncando. Corra agora, ninguém ouve.';return 'Sombra dormindo. Segure [↓] para andar na ponta dos pés.'}
+ if(s){for(const v of lv.ventos)if(cx>v.x0-30&&cx<v.x1+30&&cy>v.y0&&cy<v.y1+8)return v.contra?'Vento contra. Espere a biruta murchar e pule.':'Vento a favor. Pule quando a biruta encher.';
+  if(lv.convAt&&P.onGround&&(lv.conv||[]).some(c=>c.inv&&c.y===Math.floor(cy/T)&&cx>c.a*T&&cx<(c.b+1)*T))return 'Esta esteira muda de lado. A luz pisca antes.';
+  if(lv.lentes.some(q=>perto(q.x,q.y,40)))return lv.lente>0?'Os feixes fixos estão apagados. Vá!':'Lente: bata nela e os feixes fixos se apagam por um tempo.';
+  if(lv.toldos.some(q=>perto((q.x0+q.x1)/2,q.y,50)))return 'Embaixo do toldo o holofote não enxerga você.';
+  if((lv.bells||[]).some(b=>b.inv&&perto((b.a+b.b+1)*T/2,b.y*T,80)))return bellOn()?'Ponte prateada: só existe quando o sino está calado.':'O sino calou. A ponte prateada está firme.'}
+ return f.apply(this,arguments)})(hazHint);
+Object.assign(I18N,{'Gongo: bata nele e as sombras vêm para cá. Passe por elas no caminho.':'Gong: hit it and the shadows come here. Slip past them on the way.','O cano está roncando. Corra agora, ninguém ouve.':'The pipe is roaring. Run now, nobody can hear.','Sombra dormindo. Segure [↓] para andar na ponta dos pés.':'Sleeping shadow. Hold [↓] to walk on tiptoe.','Vento contra. Espere a biruta murchar e pule.':'Headwind. Wait for the windsock to go limp, then jump.','Vento a favor. Pule quando a biruta encher.':'Tailwind. Jump when the windsock fills.','Esta esteira muda de lado. A luz pisca antes.':'This belt switches direction. The light blinks first.','Os feixes fixos estão apagados. Vá!':'The steady beams are out. Go!','Lente: bata nela e os feixes fixos se apagam por um tempo.':'Lens: hit it and the steady beams go out for a while.','Embaixo do toldo o holofote não enxerga você.':'Under the awning the searchlight can’t see you.','Ponte prateada: só existe quando o sino está calado.':'Silver bridge: it only exists while the bell is silent.','O sino calou. A ponte prateada está firme.':'The bell is silent. The silver bridge is solid.'});
+
+/* ---- desenho ---- medidas em px de arte, no material da camada, tudo com pé ou suporte */
+const PC62={},peca62=(id,w,h,fn)=>{const k=id+'/'+C16.n;if(!PC62[k]){const [c,g]=mk16(w,h);fn((x,y,W,H,q)=>px16(g,x,y,W,H,q),THEME16[C16.n],g);PC62[k]=c}return PC62[k]};
+// biruta: mastro de cano e manga de pano; cheia aponta para onde o vento vai, vazia pende
+const biruta62=(q,fl)=>peca62('bir'+q+fl,44,44,(R0,C)=>{const R=(x,y,w,h,c)=>R0(fl?44-x-w:x,y,w,h,c),S=C.plat,W=C.steel;for(let y=6;y<44;y++){R(8,y,1,1,S[4]);R(9,y,2,1,S[2])}R(5,41,9,3,W[1]);R(5,41,9,1,W[4]);R(8,4,3,2,W[4]);R(7,8,5,1,W[3]);
+ if(q===2)for(let i=0;i<9;i++){const w=4-(i>>2),y=9+(i>>3);R(12-(i>4?1:0),9+i*2,w+1,2,i%4<2?'#ff8a4a':'#fff0d8');R(12,9+i*2,1,2,i%4<2?'#c85a2a':'#d8c0a8')}
+ else for(let i=0;i<24;i++){const h=9-Math.floor(i/5),y=8+Math.round(Math.sin(i*.42+(q?2.4:0))*(i/16))+(i>>4);R(12+i,y,1,h,i%10<5?'#ff8a4a':'#fff0d8');R(12+i,y,1,1,i%10<5?'#ffc08a':'#ffffff');R(12+i,y+h-1,1,1,i%10<5?'#c85a2a':'#d8c0a8')}});
+const gongo62=()=>peca62('gongo',40,46,(R,C)=>{const S=C.steel,B=BRZ16;for(const x of [3,34]){R(x,4,3,40,S[2]);R(x,4,1,40,S[4]);R(x-2,43,7,3,S[1]);R(x-2,43,7,1,S[3])}R(1,2,38,4,S[2]);R(1,2,38,1,S[4]);R(1,5,38,1,S[0]);for(const x of [12,27]){R(x,6,1,6,S[3])}
+ for(let y=0;y<26;y++)for(let x=0;x<26;x++){const d=Math.hypot(x-12.5,y-12.5);if(d<=12.8)R(7+x,11+y,1,1,d>11.6?B[0]:d>10?(x+y<24?B[4]:B[1]):d>8.6?B[1]:d<3.6?(x+y<24?B[4]:B[2]):x+y<20?B[3]:B[2])}});
+const cano62=()=>peca62('cano',40,50,(R,C)=>{const S=C.steel,M=C.top;R(6,44,28,6,S[1]);R(6,44,28,1,S[4]);for(let y=16;y<44;y++){[2,4,3,3,2,2,2,2,1,1,1,0].forEach((k,i)=>R(14+i,y,1,1,S[k]))}for(const y of [22,34]){R(12,y,16,4,S[2]);R(12,y,16,1,S[4]);R(12,y+3,16,1,S[0]);for(const x of [14,19,24])R(x,y+1,2,1,S[4])}
+ for(let j=0;j<12;j++){const w=16+Math.round((11-j)*1.6);R(20-w/2,4+j,w,1,S[j<1?4:j>9?1:2]);R(20-w/2,4+j,2,1,S[4]);R(20+w/2-2,4+j,2,1,S[0])}R(5,2,30,3,S[3]);R(5,2,30,1,S[4]);R(8,3,24,2,INK16);R(12,40,5,2,M[2]);R(12,40,3,1,M[3])});
+const toldo62=w=>peca62('toldo'+w,w,48,(R,C)=>{const W=C.wood,A=['#e0607a','#fff0dc'];for(const x of [2,w-5]){R(x,10,3,36,W[2]);R(x,10,1,36,W[4]);R(x-1,45,5,3,W[1])}for(let i=0;i<w;i++){const k=(i>>3)%2,h=(i%8===0||i%8===7)?14:16;R(i,2,1,h-2,A[k]);R(i,2,1,1,'#ffffff');R(i,h-3,1,3,k?'#d8bca0':'#a83a58');}R(0,0,w,3,W[3]);R(0,0,w,1,W[4])});
+const lente62=on=>peca62('lente'+on,28,40,(R,C)=>{const S=C.steel,O=C.top;R(4,36,20,4,S[2]);R(4,36,20,1,S[4]);R(8,33,12,3,O[2]);R(8,33,12,1,O[4]);R(12,22,4,11,S[3]);R(12,22,1,11,S[4]);R(15,22,1,11,S[1]);for(let y=0;y<22;y++)for(let x=0;x<22;x++){const d=Math.hypot(x-10.5,y-10.5);if(d<=10.8)R(3+x,1+y,1,1,d>8.6?O[x+y<20?4:2]:on?(d<4?'#7ca4e0':'#3a5488'):d<3?'#fffdf0':x+y<18?'#ffe27a':'#ffb83a')}R(8,6,4,2,on?'#c8dcff':'#ffffff')});
+const murcha62=()=>{const k='murcha';if(!PC62[k]){const s=folhaTramp(1),[c,g]=mk16(s.width,s.height);g.drawImage(s,0,0);g.globalCompositeOperation='source-atop';g.fillStyle='rgba(120,84,40,.62)';g.fillRect(0,0,c.width,c.height);PC62[k]=c}return PC62[k]};
+const visY=y=>y>camY-40&&y<camY+H+50;
+drawHaz=(f=>function(){if(!lv||!lv.salas||!lv.salas.length)return f.apply(this,arguments);const t=lv.time;
+ for(const q of lv.toldos)if(visY(q.y)){const w=(q.x1-q.x0)*2;ctx.fillStyle='rgba(30,14,40,.28)';ctx.fillRect(q.x0+2,q.y-16,w/2-4,16);ctx.drawImage(toldo62(w),q.x0,q.y-24,w/2,24)}
+ for(const c of lv.canos)if(visY(c.y)){const on=ronca(),s=on?(t>>1)%2*.5:0;peca16(cano62(),c.x+s,c.y);if(on&&t%5===0)parts.push({x:c.x+(Math.random()-.5)*12,y:c.y-24,vx:(Math.random()-.5)*.8,vy:-1-Math.random(),l:26,c:'rgba(200,240,225,.7)'});if(on)for(let i=0;i<3;i++){const r=9+((t*.5+i*8)%24);ctx.save();ctx.globalAlpha=.5*(1-(r-9)/24);for(let a=-3;a<=3;a++)U(c.x+Math.sin(a*.3)*r-.5,c.y-24-Math.cos(a*.3)*r,2,1,'#c8f0e0');ctx.restore()}}
+ for(const q of lv.gongos)if(visY(q.y))peca16(gongo62(),q.x+(q.b?Math.round(Math.sin(q.b*1.4)*2)/2:0),q.y);
+ for(const q of lv.lentes)if(visY(q.y)){peca16(lente62(lv.lente>40?1:0),q.x,q.y);if(!(lv.lente>40)){ctx.save();ctx.globalCompositeOperation='lighter';glow(q.x,q.y-14,12,'255,210,110',.3);ctx.restore()}}
+ for(const b of lv.murchas)if(visY(b.y*T))ctx.drawImage(murcha62(),b.x*T-3,b.y*T-7,22,12);
+ const B=lv.bells,I=B?B.filter(b=>b.inv):[];if(I.length)lv.bells=B.filter(b=>!b.inv);try{f.apply(this,arguments)}finally{if(I.length)lv.bells=B}
+ // ponte do silêncio: a mesma ponte em prata, com o sino virado e a cruz de calado
+ for(const b of I)if(visY(b.y*T)){const on=calado(),k=t%240,wn=on&&(k>=215||k<8),sy=b.y*T;for(let x=b.a;x<=b.b;x++){const sx=x*T;if(on){if(wn&&(t>>2)%2)continue;U(sx,sy,32,12,'#4a5a8a');U(sx,sy,32,3,'#e8f2ff');U(sx,sy+1.5,32,2,'#a8bce8');U(sx+7,sy+2.5,4,4,'#c8dcff')}else{U(sx+1,sy,28,1,'rgba(190,214,255,.4)');U(sx+6,sy+3,8,1,'rgba(190,214,255,.4)')}}
+  const x=b.a*T-6,y=sy-10,c=on?'#c8dcff':'#6a7aa0';U(x+2,y-3,2,6,'#8a9ac0');U(x,y,10,10,c);U(x-1,y+4,14,2,c);U(x,y+1,2,2,INK16);U(x+1.5,y+2,2,2,INK16);U(x+3,y+3,2,2,INK16)}
+ for(const c of lv.conv||[])if(c.inv&&visY(c.y*T)){const pis=lv.time%220>175,on=pis&&(t>>2)%2;for(const x of [c.a*T+3,(c.b+1)*T-6]){U(x-.5,c.y*T+4.5,7,5,INK16);U(x,c.y*T+5,5,3,on?'#fff1a8':pis?'#ff7a3c':'#8a3a4a')}}
+ for(const v of lv.ventos)if(visY(v.py)){const on=soprando(v),q=on?(t>>3)%2:2,s=biruta62(q,v.dir<0?1:0);ctx.drawImage(s,v.px-11,v.py-22,22,22);const n=on?14:vaiSoprar(v)?4:0,w=v.x1-v.x0,h=v.y1-v.y0;for(let i=0;i<n;i++){const x=v.x0+(((i*53+t*(on?4:1.5)*v.dir)%w)+w)%w,y=v.y0+6+(i*29+((t>>5)*7))%(h-8),l=on?18:8,e=Math.min(1,(x-v.x0)/14,(v.x1-x)/14);ctx.save();ctx.globalAlpha=Math.max(0,e)*.75;U(x,y,l,1,'#ffe0b8');ctx.restore()}}
+ // quanto barulho Sael faz, em volta da cabeça dele, só perto de quem ouve
+ if(lvIdx===2&&(lv.foes||[]).some(e=>e.type.ia==='ouve'&&!e.gone&&!e.dead&&Math.abs(e.y-P.y)<5*T&&Math.abs(e.x-P.x)<13*T)){const k=lv.som/100,x=P.x-3,y=P.y-13,cor=lv.abafa?'#6af5e0':k>.7?'#ff5a6e':k>.4?'#ffd257':'#c8f0e0';for(let i=0;i<5;i++){const h=3+i*1.4;U(x+i*3.4-.5,y+7-h-.5,6,h*2+2,INK16);U(x+i*3.4,y+7-h,4,h*2,k*5>i+.2||lv.abafa?cor:'#4a4258')}}
+})(drawHaz);
+drawFoes=(f=>function(){const r=f.apply(this,arguments);if(lv&&lv.salas&&state==='level'&&!busy&&P)for(const q of [...lv.gongos,...lv.lentes])if(Math.abs(P.x+5-q.x)<34&&Math.abs(P.y+P.h-q.y)<30)drawKeyIcon(q.x,q.y-30,kn('hit'));return r})(drawFoes);
+/* ---------- 0.62: revisão da loja, dos menus e do HUD ----------
+   Continuar no menu inicial, espaços legíveis, opções explicadas, conquistas que dizem o que fazer, preço que mostra quanto falta,
+   comparação das armas, aviso antes de vender um troféu e troca de arma sem abrir a pausa. */
+trMais({'Outra partida':'Other saves','# ao alcance':'# within reach','# · falta #':'# · # short','# · faltam #':'# · # short','Alcance':'Reach','Rapidez':'Speed','Atordoa':'Stun',
+ 'Vender o troféu?':'Sell the trophy?','A Mira paga bem, mas aí a Odete não conta a história dele.':"Mira pays well, but then Odete can't tell its story.",'Vender para a Mira':'Sell to Mira','Não tem volta. A história de quem foi esse chefão se perde.':"There's no undoing it. The story of who this boss was is lost.",
+ 'Entregar à Odete':'Give to Odete','Guardar por enquanto':'Keep it for now','dá para pagar':'you can afford it','falta # ficha':'# token short','faltam # fichas':'# tokens short',
+ 'Trocar de arma':'Switch weapon','Trocar arco e escudo':'Switch bow and shield','golpear com a arma da mão':'strike with the weapon in hand','trocar de arma · trocar arco e escudo':'switch weapon · switch bow and shield','impulso curto, também no ar':'short burst, also in the air','interagir: conversar, cenas, painéis, Leas':'interact: talk, scenes, panels, Leas',
+ 'Só o cano com você. A Mira vende outras armas.':'You only have the pipe. Mira sells other weapons.','falta fazer':'to do','feita':'done','descarregado até o próximo poste':'spent until the next lamp post',
+ 'Muda o idioma dos textos do jogo.':'Changes the language of the game text.','Tamanho dos botões de toque.':'Size of the touch buttons.','Volume da trilha.':'Soundtrack volume.','Volume de golpes, passos, avisos e armadilhas.':'Volume of hits, footsteps, notices and traps.',
+ 'O som de cada personagem falando. O texto continua.':'The sound of each character speaking. The text stays.','Escolha como o jogo ocupa a tela. F11 também troca.':'Choose how the game fills the screen. F11 also switches.','Escolha como o jogo ocupa a tela.':'Choose how the game fills the screen.',
+ 'A rapidez com que as falas aparecem.':'How fast dialogue appears.','Avisos curtos no alto da tela durante a fase.':'Short tips at the top of the screen during levels.','Muda com quantos corações Sael começa.':'Changes how many hearts Sael starts with.',
+ 'Aumenta falas, avisos e o placar.':'Enlarges dialogue, notices and the HUD.','A tela treme nos impactos. Desligue se incomodar.':'The screen shakes on impact. Turn it off if it bothers you.','Pulos mais fáceis, inimigos não tiram vida e painéis podem ser pulados.':"Easier jumps, enemies don't take hearts and panels can be skipped."});
+
+/* ---- menu inicial ---- a partida mais recente fica a um toque */
+function ultimoEspaco(){let m=null;for(let i=0;i<SLOTS;i++){const d=slotData(i);if(d&&d.lvIdx>=0&&(!m||(d.t||0)>m.t))m={i,t:d.t||0,d}}return m}
+mainMenu=(f=>function(){const r=f.apply(this,arguments);if(!menu||menu.type!=='list'||menuFrom!=='title')return r;const u=ultimoEspaco(),k=menu.items.findIndex(x=>x[0]==='Jogar');if(!u||k<0)return r;
+ menu.items[k][0]='Outra partida';menu.items.splice(k,0,['Continuar · '+LAYN[u.d.lvIdx],()=>{SFX.pick();retomar(u.i)}]);showMenu($('screen').innerHTML.split('<div class="menu">')[0],menu.items,null);return r})(mainMenu);
+
+/* ---- espaços ---- número e camada em cima, o resto embaixo em letra de leitura */
+slotMenu=(f=>function(){const r=f.apply(this,arguments);const bs=$('screen').querySelectorAll('.menu.slots button');for(let i=0;i<SLOTS;i++){const d=slotData(i),b=bs[i];if(!b)continue;if(!d){b.classList.add('vago');continue}
+  const q=slotLabel(i).split(' · ');b.classList.add('cheio');b.innerHTML=`<em>${esc(q.slice(0,2).join(' · '))}</em><small>${esc(q.slice(2).join(' · '))}</small>`}
+ cabeMenu();markSel();return r})(slotMenu);
+
+/* ---- opções ---- uma linha diz o que faz a opção escolhida, e uma seta mostra que a lista continua */
+const OPAJUDA={'Idioma / Language':'Muda o idioma dos textos do jogo.','Botões na tela':'Tamanho dos botões de toque.','Música':'Volume da trilha.','Efeitos':'Volume de golpes, passos, avisos e armadilhas.','Falas':'O som de cada personagem falando. O texto continua.',
+ 'Modo de tela':'Escolha como o jogo ocupa a tela. F11 também troca.','Velocidade do texto':'A rapidez com que as falas aparecem.','Dicas na tela':'Avisos curtos no alto da tela durante a fase.','Dificuldade':'Muda com quantos corações Sael começa.',
+ 'Tamanho do texto':'Aumenta falas, avisos e o placar.','Tremor de tela':'A tela treme nos impactos. Desligue se incomodar.','Modo assistido':'Pulos mais fáceis, inimigos não tiram vida e painéis podem ser pulados.'};
+/* a lista usa a altura que sobra na tela, e só rola se ainda assim não couber */
+function cabeLista(el){const s=$('screen'),c=getComputedStyle(s),alto=s.clientHeight-(parseFloat(c.paddingTop)||0)-(parseFloat(c.paddingBottom)||0);let resto=6;for(const e of s.children){const m=getComputedStyle(e);if(m.position==='absolute')continue;resto+=(parseFloat(m.marginTop)||0)+(parseFloat(m.marginBottom)||0)+(e===el?0:e.offsetHeight)}const g=(parseFloat(c.rowGap)||0)*(s.children.length-1);el.style.setProperty('max-height',Math.max(90,Math.floor(alto-resto-g))+'px','important')}
+addEventListener('resize',()=>{const s=$('screen');if(state!=='menu'||!menu||s.style.display==='none')return;const el=s.classList.contains('opcoes')?s.querySelector('.rows'):$('achScroll');if(el)temMais(el)});
+function temMais(el){if(!el)return;cabeLista(el);const f=()=>el.classList.toggle('mais',el.scrollTop+el.clientHeight<el.scrollHeight-6);if(!el.dataset.mais){el.dataset.mais=1;el.addEventListener('scroll',f,{passive:true})}f()}
+renderPanel=(f=>function(h){const r=f.apply(this,arguments);if(h==='<h3>Opções</h3>'){const s=$('screen'),p=document.createElement('p');p.id='opAjuda';s.classList.add('opcoes');s.insertBefore(p,s.querySelector('.btns'));ajudaOpcao();temMais(s.querySelector('.rows'))}return r})(renderPanel);
+showScreen=(f=>function(){$('screen').classList.remove('opcoes');return f.apply(this,arguments)})(showScreen);
+function ajudaOpcao(){const p=$('opAjuda');if(!p||!menu||!menu.rows)return;const l=menu.rows[menu.sel],k=l&&l[0];let t=OPAJUDA[k]||'';if(TQ.cel)t=t.replace(' F11 também troca.','');if(p.dataset.t!==t){p.dataset.t=t;p.textContent=tr(t)}}
+markSel=(f=>function(){const r=f.apply(this,arguments);ajudaOpcao();return r})(markSel);
+options=(f=>function(){const r=f.apply(this,arguments);if(menu&&menu.type==='panel'&&menu.rows.some(l=>l[0]==='Modo de tela')&&menu.btns.some(b=>b[0]==='Tela cheia')){menu.btns=menu.btns.filter(b=>b[0]!=='Tela cheia');renderPanel('<h3>Opções</h3>')}return r})(options);
+
+/* ---- conquistas ---- o que falta fazer fica escrito e legível; as feitas vêm marcadas */
+achMenu=(f=>function(){const r=f.apply(this,arguments),g=achGot(),L=Object.keys(ACH),E=$('achScroll');if(!E)return r;[...E.children].forEach((e,i)=>{const k=L[i];if(!k)return;const ok=!!g[k];e.style.opacity=1;e.className=ok?'feita':'falta';
+  e.innerHTML=`<b role="img" aria-label="${tr(ok?'feita':'falta fazer')}">${ok?'★':'☆'}</b> <b>${esc(ACH[k][0])}</b><small>${esc(ACH[k][1])}</small>`});temMais(E);return r})(achMenu);
+
+/* ---- controles ---- faltavam o dash e as trocas; a lista de toque já tinha o dash */
+controls=(f=>function(){const r=f.apply(this,arguments),k=$('screen').querySelector('.keys');if(!k)return r;for(const e of k.children){if(e.textContent==='golpear com o cano')e.textContent='golpear com a arma da mão';if(e.textContent==='interagir: conversar, cenas, painéis, provador, Leas')e.textContent='interagir: conversar, cenas, painéis, Leas'}
+ if(INDEV!=='touch'){const K=a=>BIND[a].filter(Boolean).slice(0,2).map(c=>`<kbd>${esc(keyName(c))}</kbd>`).join(' ')||'—';k.insertAdjacentHTML('beforeend',`<span>${K('dash')}</span><span>impulso curto, também no ar</span><span>${K('troca')} ${K('troca2')}</span><span>trocar de arma · trocar arco e escudo</span>`)}return r})(controls);
+
+/* ---- trocar de arma sem abrir a pausa ---- */
+KDEF.troca=['KeyT',''];KLABEL.troca='Trocar de arma';KDEF.troca2=['KeyG',''];KLABEL.troca2='Trocar arco e escudo';PDEF.troca=6;PLABEL.troca='Trocar de arma';PDEF.troca2=7;PLABEL.troca2='Trocar arco e escudo';
+/* quem já mudou as teclas não perde a sua: a troca só ocupa tecla livre */
+{let s=null;try{s=JSON.parse(localStorage.getItem('zenith-keys')||'null')}catch(e){}/* o dash e a defesa entraram depois da leitura das teclas salvas (086) e voltavam ao padrão a cada abertura */
+ if(s)for(const a of ['alt','dash']){if(Array.isArray(s.k&&s.k[a]))BIND[a]=s.k[a].slice(0,2);if(typeof(s.p&&s.p[a])==='number')PADB[a]=s.p[a]}
+ for(const a of ['troca','troca2']){const sk=s&&s.k&&s.k[a],sp=s&&s.p&&s.p[a];
+ BIND[a]=Array.isArray(sk)?sk.slice(0,2):Object.values(BIND).some(v=>v.includes(KDEF[a][0]))?['','']:KDEF[a].slice();
+ if(typeof sp==='number')PADB[a]=sp;else if(!Object.values(PADB).includes(PDEF[a]))PADB[a]=PDEF[a]}rebuildKeys()}
+padName=(f=>i=>i==null?'—':f(i))(padName);
+function trocaArma(){const g=gsw(),L=g.weapons.filter(id=>WEAPONS[id]);if(L.length<2){if(!gs.heard.soCano){gs.heard.soCano=1;toast('Só o cano com você. A Mira vende outras armas.')}return}
+ g.weapon=L[(L.indexOf(g.weapon)+1)%L.length];SFX.pick();hudKey='';toast('Na mão: '+WEAPONS[g.weapon].n)}
+function trocaAlt(){if(!temAlt('arco')||!temAlt('escudo'))return;gs.alt=gs.alt==='arco'?'escudo':'arco';P.guard=0;SFX.pick();hudKey='';toast('Agora com você: '+gs.alt+'.')}
+updPlayer=(f=>function(){if(state==='level'&&P&&!busy&&!(P.swing>0)&&!(P.guard>0)){if(prs.troca)trocaArma();if(prs.troca2)trocaAlt()}return f.apply(this,arguments)})(updPlayer);
+
+/* ---- loja ---- */
+/* três medidas por arma, tiradas dos números de verdade; a seta compara com a que está na mão */
+function medeArma(id){const w=WEAPONS[id],b=w.box(1),c=v=>Math.max(1,Math.min(5,Math.round(v)));return[['Alcance',w.shoot?5:c((b.x+b.w-P0.x)/10)],['Rapidez',c(w.auto?5:72/w.cd)],['Atordoa',c(w.stun/42)]]}
+const P0={get x(){return P?P.x:0}};
+function barrasArma(id){const w=WEAPONS[id];if(!w||id==='arco')return '';if(!P)return '';const M=medeArma(id),cur=medeArma(gsw().weapon);
+ return '<span class="med">'+M.map(([n,v],i)=>{const d=id===gsw().weapon?0:v-cur[i][1];return `<span><u>${n}</u><s aria-label="${v}/5">${'<i class="on"></i>'.repeat(v)}${'<i></i>'.repeat(5-v)}</s><q class="${d>0?'sobe':d<0?'desce':''}">${d>0?'▲':d<0?'▼':''}</q></span>`}).join('')+'</span>'}
+shopWeapons=(f=>function(){const r=f.apply(this,arguments),ids=['cano','espada','lanca',...(endsSeen()>=6?['ak']:[])],bs=$('screen').querySelectorAll('.menu button');ids.forEach((id,i)=>{const it=bs[i]&&bs[i].querySelector('.it');if(it)it.insertAdjacentHTML('beforeend',barrasArma(id))});cabeMenu();return r})(shopWeapons);
+/* etiqueta: o que não dá para pagar fica apagado e diz quanto falta */
+balcao=(f=>function(){const r=f.apply(this,arguments);$('hint').classList.remove('on');for(const b of $('screen').querySelectorAll('.menu.shop button:not(.nav):not(.volta) > b')){const m=b.textContent.match(/^(?:\d\/2 · )?(\d+) fichas?$/);if(!m)continue;const q=+m[1]-gs.tokens;if(q>0){b.classList.add('caro');b.textContent=m[1]+(q===1?' · falta ':' · faltam ')+q}}cabeMenu();return r})(balcao);
+/* na entrada, quantas coisas cabem no bolso */
+shopMain=(f=>function(){const r=f.apply(this,arguments),bs=$('screen').querySelectorAll('.menu.shop button'),g=gsw(),poe=(i,n)=>{const b=bs[i]&&bs[i].querySelector('b');if(b&&n){b.className='alc';b.textContent=n+' ao alcance'}};
+ poe(0,shopList().filter(t=>(!t.need||has(t.need)||t.need==='arco'&&temAlt('arco'))&&pr(t)<=gs.tokens&&(t.id==='faixa'?(gs.faixa||0)<2:t.cons||!has(t.id))).length);
+ poe(1,['espada','lanca'].filter(i=>!g.weapons.includes(i)&&pr(WEAPONS[i])<=gs.tokens).length+['arco','escudo'].filter(i=>!temAlt(i)&&pr(ALTS[i])<=gs.tokens).length);cabeMenu();return r})(shopMain);
+/* vender um troféu apaga a história dele para sempre: avisa e pergunta */
+shopTrade=(f=>function(sel,pg=0){const r=f.apply(this,arguments),bs=$('screen').querySelectorAll('.menu.shop button');menu.items.forEach((it,k)=>{const i=TROPHY.findIndex(t=>it[0].includes('</i>'+t.n+'<small>'));if(i<0||!bs[k])return;const vende=it[1],s=bs[k].querySelector('small');
+  if(s)s.textContent='A Mira paga bem, mas aí a Odete não conta a história dele.';it[1]=()=>vendeTrofeu(i,vende,()=>shopTrade(k,shopPg))});cabeMenu();return r})(shopTrade);
+function vendeTrofeu(i,vende,volta){const T_=TROPHY[i],it=[[itemRow(0,0,'Vender para a Mira','Não tem volta. A história de quem foi esse chefão se perde.','+'+T_.v+' fichas','trofeu'+i),vende]];
+ if(odeteAqui())it.push([itemRow(0,0,'Entregar à Odete','Ela conta a história de quem foi esse chefão.','▸','odete'),()=>odeteTale(i)]);
+ it.push(['<span class="it">Guardar por enquanto</span>',volta,'volta']);showMenu('<h3>Vender o troféu?</h3><p class="sub">'+T_.n+'</p>',it,volta);menu.total=1;balcao(it.length-1)}
+/* Provador: o total diz se dá para pagar */
+function contaProvador(){const e=$('tcost');if(!e||!tailorOrig)return;const c=tailorCost(),q=c-gs.tokens;let s=$('tfalta');if(!s){s=document.createElement('span');s.id='tfalta';e.after(s)}s.className=q>0?'nao':'';s.textContent=c?' · '+tr(q>0?(q===1?'falta 1 ficha':'faltam '+q+' fichas'):'dá para pagar'):'';
+ const b=$('screen').querySelector('.btns button');if(b)b.classList.toggle('semuso',!c||q>0)}
+renderPanel=(f=>function(){const r=f.apply(this,arguments);contaProvador();return r})(renderPanel);panelChange=(f=>function(){const r=f.apply(this,arguments);contaProvador();return r})(panelChange);
+
+/* ---- pausa ---- os itens usam o mesmo desenho da loja e do placar, e o descarregado aparece apagado */
+pauseInfo=(f=>function(){const r=f.apply(this,arguments),d=$('pinfo');if(!d)return r;const own=[...new Map(ITEMS.map(t=>[t.id,t])).values()].filter(t=>!t.cons&&has(t.id)),G=gs.gasto||{};let i=0;for(const s of d.querySelectorAll('p > svg')){const t=own[i++];if(!t||!VLOJA[t.id])continue;const c=hudPut(altIcone(t.id)),p=s.parentElement;s.replaceWith(c);if(G[t.id]){p.classList.add('gasto');p.title=tr('descarregado até o próximo poste')}}return r})(pauseInfo);
+
+{const st=document.createElement('style');st.id='telas62';st.textContent=`
+#game #screen .menu.slots button.cheio{text-align:left;padding:.7cqw 1.2cqw}
+#game #screen .menu.slots button.cheio em{display:inline;font-style:normal;color:#ffe08a}
+#game #screen .menu.slots button.cheio small{display:block;margin-top:.25cqw;font:400 max(14px,1.75cqw)/1.1 'VT323',monospace;text-transform:none;letter-spacing:0;color:#efe6ff}
+#game #screen .menu.slots button.vago:not(.sel){color:#b5a6d6}
+#opAjuda{margin:.7cqw auto 0;min-height:1.2em;font:400 max(13px,1.7cqw)/1.15 'VT323',monospace;color:#efe6ff;text-align:center;max-width:60cqw}
+#game #screen.opcoes{padding-top:2.2cqw;padding-bottom:2.2cqw}
+#stage:not(.cel) #screen.opcoes .row{padding-top:.1cqw;padding-bottom:.1cqw}#stage:not(.cel) #screen.opcoes .rows button{min-height:24px;padding-top:.1cqw;padding-bottom:.1cqw}
+#screen .rows.mais,#achScroll.mais{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),rgba(0,0,0,.25));mask-image:linear-gradient(#000 calc(100% - 26px),rgba(0,0,0,.25))}
+#screen.opcoes .rows.mais + #opAjuda::after{content:'▾';margin-left:.6em;color:#3df2d0}
+#achScroll > div{line-height:1.1}
+#achScroll b{font-weight:400;color:#d8cbf0}#achScroll .feita b{color:#ffd23d}
+#achScroll small{display:block;font-size:.88em;padding-left:1.35em;color:#c9bce6}#achScroll .feita small{color:#efe6ff}
+#game #screen.sucata .menu.shop b.caro{background:#3a2a44;color:#ffb8b0;box-shadow:0 var(--p) 0 0 #241832,calc(var(--p)*-1) 0 0 0 #1c1440,var(--p) 0 0 0 #1c1440,0 calc(var(--p)*-1) 0 0 #1c1440,0 calc(var(--p)*2) 0 0 #1c1440}
+#game #screen.sucata .menu.shop .med{display:grid;gap:.12cqw;margin:.5cqw auto 0;width:max-content;font-size:.82em;line-height:1}
+#game #screen.sucata .menu.shop .med > span{display:grid;grid-template-columns:4.4em auto .8em;align-items:center;gap:.5cqw;text-align:left}
+#game #screen.sucata .menu.shop .med u,#game #screen.sucata .menu.shop .med s,#game #screen.sucata .menu.shop .med q{text-decoration:none;quotes:none}
+#game #screen.sucata .menu.shop .med s{display:flex;gap:calc(var(--a)*1)}
+#game #screen.sucata .menu.shop .med i{display:block;height:calc(var(--a)*4);width:calc(var(--a)*4);margin:0;background:#1c1440}
+#game #screen.sucata .menu.shop .med i.on{background:#ffd23d}
+#game #screen.sucata .menu.shop .med q{font-size:.8em}.med q.sobe{color:#7ff0b8}.med q.desce{color:#ffb8b0}
+#stage.cel #screen.sucata .menu.shop .med{margin-top:.8cqw}#stage.cel #screen.sucata .menu.shop .it:has(.med) small{display:none!important}
+#tfalta{color:#7ff0d8}#tfalta.nao{color:#ffb8b0}
+#game #screen.provador .btns button.semuso{opacity:.6}
+#pinfo p.gasto{opacity:.55}
+`;document.head.appendChild(st)}
 window.__z={get view(){return view},get SC(){return SC},levelDone,prologue,anuncioScene,marketScene,get A(){return {ac,musBus,initAudio,playMusic,setE:v=>{musGoal=null;musE=v},reset:()=>{mus=null}}},get gsItems(){return gs.items},genLevel,LEVELS,makeBG,press:k=>{prs[k]=true},step:n=>{for(let i=0;i<n;i++){update();prs={}}},touchWall,gs,get P(){return P},get lv(){return lv},get state(){return state},startLevel,keys,credits,PUZ,render,BOSSES,startBoss,set skipBoss(v){SKIPBOSS=v},creep:()=>creep,CREEP,startIntro,boot,SPR:{VELLO,PIP,WS,PS},get introT(){return introT},set introT(v){introT=v},slotMenu,slotLoad,get curSlot(){return curSlot},set curSlot(v){curSlot=v},winBoss:()=>{const B=lv&&lv.boss;if(B&&!B.won&&state==='level'){B.hp=0;B.won=true;bossWon(B)}else if(B&&B.won&&state==='level'&&lv.elv&&lv.elv.ph==='ready'){P.x=ELV.x+ELV.w/2-5;P.y=FLOORY-P.h;P.onGround=true;lv.elv.ph='ride';lv.elv.t=0;busy=true}},get camY(){return camY},get CH(){return CH},openTailor,nearStall,tailorCost,get EDLIM(){return EDLIM},editor,shop,ev:c=>window.__ZDEV?eval(c):null,startTutorial,get hitStop(){return hitStop}};
 }
 </script>
